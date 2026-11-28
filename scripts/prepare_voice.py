@@ -261,8 +261,17 @@ async def build(project, cache, model, voices, align_model):
             listing.append(f"file '{part.name}'")
             for cap in caps:
                 srt.append(f"{len(srt)+1}\n{stamp(cursor/fps*1000+cap['startMs'])} --> {stamp(cursor/fps*1000+cap['endMs'])}\n{cap['text']}\n")
+            # Keep the speech alignment separate from subtitle pages so that a
+            # visual event can follow the word inside a multi-word caption.
+            word_timings = [
+                dict(text=word['text'], startMs=max(0, word['startMs']),
+                     endMs=min(duration_ms, word['endMs']))
+                for word in (timings or [])
+                if word['text'].strip()
+                and 0 <= word['startMs'] < min(duration_ms, word['endMs'])
+            ]
             scenes.append(dict(row, sceneId=row.get('sceneId', f'scene-{i:03}'), start=cursor,
-                               frames=frames, caps=caps, voicedMs=voiced))
+                               frames=frames, caps=caps, voicedMs=voiced, wordTimings=word_timings))
             cursor += frames
             print(f'Voice {i+1}/{len(rows)}', flush=True)
         listing_path = stage/'concat.txt'

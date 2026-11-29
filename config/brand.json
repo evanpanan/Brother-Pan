@@ -30,7 +30,8 @@
     "caption_bottom": 1170,
     "subject_bottom": 1050,
     "ui_note": "1080×1920 输出 上方画面1580 下方纯黑340 品牌牌跨交界居中 抖音账号栏和按钮由平台叠加",
-    "picture_height": 1580
+    "picture_height": 1580,
+    "host_framing": "参考获认可的一分钟竖屏样片 主讲用居中放大的上半身近景 互动时切双人"
   },
   "voices": {
     "male": {
@@ -65,6 +66,8 @@
     "style_reference": "assets/references/channel-style.png",
     "female_clothing": "白色高领毛衣和红色辣椒图案",
     "gaze": "对观众说话看镜头 两人聊天看对方 介绍物件和图解看主体 再自然回看观众",
+    "close_up_quality": "以实际使用裁片为单位核对分辨率 优先高清母版或矢量直接渲染 原尺寸查眼睛发丝手部和轮廓",
+    "motion_continuity": "手势有起势发力收势 视线手位重心与道具位置接续 同镜换姿势用过渡或补帧 脸部保持母版比例",
     "mouth": "只有当前发声者张嘴 倾听者闭嘴 片尾也检查",
     "female_personality": "成年人的憨憨可爱 会小迷糊嘴硬和自嘲 也会认真追问 有自己的判断 不幼儿化不刻意装笨 不只负责捧哏"
   },

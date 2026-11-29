@@ -58,6 +58,7 @@ export const Film=()=>{
  default:throw new Error(`Scene kind '${shot.kind}' has no renderer. Design and implement this scene in Film.tsx before export.`);
  }
  const portrait={height:brand.format.height,captionTop:brand.layout.caption_top,captionBottom:brand.layout.caption_bottom,captionWidth:brand.layout.caption_width,
+   footerBrand:brand.body_overlays.footer_brand,
    nativeArt:['hook','intro','duo','outro'].includes(shot.kind)};
  return <><Stage portrait={portrait} title={episode.title} brand={episode.brand} account={episode.account} cover={shot.kind==='hook'} caption={cap?.text||''}>{art}</Stage>{episode.audio&&<Audio src={staticFile(episode.audio)}/>}</>;
 };

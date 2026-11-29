@@ -17,7 +17,7 @@ metadata:
 
 ## 按工作阶段加载
 
-- **选题和文案**：读 [references/editorial.md](references/editorial.md)。从原件取材。参考其中的股东信实例写开头、中段和收尾；小辣也可以先发现证据。
+- **选题和文案**：先用[选题与内容标准](references/topic-standards.md)检查候选题，再读 [references/editorial.md](references/editorial.md)。从原件取材。参考其中的股东信实例写开头、中段和收尾；小辣也可以先发现证据。
 - **人物、布局、动画**：读 [references/visuals.md](references/visuals.md)。人物朝向按交流对象切换；双人自我介绍同框。现有位图姿势＋网格形变不是完整三维骨骼，不声称能做任意动作。
 - **工程、配音、字幕**：读 [references/production.md](references/production.md)。用 `scripts/new_episode.py` 建工程。文稿保留标点；屏显字幕/SRT去句读标点，保留问号和数值语义。
 - **审查、交付**：读 [references/quality.md](references/quality.md)。做运动前中末和平台UI检查，用 `scripts/review_turn.py` 从成片剪出带上下句的正常速度片段，记录实际听看范围。

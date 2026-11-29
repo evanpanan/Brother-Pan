@@ -30,12 +30,14 @@ def verify(path, allow_silent=False, width=1080, height=1920, fps=30):
 
 
 if __name__ == '__main__':
+    config_path = Path(__file__).resolve().parents[1] / 'config/brand.json'
+    default_format = json.loads(config_path.read_text())['format']
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('video', type=Path)
     parser.add_argument('--allow-silent', action='store_true')
-    parser.add_argument('--width', type=int, default=1080)
-    parser.add_argument('--height', type=int, default=1920)
-    parser.add_argument('--fps', type=float, default=30)
+    parser.add_argument('--width', type=int, default=default_format['width'])
+    parser.add_argument('--height', type=int, default=default_format['height'])
+    parser.add_argument('--fps', type=float, default=default_format['fps'])
     args = parser.parse_args()
     result = verify(args.video, args.allow_silent, args.width, args.height, args.fps)
     print(json.dumps(result, ensure_ascii=False, indent=2))

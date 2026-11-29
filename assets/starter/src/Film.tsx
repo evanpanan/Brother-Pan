@@ -1,6 +1,7 @@
 import {useCurrentFrame,staticFile} from 'remotion';
 import {Audio} from '@remotion/media';
 import data from './episode.json';
+import brand from '../brand.json';
 import {Stage} from './library/Stage';
 import {Host} from './library/hosts/Host';
 import {C,T,R,V} from './library/theme';
@@ -25,7 +26,7 @@ export const Film=()=>{
  const pan=poseAt(v.pan,t,{at:0,pose:2,gaze:'viewer'}),chili=poseAt(v.chili,t,{at:0,pose:2,gaze:'partner'});
  let art;
  switch(shot.kind){
- case 'hook':art=<><R x={130} y={920} w={820} h={245} c={C.sage} r={45}/><Host x={120} y={540} scale={.9} t={t} speaker="M" activeSpeaker={shot.speaker} voicing={voicing} pose={pan.pose} gaze={pan.gaze}/><Host x={575} y={540} scale={.9} t={t} speaker="F" activeSpeaker={shot.speaker} voicing={voicing} pose={chili.pose} gaze={chili.gaze}/><g opacity={1-V(t,.8,1.5)}><R x={175} y={1030} w={730} h={205} c={C.ink}/><T y={1110} s={70} c={C.white}>人物不用重画</T><T y={1195} s={72} c={C.lime}>新故事照样演？</T></g></>;break;
+ case 'hook':art=<><R x={0} y={0} w={1080} h={brand.format.height} c={C.pale} r={0}/><Chip x={540} y={720} z={1.38} label="AI" open={V(t,0,1.25)}/><R x={139} y={936} w={802} h={106} c={C.ink}/><T y={1009} s={56} c={C.white}>人物不用重画？</T></>;break;
  case 'chip':art=<><Chip x={540} y={830} z={1.25} open={V(t,.2,1.8)*1.8}/><T y={1200} s={26}>功能展开示意 · 不是实际封装剖面</T></>;break;
  case 'array':art=<ArrayGrid t={t}/>;break;
  case 'geofence':art=<GeofenceDiagram t={t}/>;break;
@@ -33,8 +34,30 @@ export const Film=()=>{
  case 'gates':art=<LicenseGates t={t}/>;break;
  case 'income':art=<IncomeFlow t={t}/>;break;
  case 'rocket':art=<><Rocket x={540} y={1100-100*V(t,.5,3)} flame={40+20*Math.sin(t*5)} z={1.5}/><T y={1210} s={24}>飞行动作示意 · 非工程比例</T></>;break;
- case 'intro':case 'duo':case 'outro':art=<><R x={130} y={920} w={820} h={245} c={C.sage} r={45}/><Host x={140} y={575} scale={.86} t={t} speaker="M" activeSpeaker={shot.speaker} voicing={voicing} pose={pan.pose} gaze={pan.gaze}/><Host x={550} y={575} scale={.86} t={t} speaker="F" activeSpeaker={shot.speaker} voicing={voicing} pose={chili.pose} gaze={chili.gaze}/>{shot.kind==='outro'&&<><R x={230} y={1140} w={620} h={90} c={C.ink}/><T y={1202} s={42} c={C.lime}>关注华尔街潘哥</T></>}</>;break;
+ case 'intro':case 'duo':case 'outro':{
+  const both=shot.kind!=='duo';
+  const solo=shot.speaker==='M'?pan:chili;
+  const studioHeight=brand.format.height;
+  art=<>
+    <defs><linearGradient id="studio-wall" x1="0" x2="0" y1="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stopColor="#254a3e"/><stop offset=".62" stopColor="#457361"/><stop offset="1" stopColor="#a18e68"/>
+    </linearGradient></defs>
+    <rect width="1080" height={studioHeight} fill="url(#studio-wall)"/>
+    <path d="M118 0v1435M961 0v1435M0 397h1080M0 707h1080" stroke="#9cb49e" strokeWidth="5" opacity=".28"/>
+    <ellipse cx={540} cy={777} rx={410} ry={564} fill={C.pale} opacity=".11"/>
+    {both?<>
+      <Host x={43} y={515} scale={1.25} t={t} speaker="M" activeSpeaker={shot.speaker} voicing={voicing} pose={pan.pose} gaze={pan.gaze}/>
+      <Host x={526} y={515} scale={1.25} t={t} speaker="F" activeSpeaker={shot.speaker} voicing={voicing} pose={chili.pose} gaze={chili.gaze}/>
+      <R x={0} y={1188} w={1080} h={studioHeight-1188} r={0} c={C.ink}/>
+      <path d="M0 1188H1080" stroke={C.gold} strokeWidth="7"/>
+    </>:<Host x={99} y={355} scale={2.38} t={t} speaker={shot.speaker} activeSpeaker={shot.speaker} voicing={voicing} pose={solo.pose} gaze="viewer"/>}
+    {shot.kind==='outro'&&<T y={1340} s={46} c={C.lime}>关注华尔街潘哥</T>}
+  </>;
+  break;
+ }
  default:throw new Error(`Scene kind '${shot.kind}' has no renderer. Design and implement this scene in Film.tsx before export.`);
  }
- return <><Stage title={episode.title} brand={episode.brand} account={episode.account} cover={shot.kind==='hook'} caption={cap?.text||''}>{art}</Stage>{episode.audio&&<Audio src={staticFile(episode.audio)}/>}</>;
+ const portrait={height:brand.format.height,captionTop:brand.layout.caption_top,captionBottom:brand.layout.caption_bottom,captionWidth:brand.layout.caption_width,
+   nativeArt:['hook','intro','duo','outro'].includes(shot.kind)};
+ return <><Stage portrait={portrait} title={episode.title} brand={episode.brand} account={episode.account} cover={shot.kind==='hook'} caption={cap?.text||''}>{art}</Stage>{episode.audio&&<Audio src={staticFile(episode.audio)}/>}</>;
 };

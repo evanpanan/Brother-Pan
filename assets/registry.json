@@ -308,8 +308,8 @@
         "竖屏"
       ],
       "origin": "original-code",
-      "description": "统一画布标题字幕与句读清理 布局仍须实际检查",
-      "sha256": "d2d73279d4eaf196ad8a38ba4fdddcb1aa48d0232074cdd0ac1d80390e1815ef"
+      "description": "竖版舞台 可配置可见画布与字幕区 新短竖版字幕白字描边 旧舞台接口可继续使用",
+      "sha256": "1354a9c1637c062b63f8c5ae3c778cd0052699c584c3e625697317a5f2a3a9ca"
     },
     {
       "id": "caption-policy",

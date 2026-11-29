@@ -6,7 +6,7 @@
   "updated": "2026-11-29",
   "format": {
     "width": 1080,
-    "height": 1656,
+    "height": 1920,
     "fps": 30,
     "duration": "按内容自然展开 不强制固定时长",
     "platforms": [
@@ -29,7 +29,8 @@
     "caption_top": 1066,
     "caption_bottom": 1170,
     "subject_bottom": 1050,
-    "ui_note": "参考截图可见视频区约1206×1850 换算为1080×1656 抖音顶栏右侧按钮和底栏独立显示 核心图解与字幕按手机实测安全区"
+    "ui_note": "1080×1920 输出 上方画面1580 下方纯黑340 品牌牌跨交界居中 抖音账号栏和按钮由平台叠加",
+    "picture_height": 1580
   },
   "voices": {
     "male": {
@@ -93,7 +94,7 @@
   "body_overlays": {
     "top_brand_line": false,
     "persistent_footer_note": false,
-    "scope": "正文底边居中显示品牌牌 顶部固定署名及底部常驻核对说明不显示 封面头像账号名和片尾关注保留 必要示例标识素材署名按场景显示",
+    "scope": "正文画面与黑区交界居中显示品牌牌 顶部固定署名及底部常驻核对说明不显示 封面头像账号名和片尾关注保留 必要示例标识素材署名按场景显示",
     "footer_brand": true
   },
   "market_colors": {

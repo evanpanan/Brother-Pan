@@ -4,7 +4,7 @@ import {C,T} from './theme';
 import {cleanCaption} from './captions';
 import {CoverBrand} from './CoverBrand';
 
-type PortraitFrame = { height:number; captionTop:number; captionBottom:number; captionWidth:number; nativeArt?:boolean; footerBrand?:boolean };
+type PortraitFrame = { height:number; captionTop:number; captionBottom:number; captionWidth:number; nativeArt?:boolean; footerBrand?:boolean; pictureHeight?:number };
 type Props = {title:string; caption?:string; brand?:string; cover?:boolean; account?:string; children:React.ReactNode; portrait?:PortraitFrame};
 
 function PortraitCaption({text,frame}:{text:string;frame:PortraitFrame}){
@@ -19,8 +19,8 @@ function PortraitCaption({text,frame}:{text:string;frame:PortraitFrame}){
  </g>;
 }
 
-export function FooterBrand({account='华尔街潘哥',height}:{account?:string;height:number}){
- const y=height-56;
+export function FooterBrand({account='华尔街潘哥',height,boundary}:{account?:string;height:number;boundary?:number}){
+ const y=boundary===undefined?height-56:boundary-23;
  return <g data-role="footer-brand" role="img" aria-label={account}>
   <rect x={424} y={y} width={232} height={46} rx={10} fill={C.ink} stroke={C.gold} strokeWidth={2}/>
   <path d={`M446 ${y+14}v18`} stroke={C.lime} strokeWidth={4} strokeLinecap="round"/>
@@ -38,7 +38,8 @@ export function Stage({title,caption='',cover=false,account='华尔街潘哥',ch
    {portrait?<><g transform={portrait.nativeArt?undefined:'translate(81 4) scale(.85)'}>{children}</g>
      {cover&&<CoverBrand account={account} top={190} size={101} nameY={340}/>}
      {text&&<PortraitCaption text={text} frame={portrait}/>}
-     {!cover&&portrait.footerBrand&&<FooterBrand height={portrait.height} account={account}/>}</>:<>
+     {portrait.pictureHeight!==undefined&&<rect data-role="platform-reserve" x={0} y={portrait.pictureHeight} width={1080} height={portrait.height-portrait.pictureHeight} fill="#000"/>}
+     {!cover&&portrait.footerBrand&&<FooterBrand height={portrait.height} boundary={portrait.pictureHeight} account={account}/>}</>:<>
      <rect width="1080" height="20" fill={C.lime}/>
      {cover?<CoverBrand account={account}/>:<T y={330} s={42}>{title}</T>}
      {children}

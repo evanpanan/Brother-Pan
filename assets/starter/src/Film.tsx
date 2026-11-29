@@ -26,7 +26,7 @@ export const Film=()=>{
  const pan=poseAt(v.pan,t,{at:0,pose:2,gaze:'viewer'}),chili=poseAt(v.chili,t,{at:0,pose:2,gaze:'partner'});
  let art;
  switch(shot.kind){
- case 'hook':art=<><R x={0} y={0} w={1080} h={brand.format.height} c={C.pale} r={0}/><Chip x={540} y={720} z={1.38} label="AI" open={V(t,0,1.25)}/><R x={139} y={936} w={802} h={106} c={C.ink}/><T y={1009} s={56} c={C.white}>人物不用重画？</T></>;break;
+ case 'hook':art=<><R x={0} y={0} w={1080} h={brand.layout.picture_height} c={C.pale} r={0}/><Chip x={540} y={720} z={1.38} label="AI" open={V(t,0,1.25)}/><R x={139} y={936} w={802} h={106} c={C.ink}/><T y={1009} s={56} c={C.white}>人物不用重画？</T></>;break;
  case 'chip':art=<><Chip x={540} y={830} z={1.25} open={V(t,.2,1.8)*1.8}/><T y={1200} s={26}>功能展开示意 · 不是实际封装剖面</T></>;break;
  case 'array':art=<ArrayGrid t={t}/>;break;
  case 'geofence':art=<GeofenceDiagram t={t}/>;break;
@@ -37,7 +37,7 @@ export const Film=()=>{
  case 'intro':case 'duo':case 'outro':{
   const both=shot.kind!=='duo';
   const solo=shot.speaker==='M'?pan:chili;
-  const studioHeight=brand.format.height;
+  const studioHeight=brand.layout.picture_height;
   art=<>
     <defs><linearGradient id="studio-wall" x1="0" x2="0" y1="0" y2="1" gradientUnits="objectBoundingBox">
       <stop stopColor="#254a3e"/><stop offset=".62" stopColor="#457361"/><stop offset="1" stopColor="#a18e68"/>
@@ -58,7 +58,7 @@ export const Film=()=>{
  default:throw new Error(`Scene kind '${shot.kind}' has no renderer. Design and implement this scene in Film.tsx before export.`);
  }
  const portrait={height:brand.format.height,captionTop:brand.layout.caption_top,captionBottom:brand.layout.caption_bottom,captionWidth:brand.layout.caption_width,
-   footerBrand:brand.body_overlays.footer_brand,
+   pictureHeight:brand.layout.picture_height,footerBrand:brand.body_overlays.footer_brand,
    nativeArt:['hook','intro','duo','outro'].includes(shot.kind)};
  return <><Stage portrait={portrait} title={episode.title} brand={episode.brand} account={episode.account} cover={shot.kind==='hook'} caption={cap?.text||''}>{art}</Stage>{episode.audio&&<Audio src={staticFile(episode.audio)}/>}</>;
 };

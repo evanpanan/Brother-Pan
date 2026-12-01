@@ -636,6 +636,21 @@
       "origin": "original-code",
       "description": "独立 SVG 双面回执；传入正反面三行文字及翻面和盖章进度。以票中心为原点，510×318 单位；放入主体区。适合短标签和金额。",
       "sha256": "622899c3612815bef2d8cdc66a746e7f18b0d92f8f1d9abfe5769b93fb96e0bd"
+    },
+    {
+      "id": "city-skyline-motion",
+      "path": "library/scenes/Cities.tsx",
+      "kind": "component",
+      "tags": [
+        "城市",
+        "上海",
+        "香港",
+        "纽约",
+        "原创动画"
+      ],
+      "origin": "original-code",
+      "description": "原创动态城市插画 上海浦东 香港维港 纽约曼哈顿 支持封面与正文 画面基准1080×1580 使用项目Head字体",
+      "sha256": "7c934543c36a38fab4c5e2d396e8bc05bdc0b4acd9056b523d1b0041c0931a12"
     }
   ]
 }

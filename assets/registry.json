@@ -666,6 +666,21 @@
       "origin": "original-code",
       "description": "旋转水管扳手与可换行驶方向的服务车 支持轮轴转动 车灯与自定义车身文字 文字使用Head字体",
       "sha256": "65546e47838511e5f54525d9bb4b418f254996e08c9a67222961c61f992bf71f"
+    },
+    {
+      "id": "douyin-publish-cover",
+      "path": "library/PublishCover.tsx",
+      "kind": "component",
+      "tags": [
+        "抖音",
+        "发布封面",
+        "横版",
+        "竖版",
+        "毛笔字"
+      ],
+      "origin": "original-code",
+      "description": "带 3:4 与 4:3 独立构图的静态发布封面 通过属性传入短标题和主体 使用已许可的 CoverBrush 与 CoverBody 字体",
+      "sha256": "e20a42860521ab7112aefb9b883f567c12c79d085b7814b529ae5ac2031075f9"
     }
   ]
 }

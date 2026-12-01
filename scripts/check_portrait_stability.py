@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""Check every decoded portrait frame for compositor tiles in the black platform area."""
+
+import argparse
+import json
+import subprocess
+from fractions import Fraction
+from pathlib import Path
+
+
+SAMPLE_WIDTH = 108
+SAMPLE_HEIGHT = 192
+BLACK_LUMA_LIMIT = 8
+FLASH_MIN_JUMP = 2.5
+FLASH_RETURN_RATIO = 0.38
+MAX_EXAMPLES = 60
+
+
+def mean_luma_difference(first, second):
+    return sum(abs(a - b) for a, b in zip(first, second, strict=True)) / len(first)
+
+
+def scan_luma(frames, reserve_offset, picture_end=None):
+    """Inspect area-sampled luma planes. Flash examples are diagnostic."""
+    previous = before_previous = None
+    previous_jump = 0
+    black_violations, flash_candidates = [], []
+    peak_reserve_luma, frame_count = 0, 0
+    for i, luma in enumerate(frames):
+        frame_count += 1
+        reserve_luma = max(luma[reserve_offset:])
+        peak_reserve_luma = max(peak_reserve_luma, reserve_luma)
+        if reserve_luma > BLACK_LUMA_LIMIT:
+            black_violations.append(i)
+        if picture_end is None:
+            continue
+        picture = luma[:picture_end]
+        if previous is not None:
+            jump = mean_luma_difference(previous, picture)
+            two_sided_jump = min(previous_jump, jump)
+            if (before_previous is not None and two_sided_jump >= FLASH_MIN_JUMP
+                    and mean_luma_difference(before_previous, picture) < FLASH_RETURN_RATIO * two_sided_jump):
+                flash_candidates.append(i - 1)
+            previous_jump = jump
+        before_previous, previous = previous, picture
+    return frame_count, peak_reserve_luma, black_violations, flash_candidates
+
+
+def read_video_frames(stream):
+    frame_size = SAMPLE_WIDTH * SAMPLE_HEIGHT
+    while frame := stream.read(frame_size):
+        if len(frame) != frame_size:
+            raise ValueError("Video decoder returned an incomplete luma frame")
+        yield frame
+
+
+def scan_video(path, picture_height=1580, badge_and_margin=32, diagnose_flashes=False):
+    probe = subprocess.check_output([
+        "ffprobe", "-v", "error", "-select_streams", "v:0",
+        "-show_entries", "stream=width,height,avg_frame_rate", "-of", "json", str(path),
+    ])
+    streams = json.loads(probe)["streams"]
+    if not streams:
+        raise ValueError("Video stream missing")
+    video = streams[0]
+    height = video["height"]
+    clean_reserve_start = picture_height + badge_and_margin
+    if not 0 < picture_height <= clean_reserve_start < height:
+        raise ValueError("Expected a black platform reserve below the picture and badge")
+    reserve_row = (clean_reserve_start * SAMPLE_HEIGHT + height - 1) // height
+    if reserve_row >= SAMPLE_HEIGHT or picture_height * SAMPLE_HEIGHT // height < 2:
+        raise ValueError("Picture and black platform reserve must each span sampled rows")
+    picture_end = (9 * picture_height * SAMPLE_HEIGHT // (10 * height)) * SAMPLE_WIDTH
+    command = [
+        "ffmpeg", "-v", "error", "-nostdin", "-i", str(path), "-map", "0:v:0",
+        "-vf", f"scale={SAMPLE_WIDTH}:{SAMPLE_HEIGHT}:flags=area,format=gray",
+        "-fps_mode", "passthrough", "-f", "rawvideo", "pipe:1",
+    ]
+    with subprocess.Popen(command, stdout=subprocess.PIPE) as decoder:
+        count, peak, black_bad, flashes = scan_luma(
+            read_video_frames(decoder.stdout),
+            reserve_row * SAMPLE_WIDTH,
+            picture_end if diagnose_flashes else None,
+        )
+        if decoder.wait():
+            raise ValueError("Complete video decoding failed")
+    if not count:
+        raise ValueError("Video has no decoded frames")
+    try:
+        fps = float(Fraction(video["avg_frame_rate"]))
+    except (KeyError, ValueError, ZeroDivisionError):
+        fps = 0
+
+    def examples(indices):
+        return [
+            {"frame": i, "approx_seconds": round(i / fps, 3) if fps else None}
+            for i in indices[:MAX_EXAMPLES]
+        ]
+
+    result = {
+        "ok": not black_bad,
+        "decoded_frames": count,
+        "black_reserve_limit_luma": BLACK_LUMA_LIMIT,
+        "black_reserve_peak_luma": peak,
+        "nonblack_reserve_frame_count": len(black_bad),
+        "nonblack_reserve_examples": examples(black_bad),
+    }
+    if diagnose_flashes:
+        result["picture_flash_candidate_count"] = len(flashes)
+        result["picture_flash_candidate_examples"] = examples(flashes)
+    return result
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("video", type=Path)
+    parser.add_argument("--picture-height", type=int, default=1580,
+                        help="Content/black reserve boundary in output pixels (default: 1580)")
+    parser.add_argument("--badge-and-margin", type=int, default=32,
+                        help="Pixels to skip below the boundary for the brand badge (default: 32)")
+    parser.add_argument("--diagnose-flashes", action="store_true",
+                        help="Report strong single-frame main-picture changes that promptly revert")
+    args = parser.parse_args()
+    try:
+        outcome = scan_video(args.video, args.picture_height, args.badge_and_margin,
+                             args.diagnose_flashes)
+    except (ValueError, subprocess.CalledProcessError) as error:
+        outcome = {"ok": False, "error": str(error)}
+    print(json.dumps(outcome, ensure_ascii=False, indent=2))
+    raise SystemExit(0 if outcome["ok"] else 1)

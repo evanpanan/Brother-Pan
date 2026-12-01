@@ -651,6 +651,21 @@
       "origin": "original-code",
       "description": "原创动态城市插画 上海浦东 香港维港 纽约曼哈顿 支持封面与正文 画面基准1080×1580 使用项目Head字体",
       "sha256": "7c934543c36a38fab4c5e2d396e8bc05bdc0b4acd9056b523d1b0041c0931a12"
+    },
+    {
+      "id": "mobile-repair-props",
+      "path": "library/scenes/ServiceWork.tsx",
+      "kind": "component",
+      "tags": [
+        "维修车",
+        "扳手",
+        "水管",
+        "上门服务",
+        "原创动画"
+      ],
+      "origin": "original-code",
+      "description": "旋转水管扳手与可换行驶方向的服务车 支持轮轴转动 车灯与自定义车身文字 文字使用Head字体",
+      "sha256": "65546e47838511e5f54525d9bb4b418f254996e08c9a67222961c61f992bf71f"
     }
   ]
 }

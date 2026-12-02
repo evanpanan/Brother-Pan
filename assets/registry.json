@@ -681,6 +681,20 @@
       "origin": "original-code",
       "description": "带 3:4 与 4:3 独立构图的静态发布封面 通过属性传入短标题和主体 使用已许可的 CoverBrush 与 CoverBody 字体",
       "sha256": "e20a42860521ab7112aefb9b883f567c12c79d085b7814b529ae5ac2031075f9"
+    },
+    {
+      "id": "newspaper-bicycle",
+      "path": "library/scenes/NewspaperBicycle.tsx",
+      "kind": "component",
+      "tags": [
+        "自行车",
+        "报纸",
+        "城市",
+        "原创动画"
+      ],
+      "origin": "original-code",
+      "description": "原创复古送报自行车 通过坐标和车轮角度制作运动",
+      "sha256": "424e820b7d3ce7ce5ffa2a8951ce678d54fc490912a47808cfea00f31640ae7e"
     }
   ]
 }

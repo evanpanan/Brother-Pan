@@ -738,6 +738,21 @@
       "origin": "original-code",
       "description": "本期原创对账单纸页底图。标题放在首条横线之上，保留右上折角，横线之间可叠放金额；无真实账户信息及税率。",
       "sha256": "0dfcbeaf2c5a23ba3ca3d3170da61f05332f61b42107ce71a3512981d6f1e239"
+    },
+    {
+      "id": "candle-replay",
+      "path": "library/scenes/CandleReplay.tsx",
+      "kind": "component",
+      "tags": [
+        "K线",
+        "蜡烛图",
+        "成交量",
+        "复盘",
+        "时间序列"
+      ],
+      "origin": "original-code",
+      "description": "OHLC 与成交量动态回放。传入已核验并按时间排序的 bars、cursor、baseline、windowSize 及价格范围。包含参考线、移动窗口、涨绿跌红及成交量。入场按 OHLC 补间展示，不代表逐笔路径；组件不含行情数据。",
+      "sha256": "6595239553702650c3675e4256d78871ce44317bcd1ca98a51c92accf9627495"
     }
   ]
 }

@@ -695,6 +695,20 @@
       "origin": "original-code",
       "description": "原创复古送报自行车 通过坐标和车轮角度制作运动",
       "sha256": "424e820b7d3ce7ce5ffa2a8951ce678d54fc490912a47808cfea00f31640ae7e"
+    },
+    {
+      "id": "bitcoin-coin",
+      "path": "assets/illustrations/bitcoin-coin.svg",
+      "kind": "illustration",
+      "tags": [
+        "比特币",
+        "金币",
+        "钱包",
+        "市场"
+      ],
+      "origin": "original-code",
+      "description": "比特币持仓和资金转移用原创矢量示意。透明背景，旋转或入画时为投影留边。无报价及第三方素材。",
+      "sha256": "cbc6a9642cb0508350c4b7655abc75a9246e7c6812884dc3776599753dba0d34"
     }
   ]
 }

@@ -4,7 +4,7 @@ import {C,T} from './theme';
 import {cleanCaption} from './captions';
 import {CoverBrand} from './CoverBrand';
 
-type PortraitFrame = { height:number; captionTop:number; captionBottom:number; captionWidth:number; nativeArt?:boolean; footerBrand?:boolean; pictureHeight?:number };
+type PortraitFrame = { height:number; captionTop:number; captionBottom:number; captionWidth:number; nativeArt?:boolean; footerBrand?:boolean; pictureHeight?:number; coverBrand?:{top:number;size:number;nameY:number} };
 type Props = {title:string; caption?:string; brand?:string; cover?:boolean; account?:string; children:React.ReactNode; portrait?:PortraitFrame};
 
 function PortraitCaption({text,frame}:{text:string;frame:PortraitFrame}){
@@ -36,7 +36,7 @@ export function Stage({title,caption='',cover=false,account='华尔街潘哥',ch
   <style>{`@font-face{font-family:Head;src:url('${staticFile('head.woff')}')}`}</style>
   <svg width="100%" height="100%" viewBox={`0 0 1080 ${portrait?.height??1920}`}>
    {portrait?<><g transform={portrait.nativeArt?undefined:'translate(81 4) scale(.85)'}>{children}</g>
-     {cover&&<CoverBrand account={account} top={190} size={101} nameY={340}/>}
+     {cover&&<CoverBrand account={account} {...(portrait.coverBrand??{top:320,size:101,nameY:470})}/>}
      {text&&<PortraitCaption text={text} frame={portrait}/>}
      {portrait.pictureHeight!==undefined&&<rect data-role="platform-reserve" x={0} y={portrait.pictureHeight} width={1080} height={portrait.height-portrait.pictureHeight} fill="#000"/>}
      {!cover&&portrait.footerBrand&&<FooterBrand height={portrait.height} boundary={portrait.pictureHeight} account={account}/>}</>:<>

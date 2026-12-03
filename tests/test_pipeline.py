@@ -106,6 +106,17 @@ class PortableEpisode(unittest.TestCase):
             with self.assertRaises(ValueError):
                 create(out)
 
+    def test_new_portrait_cover_respects_top_safe_area(self):
+        with tempfile.TemporaryDirectory() as temp:
+            out = create(Path(temp) / 'episode')
+            brand = json.loads((out / 'brand.json').read_text())
+            safe_top = brand['layout']['douyin_top_safe_y']
+            cover = brand['cover_header']
+            self.assertEqual(safe_top, 320)
+            self.assertGreaterEqual(cover['avatar_top'], safe_top)
+            self.assertGreaterEqual(cover['name_baseline'] - 32,
+                                    cover['avatar_top'] + cover['avatar_size'])
+
     def test_detect_separated_photo_even_under_different_id(self):
         with tempfile.TemporaryDirectory() as temp:
             out=create(Path(temp)/'episode')

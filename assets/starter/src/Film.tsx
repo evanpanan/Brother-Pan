@@ -59,6 +59,7 @@ export const Film=()=>{
  }
  const portrait={height:brand.format.height,captionTop:brand.layout.caption_top,captionBottom:brand.layout.caption_bottom,captionWidth:brand.layout.caption_width,
    pictureHeight:brand.layout.picture_height,footerBrand:brand.body_overlays.footer_brand,
+   coverBrand:{top:brand.cover_header.avatar_top,size:brand.cover_header.avatar_size,nameY:brand.cover_header.name_baseline},
    nativeArt:['hook','intro','duo','outro'].includes(shot.kind)};
  return <><Stage portrait={portrait} title={episode.title} brand={episode.brand} account={episode.account} cover={shot.kind==='hook'} caption={cap?.text||''}>{art}</Stage>{episode.audio&&<Audio src={staticFile(episode.audio)}/>}</>;
 };

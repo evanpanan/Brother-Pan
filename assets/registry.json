@@ -723,6 +723,21 @@
       "origin": "original-code",
       "description": "家庭预算与资金分流动画的原创信封底图。横向标签区坐标 x=-100 至100，y=47 至102，可叠放用途或日期。",
       "sha256": "63b9fd6ffb24ca66125b69d1a4714ed359a0ddc72793d55fbad443a8cca6499d"
+    },
+    {
+      "id": "folded-statement",
+      "path": "assets/illustrations/folded-statement.svg",
+      "kind": "illustration",
+      "tags": [
+        "对账单",
+        "账目",
+        "税单",
+        "折角",
+        "资料"
+      ],
+      "origin": "original-code",
+      "description": "本期原创对账单纸页底图。标题放在首条横线之上，保留右上折角，横线之间可叠放金额；无真实账户信息及税率。",
+      "sha256": "0dfcbeaf2c5a23ba3ca3d3170da61f05332f61b42107ce71a3512981d6f1e239"
     }
   ]
 }

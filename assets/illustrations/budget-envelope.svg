@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-204 -115 418 259" role="img" aria-labelledby="title">
+  <title id="title">资金用途信封</title>
+  <rect x="-177" y="-85" width="376" height="215" rx="12" fill="#4a3924" opacity=".17"/>
+  <rect x="-188" y="-100" width="376" height="215" rx="12" fill="#9db995" stroke="#153831" stroke-width="5"/>
+  <path d="M-188-100 0 58 188-100Z" fill="#ecc16a" stroke="#153831" stroke-width="4"/>
+  <path d="m-188 112 164-108m48 0 164 108" fill="none" stroke="#153831" stroke-width="4" opacity=".53"/>
+  <rect x="-100" y="47" width="200" height="55" rx="9" fill="#f7e9cd"/>
+</svg>

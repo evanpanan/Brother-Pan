@@ -709,6 +709,20 @@
       "origin": "original-code",
       "description": "比特币持仓和资金转移用原创矢量示意。透明背景，旋转或入画时为投影留边。无报价及第三方素材。",
       "sha256": "cbc6a9642cb0508350c4b7655abc75a9246e7c6812884dc3776599753dba0d34"
+    },
+    {
+      "id": "budget-envelope",
+      "path": "assets/illustrations/budget-envelope.svg",
+      "kind": "illustration",
+      "tags": [
+        "信封",
+        "预算",
+        "资金用途",
+        "到账"
+      ],
+      "origin": "original-code",
+      "description": "家庭预算与资金分流动画的原创信封底图。横向标签区坐标 x=-100 至100，y=47 至102，可叠放用途或日期。",
+      "sha256": "63b9fd6ffb24ca66125b69d1a4714ed359a0ddc72793d55fbad443a8cca6499d"
     }
   ]
 }

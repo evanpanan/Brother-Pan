@@ -783,6 +783,45 @@
       "origin": "original-code",
       "description": "分层原创角色步伐、店铺外立面与账单道具。通过步相位控制手脚摆动，眼鼻与头部固定比例。用于情境动画，不含人物照片或本期文案。",
       "sha256": "f5901a6cbd961ca7be9ddce076bc63deeb92b37121b4b41c8c5b08f4e3816f27"
+    },
+    {
+      "id": "laugh-short",
+      "path": "assets/sounds/laugh-short.wav",
+      "kind": "sound-effect",
+      "tags": [
+        "短笑",
+        "反应",
+        "笑点"
+      ],
+      "origin": "cc0-sound",
+      "description": "mglennsound CC0 小群体短笑裁剪 来源见音效库与混音",
+      "sha256": "aa599a2d6559dbc8c3775d4332182e04bcf8bfcb768d20b606b833e76432a57c"
+    },
+    {
+      "id": "paper-slide",
+      "path": "assets/sounds/paper-slide.wav",
+      "kind": "sound-effect",
+      "tags": [
+        "纸张",
+        "翻页",
+        "转场"
+      ],
+      "origin": "original-generated",
+      "description": "原创程序拟音 CC0",
+      "sha256": "0e29e6100d19fd8087f936202c0867864e61190bb74162da2135f977825b0ae4"
+    },
+    {
+      "id": "coin-tap",
+      "path": "assets/sounds/coin-tap.wav",
+      "kind": "sound-effect",
+      "tags": [
+        "硬币",
+        "敲击",
+        "到账"
+      ],
+      "origin": "original-generated",
+      "description": "原创程序拟音 CC0",
+      "sha256": "e8c3686cbfb7a6dc5c33492471c00564e2d33c648a6ee2de72a12933e1d20c0d"
     }
   ]
 }

@@ -13,6 +13,7 @@ voice-cache/
 *.mp4
 *.mov
 *.wav
+!assets/sounds/*.wav
 *.mp3
 *.m4a
 .local/

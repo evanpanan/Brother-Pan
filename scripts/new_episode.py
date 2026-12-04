@@ -24,8 +24,8 @@ def create(out, asset_ids=(), root=ROOT):
     manifest = []
     for asset_id in asset_ids:
         row = index[asset_id]
-        if row['kind'] not in {'background', 'illustration', 'reference'}:
-            raise ValueError('Optional copy accepts image assets; code is already copied')
+        if row['kind'] not in {'background', 'illustration', 'reference', 'sound-effect'}:
+            raise ValueError('Optional copy accepts image and sound-effect assets; code is already copied')
         target = out / 'public' / Path(row['path']).name
         if target.exists():
             raise ValueError('Asset filename collision')

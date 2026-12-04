@@ -14,7 +14,7 @@ def register(path, asset_id, kind, tags, origin, description='', root=ROOT):
     rel = path.relative_to(root).as_posix()
     if not rel.startswith(('assets/', 'library/')) or not path.is_file():
         raise ValueError('Only existing assets/ or library/ files may be registered')
-    if path.suffix.lower() not in {'.png', '.jpg', '.jpeg', '.svg', '.tsx', '.ts', '.json', '.woff', '.ttf', '.webp'}:
+    if path.suffix.lower() not in {'.png', '.jpg', '.jpeg', '.svg', '.tsx', '.ts', '.json', '.woff', '.ttf', '.webp', '.wav'}:
         raise ValueError('Unsupported reusable asset format')
     registry = root / 'assets/registry.json'
     data = json.loads(registry.read_text())
@@ -35,7 +35,7 @@ if __name__ == '__main__':
     parser.add_argument('--id', required=True)
     parser.add_argument('--kind', required=True)
     parser.add_argument('--tags', default='')
-    parser.add_argument('--origin', required=True, choices=['original-generated', 'original-code', 'brand-reference', 'licensed-font'])
+    parser.add_argument('--origin', required=True, choices=['original-generated', 'original-code', 'brand-reference', 'licensed-font', 'cc0-sound'])
     parser.add_argument('--description', default='')
     args = parser.parse_args()
     print(register(args.path, args.id, args.kind, args.tags.split(','), args.origin, args.description))

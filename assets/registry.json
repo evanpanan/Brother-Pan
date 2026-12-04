@@ -753,6 +753,20 @@
       "origin": "original-code",
       "description": "OHLC 与成交量动态回放。传入已核验并按时间排序的 bars、cursor、baseline、windowSize 及价格范围。包含参考线、移动窗口、涨绿跌红及成交量。入场按 OHLC 补间展示，不代表逐笔路径；组件不含行情数据。",
       "sha256": "6595239553702650c3675e4256d78871ce44317bcd1ca98a51c92accf9627495"
+    },
+    {
+      "id": "iceberg-cutaway",
+      "path": "assets/illustrations/iceberg-cutaway.svg",
+      "kind": "illustration",
+      "tags": [
+        "冰山",
+        "剖面",
+        "分层",
+        "水线"
+      ],
+      "origin": "original-code",
+      "description": "原创冰山剖面与水线，复用时可按内容叠层级与标签。未嵌入参考图、人物和文字。",
+      "sha256": "76571e95862fe1885a7b93fa968093dce38fb00aad8a5c88a4f2a37eb5945561"
     }
   ]
 }

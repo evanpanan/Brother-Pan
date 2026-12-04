@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-480 -234 960 759" role="img" aria-labelledby="title">
+  <title id="title">冰山水线剖面</title>
+  <path d="M-342 0-113-84 2-219 80-138 166-111 312 0 381 103 259 313 60 509-105 414-262 244-365 123Z" fill="#6fbbbf" stroke="#264f58" stroke-width="6"/>
+  <path d="M-342 0-113-84 2-219 61 0Z" fill="#f0f4df"/>
+  <path d="M2-219 80-138 166-111 312 0H61Z" fill="#b9ded5"/>
+  <path d="M-342 0 61 0-92 208-365 123Z" fill="#a6d4cd"/>
+  <path d="M61 0 312 0 381 103 179 207Z" fill="#72b6bd"/>
+  <path d="M-92 208 61 0 179 207 60 509-105 414Z" fill="#548f9b"/>
+  <path d="M381 103 259 313 60 509l119-302Z" fill="#3c7586"/>
+  <path d="M-365 123-92 208-105 414-262 244Z" fill="#76aeba"/>
+  <path d="M-470 5Q-347-17-235 5T0 5 235 5 470 5" fill="none" stroke="#f1f0d5" stroke-width="8"/>
+</svg>

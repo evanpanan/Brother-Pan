@@ -767,6 +767,21 @@
       "origin": "original-code",
       "description": "原创冰山剖面与水线，复用时可按内容叠层级与标签。未嵌入参考图、人物和文字。",
       "sha256": "76571e95862fe1885a7b93fa968093dce38fb00aad8a5c88a4f2a37eb5945561"
+    },
+    {
+      "id": "story-props",
+      "path": "library/scenes/StoryProps.tsx",
+      "kind": "component",
+      "tags": [
+        "角色动作",
+        "走路",
+        "店铺",
+        "票据",
+        "生活场景"
+      ],
+      "origin": "original-code",
+      "description": "分层原创角色步伐、店铺外立面与账单道具。通过步相位控制手脚摆动，眼鼻与头部固定比例。用于情境动画，不含人物照片或本期文案。",
+      "sha256": "f5901a6cbd961ca7be9ddce076bc63deeb92b37121b4b41c8c5b08f4e3816f27"
     }
   ]
 }

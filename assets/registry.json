@@ -599,11 +599,12 @@
         "文件",
         "人才流动",
         "门",
-        "对话界面"
+        "对话界面",
+        "空工位"
       ],
       "origin": "original-code",
-      "description": "原创办公叙事道具 门轴与工牌路径 电话接听 翻页 文件锁定 编程问答状态 依赖ActionObjects 参数与限制见docs/office-story-props.md",
-      "sha256": "19f9b8a4107b3b657666bcdbc07a37328b9041c291554297d4b34a0569ef3c08"
+      "description": "原创办公叙事道具 门轴与工牌路径 电话接听 翻页 文件锁定 编程问答状态及可变空工位 依赖ActionObjects 参数与限制见docs/office-story-props.md",
+      "sha256": "c7ceb5991a8f89dc6b46f84d77a7b8a67a4bd4bb73c0130677cb0ed8c9c0fdb2"
     },
     {
       "id": "split-certificate",

@@ -19,3 +19,16 @@ export function Book({x,y,left,right,turn=0}:{x:number;y:number;left:string;righ
 export const move=lerp;
 
 export function ChatWindow({x,y,w=450,t=0,progress=1,label='AI'}:{x:number;y:number;w?:number;t?:number;progress?:number;label?:string}){return <g transform={`translate(${x} ${y})`}><rect x={-w/2} y="-149" width={w} height="298" rx="16" fill={K.cream} stroke={K.ink} strokeWidth="4"/><path d={`M${-w/2} -97h${w}`} stroke={K.gray} strokeWidth="2"/><Text x={0} y={-115} size={26}>{label}</Text><rect x={-w/2+74} y="-72" width={w-105} height="57" rx="15" fill={K.sage}/><Text x={32} y={-34} size={24}>请解释这个问题</Text><circle cx={-w/2+37} cy="28" r="13" fill={K.copper}/>{[0,1,2].map(i=><path key={i} d={`M${-w/2+69} ${18+i*28}h${(w-112-i*29)*q(progress,i*.21,i*.21+.35)}`} stroke={K.green} strokeWidth="5" strokeLinecap="round"/>)}<circle cx={w/2-32} cy="120" r="4" fill={K.gray} opacity={Math.sin(t*3)>0?1:.2}/></g>}
+
+/** Office station with an independently animatable occupant. */
+export function Workstation({x,y,opacity=1,lift=0}:{x:number;y:number;opacity?:number;lift?:number}){
+ return <g transform={`translate(${x} ${y})`}>
+ <path d="M-74 31q0-22 22-22h104q22 0 22 22v49H-74Z" fill="#6b8c7c" stroke="#153831" strokeWidth="5"/>
+ <path d="M-83 66h166v24H-83Z" fill="#99805b" stroke="#153831" strokeWidth="5"/>
+ <g opacity={opacity} transform={`translate(0 ${lift})`}>
+ <path d="M-45 61V27q0-36 45-36t45 36v34z" fill="#9ec4b7" stroke="#153831" strokeWidth="5"/>
+ <circle cy="-36" r="35" fill="#ecc28d" stroke="#153831" strokeWidth="5"/>
+ <path d="M-34-34q-8-38 25-41 36-11 47 33l-25-12-9 8-19-8z" fill="#153831"/>
+ <path d="M-63 30h48v31h-48z" fill="#acc8b3" stroke="#153831" strokeWidth="4"/>
+ </g></g>;
+}

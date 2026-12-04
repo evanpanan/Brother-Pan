@@ -21,7 +21,7 @@ metadata:
 - **人物、布局、动画**：读 [references/visuals.md](references/visuals.md)。人物朝向按交流对象切换；双人自我介绍同框。现有位图姿势＋网格形变不是完整三维骨骼，不声称能做任意动作。
 - **工程、配音、字幕**：读 [references/production.md](references/production.md)。用 `scripts/new_episode.py` 建工程。文稿保留标点；屏显字幕/SRT去句读标点，保留问号和数值语义。
 - **审查、交付**：读 [references/quality.md](references/quality.md)。做运动前中末和平台UI检查，用 `scripts/review_turn.py` 从成片剪出带上下句的正常速度片段，记录实际听看范围。
-- **观众反馈与连看**：先找维护检出的 `.local/series.md` 或用户片单选关联旧作；收到数据时读 [references/quality.md](references/quality.md) 的复盘段。用实际成片字幕把掉点、关键事实和结尾定位到秒，再决定改哪一刀。
+- **观众反馈与连看**：先找维护检出的 `.local/series.md` 或用户片单选关联旧作；收到数据时读 [references/quality.md](references/quality.md) 的复盘段。制作下一期时先看已有的本地复盘记录 `.local/performance.md`。用实际成片字幕把掉点、关键事实和结尾定位到秒，再决定改哪一刀。
 - **更新规则或动画库**：读 [references/maintenance.md](references/maintenance.md)。维护者有授权时同步原仓库；普通使用者不因此获得原仓库推送权限。
 
 ## 默认成片约定

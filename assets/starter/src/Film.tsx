@@ -26,7 +26,7 @@ export const Film=()=>{
  const pan=poseAt(v.pan,t,{at:0,pose:2,gaze:'viewer'}),chili=poseAt(v.chili,t,{at:0,pose:2,gaze:'partner'});
  let art;
  switch(shot.kind){
- case 'hook':art=<><R x={0} y={0} w={1080} h={brand.layout.picture_height} c={C.pale} r={0}/><Chip x={540} y={720} z={1.38} label="AI" open={V(t,0,1.25)}/><R x={139} y={936} w={802} h={106} c={C.ink}/><T y={1009} s={56} c={C.white}>人物不用重画？</T></>;break;
+ case 'hook':art=<><R x={0} y={0} w={1080} h={brand.format.height} c={C.pale} r={0}/><Chip x={540} y={720} z={1.38} label="AI" open={V(t,0,1.25)}/><R x={139} y={936} w={802} h={106} c={C.ink}/><T y={1009} s={56} c={C.white}>人物不用重画？</T></>;break;
  case 'chip':art=<><Chip x={540} y={830} z={1.25} open={V(t,.2,1.8)*1.8}/><T y={1200} s={26}>功能展开示意 · 不是实际封装剖面</T></>;break;
  case 'array':art=<ArrayGrid t={t}/>;break;
  case 'geofence':art=<GeofenceDiagram t={t}/>;break;

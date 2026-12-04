@@ -38,7 +38,7 @@ export function Stage({title,caption='',cover=false,account='华尔街潘哥',ch
    {portrait?<><g transform={portrait.nativeArt?undefined:'translate(81 4) scale(.85)'}>{children}</g>
      {cover&&<CoverBrand account={account} {...(portrait.coverBrand??{top:320,size:101,nameY:470})}/>}
      {text&&<PortraitCaption text={text} frame={portrait}/>}
-     {portrait.pictureHeight!==undefined&&<rect data-role="platform-reserve" x={0} y={portrait.pictureHeight} width={1080} height={portrait.height-portrait.pictureHeight} fill="#000"/>}
+     {!cover&&portrait.pictureHeight!==undefined&&<rect data-role="platform-reserve" x={0} y={portrait.pictureHeight} width={1080} height={portrait.height-portrait.pictureHeight} fill="#000"/>}
      {!cover&&portrait.footerBrand&&<FooterBrand height={portrait.height} boundary={portrait.pictureHeight} account={account}/>}</>:<>
      <rect width="1080" height="20" fill={C.lime}/>
      {cover?<CoverBrand account={account}/>:<T y={330} s={42}>{title}</T>}

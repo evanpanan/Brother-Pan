@@ -309,7 +309,7 @@
       ],
       "origin": "original-code",
       "description": "竖版舞台 可配置画幅 主画面高度 首帧头像位置 白字描边字幕 底部黑区及交界品牌牌",
-      "sha256": "879e580d399965b508e48953511043142018409d841c87e7d8637add0f9c35e0"
+      "sha256": "0dd94ac96c7d7407be1d6fc8acdbeda51cd0da2295793335d7f55fd4a7318406"
     },
     {
       "id": "caption-policy",

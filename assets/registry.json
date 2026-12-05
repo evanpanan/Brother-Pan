@@ -822,6 +822,58 @@
       "origin": "original-generated",
       "description": "原创程序拟音 CC0",
       "sha256": "e8c3686cbfb7a6dc5c33492471c00564e2d33c648a6ee2de72a12933e1d20c0d"
+    },
+    {
+      "id": "paper-glide",
+      "path": "assets/sounds/paper-glide.wav",
+      "kind": "sound-effect",
+      "tags": [
+        "纸张",
+        "滑动",
+        "卡片"
+      ],
+      "origin": "cc0-sound",
+      "description": "Freesound 730078 的短裁切 用于卡片进入画面",
+      "sha256": "ffcdc69ff4f141629a81865fe859c3fd72ef53849bf1d6674a4605438931b74f"
+    },
+    {
+      "id": "wood-latch",
+      "path": "assets/sounds/wood-latch.wav",
+      "kind": "sound-effect",
+      "tags": [
+        "木门",
+        "卡扣",
+        "落点"
+      ],
+      "origin": "cc0-sound",
+      "description": "Freesound 815492 的实体木门卡扣 用于短促的动作确认",
+      "sha256": "af227b6347520a277b22865b5c8d6ef02437b93c96e58a8bf9d841de43566853"
+    },
+    {
+      "id": "mechanical-button",
+      "path": "assets/sounds/mechanical-button.wav",
+      "kind": "sound-effect",
+      "tags": [
+        "开关",
+        "按钮",
+        "切换"
+      ],
+      "origin": "cc0-sound",
+      "description": "Freesound 842437 的机械按钮录音 用于开闭切换",
+      "sha256": "a87dab2c3184507fc00cfba3364794808db7ad6544f82b5febd3d385c03be028"
+    },
+    {
+      "id": "impact-sweep",
+      "path": "assets/sounds/impact-sweep.wav",
+      "kind": "sound-effect",
+      "tags": [
+        "转场",
+        "冲击",
+        "揭晓"
+      ],
+      "origin": "cc0-sound",
+      "description": "Freesound 728520 的短扫声尾段 用于重点揭晓",
+      "sha256": "39a51257c357ed879f2e2e1b97c527272432d9abf76a9559c5bd0bf74f73162a"
     }
   ]
 }

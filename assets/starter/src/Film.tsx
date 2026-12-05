@@ -10,7 +10,8 @@ import {Rocket} from './library/vector/space';
 import {MonthlyCost,GeofenceDiagram,LicenseGates,ArrayGrid,IncomeFlow} from './library/scenes/Mechanisms';
 type Gaze='viewer'|'partner'|'subject';
 type PoseCue={at:number;pose:number;gaze?:Gaze};
-type Visual={pan?:PoseCue[];chili?:PoseCue[];price?:number;monthly?:number;freeMonths?:number};
+type ActionCue={id:string;frame:number};
+type Visual={pan?:PoseCue[];chili?:PoseCue[];price?:number;monthly?:number;freeMonths?:number;actions?:ActionCue[]};
 type Shot={sceneId:string;kind:string;speaker:'M'|'F';text:string;start:number;frames:number;voicedMs?:[number,number][];caps:{text:string;startMs:number;endMs:number}[];visual?:Visual};
 type Episode={title:string;brand:string;account?:string;fps:number;audio?:string;scenes:Shot[]};
 const episode=data as unknown as Episode;
@@ -27,7 +28,12 @@ export const Film=()=>{
  let art;
  switch(shot.kind){
  case 'hook':art=<><R x={0} y={0} w={1080} h={brand.format.height} c={C.pale} r={0}/><Chip x={540} y={720} z={1.38} label="AI" open={V(t,0,1.25)}/><R x={139} y={936} w={802} h={106} c={C.ink}/><T y={1009} s={56} c={C.white}>人物不用重画？</T></>;break;
- case 'chip':art=<><Chip x={540} y={830} z={1.25} open={V(t,.2,1.8)*1.8}/><T y={1200} s={26}>功能展开示意 · 不是实际封装剖面</T></>;break;
+ case 'chip':{
+  const openFrame = v.actions?.find(action => action.id === 'chip-open')?.frame;
+  const openTime = openFrame === undefined ? 0.2 : openFrame / episode.fps;
+  art=<><Chip x={540} y={830} z={1.25} open={V(t,openTime,openTime+1.6)*1.8}/><T y={1200} s={26}>功能展开示意 · 不是实际封装剖面</T></>;
+  break;
+ }
  case 'array':art=<ArrayGrid t={t}/>;break;
  case 'geofence':art=<GeofenceDiagram t={t}/>;break;
  case 'cost':art=<MonthlyCost t={t} price={v.price??20000} monthly={v.monthly??100} freeMonths={v.freeMonths??1}/>;break;

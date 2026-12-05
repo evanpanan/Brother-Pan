@@ -11,6 +11,7 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 from caption_rules import clean_caption, clean_srt, clean_timeline
 from prepare_voice import pages, voice_key, pronunciation_text, voice_choice, reaction_gap, manual_caps
 from new_episode import create
+from episode_sound import picture_events
 from audit_episode import audit
 from register_asset import register
 
@@ -105,6 +106,43 @@ class PortableEpisode(unittest.TestCase):
             self.assertTrue(audit(out)['ok'])
             with self.assertRaises(ValueError):
                 create(out)
+
+    def test_new_episode_sound_uses_portable_paths_and_action_frame(self):
+        with tempfile.TemporaryDirectory() as temp:
+            out = create(Path(temp) / 'episode', ['mechanical-button'])
+            manifest = json.loads((out / 'audio_manifest.json').read_text())
+            effect = manifest['assets'][0]
+            self.assertEqual(effect['path'], 'public/mechanical-button.wav')
+            self.assertTrue((out / effect['path']).is_file())
+            self.assertTrue((out / 'tools/episode_sound.py').is_file())
+            timeline = json.loads((out / 'src/episode.json').read_text())
+            [event] = picture_events(timeline)['events']
+            self.assertEqual((event['shot_id'], event['frame'], event['time']),
+                             ('chip-open', 336, 11.2))
+
+    def test_cut_and_subtitle_use_final_video_frames(self):
+        shots = [
+            {'sceneId': 'first', 'start': 0, 'frames': 30},
+            {
+                'sceneId': 'second',
+                'start': 30,
+                'frames': 60,
+                'cutSound': {'scene': 'hook_music', 'endFrame': 30},
+                'caps': [
+                    {'text': '看这里', 'startMs': 10},
+                    {'text': '关键变化', 'startMs': 101},
+                ],
+                'captionSounds': [{'match': '关键变化', 'scene': 'highlight'}],
+            },
+        ]
+        result = picture_events({'fps': 30, 'scenes': shots})
+        self.assertEqual(result['duration'], 3)
+        cut, subtitle = result['events']
+        self.assertEqual((cut['source'], cut['frame'], cut['end']), ('cut', 30, 2))
+        self.assertEqual((subtitle['source'], subtitle['frame']), ('subtitle', 34))
+        with self.assertRaisesRegex(ValueError, 'expected one finalized caption'):
+            shots[1]['caps'].append({'text': '关键变化', 'startMs': 200})
+            picture_events({'fps': 30, 'scenes': shots})
 
     def test_new_portrait_cover_respects_top_safe_area(self):
         with tempfile.TemporaryDirectory() as temp:

@@ -28,7 +28,7 @@ python3 scripts/caption_rules.py --input captions.srt --output captions-clean.sr
 
 ## 声音与渲染
 
-片头、正文和片尾可以不同音乐，密集解说压低；动作和揭晓的音效随分镜预排，按[音效库与混音](sound-effects.md)选材、标注接点并试听。外部音乐先试听，带原旁白的MP4不当纯配乐。保留配乐来源/授权信息，不硬编码某人的桌面目录。
+片头、正文和片尾可以不同音乐，密集解说压低。动作和揭晓的音效随分镜预排，按[音效库与混音](sound-effects.md)选材并标注接点。混音从完成人声与字幕对齐的 `src/episode.json` 读取实际动作帧，输出成片与 `sound_cues.json`。保留配乐来源和授权，选择没有原旁白的素材。
 
 工程自带无声演示，不假装它已经有正式配音。正式交付需要人声清楚、尾字完整、无削波；参考 -16 LUFS、真峰不超过 -1.5 dB，按素材实际调整。
 
@@ -42,6 +42,8 @@ npm run still
 npm run render
 python3 /path/to/skill/scripts/verify_export.py outputs/video.mp4
 ```
+
+需要混音时用 `npm run render:sound`，已有同时间轴的纯人声成片时用 `npm run mix:sound`。两条命令都保留 `outputs/video.mp4`，另出 `outputs/video-with-sound.mp4` 和 `outputs/sound_cues.json`。混音需要本机 `python3`、`ffmpeg` 和 `ffprobe`。
 
 输出目录和缓存不进动画库。收集新的通用组件时删除本期事实、机器路径和外部照片依赖。
 

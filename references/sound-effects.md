@@ -6,6 +6,46 @@
 - 先调人声，再推音效。可以从音效比附近口播的峰值轻 6–12 dB 试听，小物件音再轻一点。先量素材原始峰值，再看加减增益后的实际峰值。原件已轻时按需要提响。最后用成片原速试听，检查关键音效能听见、尾字清楚、混音无削波。
 - 抖音和 YouTube 双发优先用原创或逐条确认 CC0 的文件。来源保留作者、原始页面、许可、裁剪说明。能在抖音站内选择的热门音效，要看单条授权范围后决定使用平台与是否进库。
 
+## 用声音带过一段故事
+
+先写这段要让观众有什么感觉，再选出值得强调的一两处转折。以夜盘抢价为例，可以用轻微街声或室内底声交代空间，翻手机时用衣料和手指滑动，买入和卖出让现金的方向与声像呼应。结尾先收窄环境声，让小辣一句话留在前面，再让印章的接触、桌面的短回响和收据的纸声各落在对应画面。相邻场景有同一个动作时，可以让环境声或动作余音延续过切镜。一段连续动作通常由同一材质或同一空间声场串起来。
+
+揭晓前的声音可先进入来铺垫，实体接触声对齐接触帧，余音留到动作收势。按需要加入轻微环境或配乐，密集人声和笑点留出空间。完整混好后按正常听感比较前后段。听出场景、材质和重点，再核对落点、峰值与人声清晰度。
+
+## 自动卡点与混音
+
+本机的 `audio_manifest.json` 每项含素材 `id`、相对清单的 `path`、`type`（`sfx` 或 `short_music`）、完整素材秒数 `duration` 和适用场景 `scenes`。先按动作选材，再在同类素材中把当前偏好的放前面。要明确用某个素材，用事件的 `asset` 指定。保留授权、来源以及可选的 `source_start`（从素材的哪一秒开始）和 `gain_db`。从[仓内素材清单](../config/audio_manifest.json)选择资源时，`new_episode.py --assets` 会将所选文件及相对路径写进本期清单。本期短音乐和其他有使用依据的素材可以追加到本期清单。
+
+每条事件写适用情形 `scene` 和便于核对的 `label`。在最终 `src/episode.json` 可用三种标记。
+
+| 标记 | 落点 | 例子 |
+| --- | --- | --- |
+| `visual.actions[].sound` | 此镜头内相对帧 `frame`。动画也读同一帧，参考基础工程的 `chip-open` | `{"id":"stamp-contact","frame":27,"sound":{"scene":"highlight","label":"印章碰纸"}}` |
+| `cutSound` | 当前镜头的首帧 | `{"scene":"transition","label":"从城市切到手机特写"}` |
+| `captionSounds[]` | 标记词组所在字幕在此镜首次显示的帧，词组须唯一命中 | `{"match":"价差","scene":"highlight","label":"价差数字与这张字幕一起出现"}` |
+
+优先给实体动作、关键数字或情绪转折标记。铺垫、接触与余音可分别编排，也可在一个短素材里完成。只有字幕显示本身就是揭晓时才用字幕落点。短音乐可在 `cutSound` 或动作的 `sound` 中设 `type: "short_music"`、`scene: "hook_music"` 和 `endFrame`，在此镜的结束帧前裁掉。其他段落也可明确选择不同的短音乐场景。遇到冲突默认先保留动作，再看切镜和带标记的字幕。可用 `priority` 指定必须突出的拍点。短音效不叠放且每条最长 1.5 秒，短音乐按片段范围裁切并淡入淡出，各自同类不重叠。音乐在人声下自动压低，关键动作可用素材或事件增益微调。
+
+新工程先选音效、定画面与人声，然后运行：
+
+```bash
+python3 scripts/new_episode.py --out /path/to/episode --assets mechanical-button
+cd /path/to/episode
+npm ci
+npm run render:sound
+```
+
+成片去 `outputs/video-with-sound.mp4` 试听，在 `outputs/sound_cues.json` 核对秒数、帧、镜头 ID、事件来源与素材。查看 `skipped` 里的冲突或缺素材项。已有纯人声导出时，`npm run mix:sound` 只重混音轨，画面流直接复制。片段删改或配音重录而引起的分镜顺序变更后，重跑并复核。
+
+旧片或使用其他动画引擎时，可以从成片对应的动作帧、切镜与明确的字幕触发生成 `picture_events.json`，形如 `{"duration":60,"events":[{"time":41.5,"source":"cut","scene":"transition","label":"切到手机特写"}]}`。这里的 `time`、`duration` 和可选的音乐 `end` 均以秒为单位。用同一套排程和混音：
+
+```bash
+python3 scripts/sound_cues.py --manifest audio_manifest.json --events picture_events.json --out sound_cues.json
+python3 scripts/mix_sound_cues.py --video picture.mp4 --manifest audio_manifest.json --cues sound_cues.json --out final.mp4
+```
+
+如果旧片音轨已经混过，把独立人声通过 `--voice narration.wav` 交给混音器，以免旧音效被叠加。音频清单和卡点都在本地处理。
+
 ## 按动作选材
 
 参考 [Vibe Motion 的公开 sound 工作流](https://github.com/vibe-motion/sound/tree/5cedc7e0fd0f2021221198184c778c50d5228fdd)。先写声音的来源、动作、材质和大致时长，再用英文词组搜索，例如 `gentle paper slide`、`short wooden latch`。候选先按材质、动作和长度筛，下载量和评分人数用来判断值得先试听哪条。标题、描述或统计读数只用于筛选，实际声音及落点用试听和波形复核。

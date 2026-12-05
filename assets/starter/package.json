@@ -6,7 +6,9 @@
     "dev": "remotion studio src/index.ts",
     "check": "tsc --noEmit",
     "still": "remotion still src/index.ts BrotherPan outputs/cover.png --frame=0 --log=error",
-    "render": "remotion render src/index.ts BrotherPan outputs/video.mp4 --codec=h264 --crf=18 --concurrency=2 --log=error"
+    "render": "remotion render src/index.ts BrotherPan outputs/video.mp4 --codec=h264 --crf=18 --concurrency=2 --log=error",
+    "render:sound": "npm run render && npm run mix:sound",
+    "mix:sound": "python3 tools/episode_sound.py"
   },
   "dependencies": {
     "@remotion/cli": "4.0.540",

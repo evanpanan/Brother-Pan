@@ -1,0 +1,72 @@
+{
+  "assets": [
+    {
+      "id": "paper-glide",
+      "path": "../assets/sounds/paper-glide.wav",
+      "type": "sfx",
+      "duration": 0.34,
+      "scenes": ["paper_move", "transition"],
+      "license": "CC0",
+      "author": "brokenmachinery",
+      "source_url": "https://freesound.org/people/brokenmachinery/sounds/730078/"
+    },
+    {
+      "id": "wood-latch",
+      "path": "../assets/sounds/wood-latch.wav",
+      "type": "sfx",
+      "duration": 0.24,
+      "scenes": ["latch_contact", "object_stop"],
+      "license": "CC0",
+      "author": "xkeril",
+      "source_url": "https://freesound.org/people/xkeril/sounds/815492/"
+    },
+    {
+      "id": "mechanical-button",
+      "path": "../assets/sounds/mechanical-button.wav",
+      "type": "sfx",
+      "duration": 0.16,
+      "scenes": ["mechanical_switch"],
+      "license": "CC0",
+      "author": "Moulaythami",
+      "source_url": "https://freesound.org/people/Moulaythami/sounds/842437/"
+    },
+    {
+      "id": "impact-sweep",
+      "path": "../assets/sounds/impact-sweep.wav",
+      "type": "sfx",
+      "duration": 0.27,
+      "scenes": ["highlight"],
+      "license": "CC0",
+      "author": "doudar41",
+      "source_url": "https://freesound.org/people/doudar41/sounds/728520/"
+    },
+    {
+      "id": "laugh-short",
+      "path": "../assets/sounds/laugh-short.wav",
+      "type": "sfx",
+      "duration": 0.78,
+      "scenes": ["comedy_reaction"],
+      "license": "CC0",
+      "author": "mglennsound",
+      "source_url": "https://freesound.org/people/mglennsound/sounds/678669/"
+    },
+    {
+      "id": "paper-slide",
+      "path": "../assets/sounds/paper-slide.wav",
+      "type": "sfx",
+      "duration": 0.27,
+      "scenes": ["paper_move"],
+      "license": "CC0",
+      "author": "Brother-Pan"
+    },
+    {
+      "id": "coin-tap",
+      "path": "../assets/sounds/coin-tap.wav",
+      "type": "sfx",
+      "duration": 0.3,
+      "scenes": ["coin_contact", "pop"],
+      "license": "CC0",
+      "author": "Brother-Pan"
+    }
+  ]
+}

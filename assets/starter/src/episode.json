@@ -147,7 +147,18 @@
       "kind": "chip",
       "speaker": "M",
       "text": "先让芯片分开，再看看里头的数据怎么传。",
-      "visual": {},
+      "visual": {
+        "actions": [
+          {
+            "id": "chip-open",
+            "frame": 6,
+            "sound": {
+              "scene": "mechanical_switch",
+              "label": "芯片打开"
+            }
+          }
+        ]
+      },
       "start": 330,
       "frames": 120,
       "caps": [

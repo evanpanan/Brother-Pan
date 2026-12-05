@@ -45,6 +45,8 @@ python3 /path/to/skill/scripts/verify_export.py outputs/video.mp4
 
 需要混音时用 `npm run render:sound`，已有同时间轴的纯人声成片时用 `npm run mix:sound`。两条命令都保留 `outputs/video.mp4`，另出 `outputs/video-with-sound.mp4` 和 `outputs/sound_cues.json`。混音需要本机 `python3`、`ffmpeg` 和 `ffprobe`。
 
+画质有反馈时，选同一个画面的解码帧和渲染 PNG，在相同尺寸下比对人物边缘与文字。如果 PNG 也发虚，先查每个姿势的实际原图尺寸、前后景明暗和字重。如果渲染帧更清楚，从无损帧导出，减少有损编码次数。细线或小字较多时可先以 1.5–2 倍渲染 PNG，再一次缩回交付尺寸，对比后选用。1080×1920 的预览片可用 H.264、CRF 15–16 起试，结合原尺寸和手机预览调整。渲染倍率能为矢量字和线条提供更密的采样，高分人物细节依靠更清晰的原始姿势。 [Remotion 渲染选项](https://www.remotion.dev/docs/cli/render)
+
 输出目录和缓存不进动画库。收集新的通用组件时删除本期事实、机器路径和外部照片依赖。
 
 ## 新选题不是只改JSON

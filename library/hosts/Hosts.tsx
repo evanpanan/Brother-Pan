@@ -2,12 +2,21 @@ import mouths from './pose-mouths.json';
 import {staticFile,delayRender,continueRender,cancelRender} from 'remotion';
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 type P={x:number,y:number};
+// Let adjacent clip masks overlap enough to cover their antialiased edges.
+const MESH_CLIP_OVERLAP = 2.3;
 const ease=(v:number)=>{const a=Math.max(0,Math.min(1,v));return a*a*(3-2*a)};
 const pulse=(t:number,a:number,b:number,c:number,d:number)=>ease((t-a)/(b-a))*(1-ease((t-c)/(d-c)));
 function triangle(c:CanvasRenderingContext2D,im:HTMLCanvasElement,s:P[],v:P[]){
  const [a,b,d]=s,[u,w,z]=v,det=(b.x-a.x)*(d.y-a.y)-(b.y-a.y)*(d.x-a.x);
  const A=((w.x-u.x)*(d.y-a.y)-(z.x-u.x)*(b.y-a.y))/det,B=((w.y-u.y)*(d.y-a.y)-(z.y-u.y)*(b.y-a.y))/det,C=((z.x-u.x)*(b.x-a.x)-(w.x-u.x)*(d.x-a.x))/det,D=((z.y-u.y)*(b.x-a.x)-(w.y-u.y)*(d.x-a.x))/det,E=u.x-A*a.x-C*a.y,F=u.y-B*a.x-D*a.y;
- c.save();const mx=(u.x+w.x+z.x)/3,my=(u.y+w.y+z.y)/3;c.beginPath();[u,w,z].forEach((q,i)=>{const dx=q.x-mx,dy=q.y-my,l=Math.hypot(dx,dy)||1,x=q.x+dx/l*.65,y=q.y+dy/l*.65;i?c.lineTo(x,y):c.moveTo(x,y)});c.closePath();c.clip();c.setTransform(A,B,C,D,E,F);c.drawImage(im,0,0);c.restore();
+ c.save();const mx=(u.x+w.x+z.x)/3,my=(u.y+w.y+z.y)/3;c.beginPath();
+ [u,w,z].forEach((point,index)=>{
+  const dx=point.x-mx,dy=point.y-my,distance=Math.hypot(dx,dy)||1;
+  const x=point.x+dx/distance*MESH_CLIP_OVERLAP,y=point.y+dy/distance*MESH_CLIP_OVERLAP;
+  if(index===0)c.moveTo(x,y);
+  else c.lineTo(x,y);
+ });
+ c.closePath();c.clip();c.setTransform(A,B,C,D,E,F);c.drawImage(im,0,0);c.restore();
 }
 function Puppet({name,t,talking,pose}:{name:'pan'|'chili',t:number,talking:boolean,pose:number}){
  const ref=useRef<HTMLCanvasElement>(null),layer=useRef<HTMLCanvasElement|null>(null),ready=useRef(false),[image,setImage]=useState<HTMLImageElement|null>(null),[handle]=useState(()=>delayRender('Loading approved character artwork'));

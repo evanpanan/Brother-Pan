@@ -42,7 +42,8 @@ def input_clip(path, start, duration):
 
 
 def levels(input_args, *, true_peak=False):
-    filter_name = 'ebur128=peak=true:framelog=verbose' if true_peak else f'{SAMPLE_FORMAT},astats'
+    measurement = 'ebur128=peak=true:framelog=verbose' if true_peak else 'astats'
+    filter_name = f'{SAMPLE_FORMAT},{measurement}'
     result = subprocess.run([
         'ffmpeg', '-hide_banner', '-nostats', *input_args, '-map', '0:a:0',
         '-af', filter_name, '-f', 'null', '-',
@@ -159,7 +160,7 @@ def add_lane(kind, lane, length, args, filters, input_index, voice_peak):
     return input_index
 
 
-def render_audio(path, voice, lanes, duration):
+def render_audio(path, voice, lanes, duration, *, voice_gain=0, effects_gain=0):
     length = round(duration * SAMPLE_RATE)
     args = []
     filters = []
@@ -169,35 +170,42 @@ def render_audio(path, voice, lanes, duration):
     has_narration = False
     if voice is not None:
         peak, _ = levels(['-i', str(voice)])
-        voice_peak = peak if math.isfinite(peak) else voice_peak
+        voice_peak = peak + voice_gain if math.isfinite(peak) else voice_peak
         has_narration = math.isfinite(peak)
         args.extend(['-i', str(voice)])
         filters.append(
             f'[0:a:0]aresample=48000:async=1:first_pts=0,{SAMPLE_FORMAT},apad=whole_len={length},'
-            f'atrim=end_sample={length}[voice]'
+            f'atrim=end_sample={length},volume={voice_gain:.3f}dB[voice]'
         )
         next_index += 1
         mix_labels.append('[voice]')
 
-    for kind, lane in lanes.items():
-        if lane:
-            next_index = add_lane(kind, lane, length, args, filters, next_index, voice_peak)
-            mix_labels.append(f'[{kind}]')
-    if lanes['short_music'] and has_narration:
-        threshold = max(0.001, 10 ** ((voice_peak - 26) / 20))
-        filters.extend([
-            '[voice]asplit=2[narration][control]',
-            f'[short_music][control]sidechaincompress=threshold={threshold:.7f}:'
-            'ratio=4:attack=10:release=190:knee=2.4:detection=rms[ducked_music]',
-        ])
-        mix_labels = ['[narration]' if label == '[voice]' else label for label in mix_labels]
-        mix_labels = ['[ducked_music]' if label == '[short_music]' else label for label in mix_labels]
+    active_lanes = [kind for kind, lane in lanes.items() if lane]
+    if active_lanes and has_narration:
+        controls = ''.join(f'[{kind}_control]' for kind in active_lanes)
+        filters.append(f'[voice]asplit={len(active_lanes) + 1}[narration]{controls}')
+        mix_labels = ['[narration]']
+    for kind in active_lanes:
+        next_index = add_lane(kind, lanes[kind], length, args, filters, next_index, voice_peak)
+        signal = f'[{kind}]'
+        if has_narration:
+            if kind == 'sfx':
+                threshold = max(0.001, 10 ** ((voice_peak - 24) / 20))
+                settings = 'ratio=3.5:attack=2.5:release=105:knee=2.4:detection=rms:mix=0.82'
+            else:
+                threshold = max(0.001, 10 ** ((voice_peak - 26) / 20))
+                settings = 'ratio=4:attack=10:release=190:knee=2.4:detection=rms'
+            filters.append(f'{signal}[{kind}_control]sidechaincompress=threshold={threshold:.7f}:'
+                           f'{settings}[ducked_{kind}]')
+            signal = f'[ducked_{kind}]'
+        filters.append(f'{signal}volume={effects_gain:.3f}dB[mixed_{kind}]')
+        mix_labels.append(f'[mixed_{kind}]')
     if mix_labels:
         filters.append(f'{"".join(mix_labels)}amix=inputs={len(mix_labels)}:normalize=0:duration=longest[mix]')
     else:
         filters.append(f'anullsrc=r=48000:cl=stereo,atrim=end_sample={length}[mix]')
     subprocess.run([
-        'ffmpeg', '-v', 'error', '-nostdin', *args, '-filter_complex', ';'.join(filters),
+        'ffmpeg', '-v', 'error', '-nostdin', '-y', *args, '-filter_complex', ';'.join(filters),
         '-map', '[mix]', '-c:a', 'pcm_f32le', str(path),
     ], check=True)
 
@@ -217,22 +225,29 @@ def mix(video, manifest, cue_sheet, out, voice=None):
     lanes = load_cues(manifest, cue_sheet, duration)
     with TemporaryDirectory(prefix='pan-sound-', dir=out.parent) as directory:
         audio = Path(directory) / 'mix.wav'
-        render_audio(audio, voice, lanes, duration)
-        premaster_peak = levels(['-i', str(audio)], true_peak=True)
-        master_gain = min(0, -2.0 - premaster_peak)
+        # Any fixed narration normalization is decided on the isolated source, before effects.
+        voice_true_peak = levels(['-i', str(voice)], true_peak=True) if voice is not None else -math.inf
+        voice_gain = min(0, -2.0 - voice_true_peak)
         candidate = Path(directory) / out.name
-        for _ in range(2):
+        effects_gain = 0
+        for attempt in range(4):
+            render_audio(audio, voice, lanes, duration, voice_gain=voice_gain, effects_gain=effects_gain)
+            pcm_peak = levels(['-i', str(audio)], true_peak=True)
+            if pcm_peak > -1.5 and attempt < 3:
+                effects_gain -= max(3, pcm_peak + 2.0)
+                continue
             subprocess.run([
                 'ffmpeg', '-v', 'error', '-nostdin', '-y', '-i', str(video), '-i', str(audio),
                 '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k',
-                '-af', f'volume={master_gain:.3f}dB', '-movflags', '+faststart', str(candidate),
+                '-movflags', '+faststart', str(candidate),
             ], check=True)
             peak = levels(['-i', str(candidate)], true_peak=True)
             if peak <= -1:
                 os.link(candidate, out)
                 return {'output': str(out), 'duration': duration, 'cue_count': sum(map(len, lanes.values())),
-                        'true_peak_dbtp': peak if math.isfinite(peak) else None, 'master_gain_db': master_gain}
-            master_gain -= peak + 1.5
+                        'true_peak_dbtp': peak if math.isfinite(peak) else None, 'master_gain_db': 0,
+                        'narration_gain_db': voice_gain, 'effects_gain_db': effects_gain}
+            effects_gain -= max(3, peak + 1.5)
         raise ValueError('Encoded mix exceeded the true-peak ceiling')
 
 

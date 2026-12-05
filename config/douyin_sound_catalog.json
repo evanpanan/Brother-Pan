@@ -1,0 +1,105 @@
+{
+  "observed_on": "2026-12-06",
+  "platform_sources": [
+    {
+      "name": "剪映专业版音效库",
+      "homepage": "https://www.jianying.com/",
+      "entry": "音频 → 音效库 → 热门、网感口播、热梗语录、震惊、笑声、尴尬、转场、AI音效、最新，或搜索下方词组",
+      "license_url": "https://sf1-cdn-tos.douyinstatic.com/obj/ies-hotsoon-draft/vco/f72e9cd9-cc19-4db7-ba74-0794833ce854.html",
+      "commercial_audio_url": "https://lf9-cdn-tos.draftstatic.com/obj/ies-hotsoon-draft/faceu/abb0af21-9c1c-47ec-b5c8-1f522cdc31f5.html",
+      "use": "在官方编辑器内添加至作品，按单条页面标识确认商用、期限和发布平台。个别授权仅覆盖剪映、抖音，授权可随时变化。"
+    },
+    {
+      "name": "黑罐头",
+      "homepage": "https://www.heycan.com/",
+      "entry": "在官方素材平台搜索音效，确认素材详情，按平台提供的入口使用",
+      "license_url": "https://lf26-cdn-tos.draftstatic.com/obj/ies-hotsoon-draft/vco/heycan_Creator_terms_of_service.html",
+      "use": "按素材授权、编辑器和官方入口使用，条款与可用状态以所选素材详情为准。"
+    }
+  ],
+  "scope": "搜索词用于在站内找合适的声音。热门和搜索结果为标注日期所见，非实时榜单。公开候选均链接到独立素材详情，平台原件通过官方编辑器使用。",
+  "cues": [
+    {
+      "id": "comedy_reaction",
+      "label": "小辣包袱后的情景剧笑",
+      "search": ["情景剧笑", "笑声", "观众笑", "短笑", "捧腹"],
+      "observed": [{"title": "情景剧笑", "location": "热门"}],
+      "timing": "等最后一个字收干净再入，轻笑接反应镜头。",
+      "portable": {"asset_ids": ["laugh-short"], "source_urls": ["https://freesound.org/people/mglennsound/sounds/678669/"]}
+    },
+    {
+      "id": "awkward_reaction",
+      "label": "说漏嘴或冷场的急刹",
+      "search": ["尴尬", "刹车", "唱片刮擦", "冷场", "乌鸦"],
+      "timing": "落在表情定住的空拍，给对方反应和观众理解的时间。",
+      "portable": {"source_urls": ["https://freesound.org/people/florianreichelt/sounds/683321/"]}
+    },
+    {
+      "id": "playful_wobble",
+      "label": "角色夸张动作的弹簧与鼓点",
+      "search": ["卡通弹簧", "综艺弹性", "包袱鼓点", "综艺鼓点"],
+      "timing": "配手势回弹或笑点后的空拍，裁掉过长的尾巴。",
+      "portable": {"source_urls": ["https://freesound.org/people/Breviceps/sounds/542195/", "https://freesound.org/people/DJczyszy/sounds/431811/"]}
+    },
+    {
+      "id": "transition",
+      "label": "景别切换的风切与掠过",
+      "search": ["呼", "风切", "呼啸", "快速掠过", "转场"],
+      "observed": [{"title": "“呼”的转场音效", "location": "热门"}],
+      "timing": "用于真的有推进、快移或遮挡的镜头，截取从起势到落位的一段。",
+      "portable": {"asset_ids": ["impact-sweep"], "source_urls": ["https://freesound.org/people/xkeril/sounds/701104/"]}
+    },
+    {
+      "id": "highlight",
+      "label": "意外数据揭晓与低频重击",
+      "search": ["震惊", "低频重击", "冲击", "悬念落槌", "砰"],
+      "observed": [{"title": "砰，拳击声", "location": "热门"}],
+      "timing": "给本段反转或视觉撞击，尽量落在关键数字说完后的画面动作。",
+      "portable": {"asset_ids": ["impact-sweep"], "source_urls": ["https://freesound.org/people/Joao_Janz/sounds/485179/"]}
+    },
+    {
+      "id": "settled_result",
+      "label": "交易完成或结果揭晓",
+      "search": ["任务完成", "闪现", "结果揭晓", "Magic reveal", "成就"],
+      "observed": [{"title": "任务完成", "location": "热门"}, {"title": "Magic reveal", "location": "热门", "badge": "会员"}],
+      "timing": "用于确有结果落定的时刻，配可辨识的收势和音尾。",
+      "portable": {"source_urls": ["https://freesound.org/people/modusmogulus/sounds/794903/"]}
+    },
+    {
+      "id": "stamp_contact",
+      "label": "盖章落槌或文件落款",
+      "search": ["盖章", "盖章音效", "盖章戳一下", "印章", "落款"],
+      "observed": [{"title": "盖章音效", "location": "搜索盖章", "badge": "会员"}, {"title": "盖章戳一下", "author": "木子文案", "location": "搜索盖章"}, {"title": "盖章", "author": "三哥剪辑", "location": "搜索盖章"}],
+      "timing": "盖章接触纸面才响，用有纸面摩擦和桌面回响的版本。",
+      "portable": {"source_urls": ["https://freesound.org/people/kermite607/sounds/362622/"]}
+    },
+    {
+      "id": "paper_move",
+      "label": "翻页、纸滑和出小票",
+      "search": ["翻页", "纸张摩擦", "打单", "小票打印", "收银抽屉"],
+      "timing": "随着纸张滑动或小票打印出现。有明确道具时，用有持续摩擦的实录。",
+      "portable": {"asset_ids": ["paper-glide"], "source_urls": ["https://freesound.org/people/kalisemorrison/sounds/202531/"]}
+    },
+    {
+      "id": "cash_movement",
+      "label": "付款收款与数钞",
+      "search": ["翻钞票", "现金钞票", "数钞", "翻钱", "到账", "钱抽屉"],
+      "timing": "现金动作挑一处最重要的落位，进与出可以用两段不同质感。",
+      "portable": {"source_urls": ["https://freesound.org/people/fieldtapes/sounds/271341/"]}
+    },
+    {
+      "id": "clockwork",
+      "label": "时间推进的表针与钟表机械声",
+      "search": ["时钟", "钟表齿轮", "表针", "发条", "时间流逝"],
+      "timing": "用于实际出现的时钟或倒计时，截取一两拍，快速收进对白空隙。",
+      "portable": {"source_urls": ["https://freesound.org/people/FlashTrauma/sounds/398275/"]}
+    },
+    {
+      "id": "city_ambience",
+      "label": "实景过场的街头空间",
+      "search": ["城市环境", "夜间街道", "交通背景", "纽约夜景", "底噪"],
+      "timing": "在切进新空间的空隙交代环境，说话时把层级收低。",
+      "portable": {"source_urls": ["https://freesound.org/people/qubodup/sounds/223093/"]}
+    }
+  ]
+}

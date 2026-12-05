@@ -21,13 +21,13 @@ metadata:
 - **人物、布局、动画**：读 [references/visuals.md](references/visuals.md)。人物朝向按交流对象切换；双人自我介绍同框。现有位图姿势＋网格形变不是完整三维骨骼，不声称能做任意动作。
 - **工程、配音、字幕**：读 [references/production.md](references/production.md)。用 `scripts/new_episode.py` 建工程。文稿保留标点；屏显字幕/SRT去句读标点，保留问号和数值语义。
 - **声音设计与混音**：读 [references/sound-effects.md](references/sound-effects.md)。选能听出动作或反应的声音，抖音版查剪映音效库。先找到素材里真正响起的动作，再按帧对齐。反应声优先用对白空隙，必须同拍时让音效和短乐向人声退让。用 `npm run render:sound` 自动出混音成片和 `sound_cues.json`。
-- **审查、交付**：读 [references/quality.md](references/quality.md)。做运动前中末和平台UI检查，用 `scripts/review_turn.py` 从成片剪出带上下句的正常速度片段，记录实际听看范围。
+- **审查、交付**：读 [references/quality.md](references/quality.md)。做运动前中末和平台 UI 检查。按[双人片段审查](references/quality.md#双人片段审查)复看情绪转折，用 `scripts/review_turn.py` 从成片剪出带上下句的正常速度片段，记录实际听看范围。
 - **观众反馈与连看**：先找维护检出的 `.local/series.md` 或用户片单选关联旧作。收到数据时读 [references/quality.md](references/quality.md) 的复盘段。经账号授权可按[抖音作品复盘](references/douyin-review.md)获取近期作品快照，后台导出用于补充留存等指标。制作下一期前看 `.local/performance.md`，再用成片字幕把掉点、关键事实和结尾定位到秒。
 - **更新规则或动画库**：读 [references/maintenance.md](references/maintenance.md)。维护者有授权时同步原仓库；普通使用者不因此获得原仓库推送权限。
 
 ## 默认成片约定
 
-前三秒提出具体的事，紧接一个能复述的发现。双人自介同框，动作可以继续。让小辣有自己的判断，结尾讲完本期。当观众会自然问到一个已经做过的故事时，用片名和具体问题接过去。连看几期应能认出两人，也能记起每一期独有的场面。
+前三秒提出具体的事，紧接一个能复述的发现。双人自介同框，动作可以继续。双人剧情先定两人各自想做的事和改变判断的证据，让动作、接话和表情跟上。小辣也可以亲手找到答案。结尾讲完本期。当观众会自然问到一个已经做过的故事时，用片名和具体问题接过去。连看几期应能认出两人，也能记起每一期独有的场面。
 
 默认1080×1920、30fps。视频首帧在[抖音顶部安全区](references/visuals.md#抖音顶部安全区)下居中放潘哥头像与账号名，醒目标题和相关人物或事件紧接动作。抖音发布另出 3:4 竖封、4:3 横封，按[封面规则](references/visuals.md#抖音发布封面)分别排版。
 

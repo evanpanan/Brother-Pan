@@ -21,10 +21,10 @@
   "cues": [
     {
       "id": "comedy_reaction",
-      "label": "小辣包袱后的情景剧笑",
+      "label": "画外情景剧观众笑",
       "search": ["情景剧笑", "笑声", "观众笑", "短笑", "捧腹"],
       "observed": [{"title": "情景剧笑", "location": "热门"}],
-      "timing": "等最后一个字收干净再入，轻笑接反应镜头。",
+      "timing": "明确需要画外观众笑时选用，等对白尾字收完再入。",
       "portable": {"asset_ids": ["laugh-short"], "source_urls": ["https://freesound.org/people/mglennsound/sounds/678669/"]}
     },
     {

@@ -20,7 +20,7 @@ metadata:
 - **选题和文案**：先用[选题与内容标准](references/topic-standards.md)检查候选题，再读 [references/editorial.md](references/editorial.md)。从原件取材。参考其中的股东信实例写开头、中段和收尾；小辣也可以先发现证据。
 - **人物、布局、动画**：读 [references/visuals.md](references/visuals.md)。人物朝向按交流对象切换；双人自我介绍同框。现有位图姿势＋网格形变不是完整三维骨骼，不声称能做任意动作。
 - **工程、配音、字幕**：读 [references/production.md](references/production.md)。用 `scripts/new_episode.py` 建工程。文稿保留标点；屏显字幕/SRT去句读标点，保留问号和数值语义。
-- **声音设计与混音**：读 [references/sound-effects.md](references/sound-effects.md)。优先选能听出动作或反应的音效，抖音版查剪映音效库。先找对白的空隙，必须同拍时让音效随人声退让。用 `npm run render:sound` 从本地音频清单自动出混音成片和 `sound_cues.json`。
+- **声音设计与混音**：读 [references/sound-effects.md](references/sound-effects.md)。选能听出动作或反应的声音，抖音版查剪映音效库。先找到素材里真正响起的动作，再按帧对齐。反应声优先用对白空隙，必须同拍时让音效和短乐向人声退让。用 `npm run render:sound` 自动出混音成片和 `sound_cues.json`。
 - **审查、交付**：读 [references/quality.md](references/quality.md)。做运动前中末和平台UI检查，用 `scripts/review_turn.py` 从成片剪出带上下句的正常速度片段，记录实际听看范围。
 - **观众反馈与连看**：先找维护检出的 `.local/series.md` 或用户片单选关联旧作。收到数据时读 [references/quality.md](references/quality.md) 的复盘段。经账号授权可按[抖音作品复盘](references/douyin-review.md)获取近期作品快照，后台导出用于补充留存等指标。制作下一期前看 `.local/performance.md`，再用成片字幕把掉点、关键事实和结尾定位到秒。
 - **更新规则或动画库**：读 [references/maintenance.md](references/maintenance.md)。维护者有授权时同步原仓库；普通使用者不因此获得原仓库推送权限。

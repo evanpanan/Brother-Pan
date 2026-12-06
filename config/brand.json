@@ -82,7 +82,7 @@
   },
   "repository": "git@github.com:evanpanan/Brother-Pan.git",
   "cover_header": {
-    "layout": "居中潘哥头像在上 账号名称在下 顶部不写话题署名副标题等其他文字 主体人物事件和大标题保留",
+    "layout": "居中潘哥头像在上 账号名称在下 1080像素宽的首帧参考账号名字形下沿到主标题字形上沿约80像素留白 以抖音首页缩略图能清楚分开为准 横竖封按各自画幅核对 顶部仅用头像和账号名 主体人物事件和大标题保留",
     "avatar": "assets/characters/pan-avatar.png",
     "avatar_top": 320,
     "avatar_size": 101,

@@ -14,13 +14,14 @@ BLACK_LUMA_LIMIT = 8
 FLASH_MIN_JUMP = 2.5
 FLASH_RETURN_RATIO = 0.38
 MAX_EXAMPLES = 60
+RAPID_CUT_WINDOW_SECONDS = .6
 
 
 def mean_luma_difference(first, second):
     return sum(abs(a - b) for a, b in zip(first, second, strict=True)) / len(first)
 
 
-def scan_luma(frames, reserve_offset, picture_end=None):
+def scan_luma(frames, reserve_offset, picture_end=None, cut_edges=None):
     """Inspect area-sampled luma planes. Flash examples are diagnostic."""
     previous = before_previous = None
     previous_jump = 0
@@ -37,6 +38,8 @@ def scan_luma(frames, reserve_offset, picture_end=None):
         picture = luma[:picture_end]
         if previous is not None:
             jump = mean_luma_difference(previous, picture)
+            if cut_edges is not None and jump >= FLASH_MIN_JUMP:
+                cut_edges.append(i)
             two_sided_jump = min(previous_jump, jump)
             if (before_previous is not None and two_sided_jump >= FLASH_MIN_JUMP
                     and mean_luma_difference(before_previous, picture) < FLASH_RETURN_RATIO * two_sided_jump):
@@ -54,7 +57,21 @@ def read_video_frames(stream):
         yield frame
 
 
-def scan_video(path, picture_height=1580, badge_and_margin=32, diagnose_flashes=False):
+def short_shot_candidates(cut_edges, fps):
+    """Find pairs of close picture changes for editorial review."""
+    if fps <= 0:
+        return []
+    return [
+        {"start_frame": start, "end_frame_exclusive": end,
+         "start_seconds": round(start / fps, 3), "end_seconds": round(end / fps, 3),
+         "duration_seconds": round((end - start) / fps, 3)}
+        for start, end in zip(cut_edges, cut_edges[1:])
+        if (end - start) / fps <= RAPID_CUT_WINDOW_SECONDS
+    ]
+
+
+def scan_video(path, picture_height=1580, badge_and_margin=32, diagnose_flashes=False,
+               diagnose_short_shots=False):
     probe = subprocess.check_output([
         "ffprobe", "-v", "error", "-select_streams", "v:0",
         "-show_entries", "stream=width,height,avg_frame_rate", "-of", "json", str(path),
@@ -76,11 +93,13 @@ def scan_video(path, picture_height=1580, badge_and_margin=32, diagnose_flashes=
         "-vf", f"scale={SAMPLE_WIDTH}:{SAMPLE_HEIGHT}:flags=area,format=gray",
         "-fps_mode", "passthrough", "-f", "rawvideo", "pipe:1",
     ]
+    cut_edges = [] if diagnose_short_shots else None
     with subprocess.Popen(command, stdout=subprocess.PIPE) as decoder:
         count, peak, black_bad, flashes = scan_luma(
             read_video_frames(decoder.stdout),
             reserve_row * SAMPLE_WIDTH,
-            picture_end if diagnose_flashes else None,
+            picture_end if diagnose_flashes or diagnose_short_shots else None,
+            cut_edges=cut_edges,
         )
         if decoder.wait():
             raise ValueError("Complete video decoding failed")
@@ -108,6 +127,10 @@ def scan_video(path, picture_height=1580, badge_and_margin=32, diagnose_flashes=
     if diagnose_flashes:
         result["picture_flash_candidate_count"] = len(flashes)
         result["picture_flash_candidate_examples"] = examples(flashes)
+    if diagnose_short_shots:
+        short_shots = short_shot_candidates(cut_edges, fps)
+        result["short_shot_candidate_count"] = len(short_shots)
+        result["short_shot_candidate_examples"] = short_shots[:MAX_EXAMPLES]
     return result
 
 
@@ -120,10 +143,12 @@ if __name__ == "__main__":
                         help="Pixels to skip below the boundary for the brand badge (default: 32)")
     parser.add_argument("--diagnose-flashes", action="store_true",
                         help="Report strong single-frame main-picture changes that promptly revert")
+    parser.add_argument("--diagnose-short-shots", action="store_true",
+                        help="Report pairs of strong picture cuts within 0.6 seconds for review")
     args = parser.parse_args()
     try:
         outcome = scan_video(args.video, args.picture_height, args.badge_and_margin,
-                             args.diagnose_flashes)
+                             args.diagnose_flashes, args.diagnose_short_shots)
     except (ValueError, subprocess.CalledProcessError) as error:
         outcome = {"ok": False, "error": str(error)}
     print(json.dumps(outcome, ensure_ascii=False, indent=2))

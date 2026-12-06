@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from check_portrait_stability import scan_luma
+from check_portrait_stability import scan_luma, short_shot_candidates
 
 
 class PortraitStability(unittest.TestCase):
@@ -26,3 +26,18 @@ class PortraitStability(unittest.TestCase):
         frames = [good, broken, broken, good, bright, good]
         self.assertEqual(scan_luma(frames, reserve_offset=2), (6, 40, [1, 2], []))
         self.assertEqual(scan_luma(frames, reserve_offset=2, picture_end=1), (6, 40, [1, 2], [4]))
+
+    def test_reports_a_fourteen_frame_insertion_between_two_distinct_cuts(self):
+        picture_a = bytes((30, 0))
+        picture_b = bytes((170, 0))
+        picture_c = bytes((90, 0))
+        cut_edges = []
+        frames = [picture_a] * 36 + [picture_b] * 14 + [picture_c] * 36
+        _, _, black_bad, flashes = scan_luma(frames, 1, picture_end=1, cut_edges=cut_edges)
+        self.assertEqual((black_bad, flashes), ([], []))
+        candidates = short_shot_candidates(cut_edges, fps=30)
+        self.assertEqual(candidates, [{
+            "start_frame": 36, "end_frame_exclusive": 50,
+            "start_seconds": 1.2, "end_seconds": 1.667, "duration_seconds": 0.467,
+        }])
+        self.assertEqual(short_shot_candidates([36], fps=30), [])

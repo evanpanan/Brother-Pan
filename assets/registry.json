@@ -954,6 +954,21 @@
       "origin": "original-code",
       "description": "原创三明治分层合拢动画。build 从 0 到 1 控制面包、菜叶、番茄依次贴合，可用在餐厅成本、进货或菜单价格的解释中。",
       "sha256": "f01b2477a871470d380ec4fea64d3f0b07a882e1d2988a9f71e72c7bef7094ae"
+    },
+    {
+      "id": "fx-quote-gate",
+      "path": "library/scenes/FxQuoteGate.tsx",
+      "kind": "component",
+      "tags": [
+        "换汇",
+        "出入金",
+        "通道",
+        "汇率",
+        "原创动画"
+      ],
+      "origin": "original-code",
+      "description": "可双向的原创换汇报价闸口，局部时间驱动扫描线，价格由调用者传入。放在 320 到 1370 像素主体区域，给箭头与进出道具留位置。SVG 自包含，字体随工程加载。",
+      "sha256": "14d66055230ae67c23c439bd179a0d4e47d465b7ccb227610aea6ee63970089d"
     }
   ]
 }

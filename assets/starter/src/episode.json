@@ -98,7 +98,7 @@
       "sceneId": "hello-chili",
       "kind": "intro",
       "speaker": "F",
-      "text": "我是小辣。今天看看，已有的素材能怎么接起来？",
+      "text": "今天看看，已有的素材能怎么接起来？",
       "compositionId": "intro-room",
       "continuityGroup": "intro",
       "visual": {
@@ -112,8 +112,8 @@
         "chili": [
           {
             "at": 0,
-            "pose": 0,
-            "gaze": "viewer"
+            "pose": 3,
+            "gaze": "partner"
           },
           {
             "at": 1.5,
@@ -126,18 +126,13 @@
       "frames": 120,
       "caps": [
         {
-          "text": "我是小辣",
+          "text": "今天看看",
           "startMs": 100.0,
           "endMs": 1233.3333333333335
         },
         {
-          "text": "今天看看",
-          "startMs": 1333.3333333333335,
-          "endMs": 2466.666666666667
-        },
-        {
           "text": "已有的素材能怎么接起来？",
-          "startMs": 2566.666666666667,
+          "startMs": 1333.3333333333335,
           "endMs": 3700.0
         }
       ]

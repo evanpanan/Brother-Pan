@@ -104,6 +104,13 @@ class PortableEpisode(unittest.TestCase):
             self.assertTrue((out/'src/library/vector/chips.tsx').is_file())
             self.assertTrue((out/'package-lock.json').is_file())
             self.assertTrue(audit(out)['ok'])
+            script = json.loads((out/'script.json').read_text())
+            timeline = json.loads((out/'src/episode.json').read_text())
+            opening = next(row for row in script if row['sceneId']=='hello-chili')
+            scene = next(row for row in timeline['scenes'] if row['sceneId']=='hello-chili')
+            self.assertEqual(opening['text'], scene['text'])
+            self.assertTrue(opening['text'].startswith('今天看看'))
+            self.assertEqual(scene['caps'][0]['text'], '今天看看')
             with self.assertRaises(ValueError):
                 create(out)
 

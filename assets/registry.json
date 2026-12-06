@@ -923,6 +923,22 @@
       "origin": "original-generated",
       "description": "原创平涂黄柴趴卧姿态。透明背景 可叠在沙发或桌旁作一句话的反应镜头。",
       "sha256": "1bee7f6304294fb6e7422dced2b61f970604cc0f90e61823d8b83c8c4d2c3f75"
+    },
+    {
+      "id": "shiba-portrait-motion",
+      "path": "library/scenes/ShibaMotion.tsx",
+      "kind": "component",
+      "tags": [
+        "黄柴",
+        "角色表演",
+        "抬耳",
+        "头部",
+        "摆尾",
+        "动画"
+      ],
+      "origin": "original-code",
+      "description": "黄柴趴卧动作。复制 shiba-rest.png 到当期 public，在 SVG 舞台中传入 local（场景内秒数）、x、y 和 width。耳朵先动 接着抬头看提示 尾巴摆动 最后收势；爪贴在承托面。",
+      "sha256": "cc4beac13bffac87848b795f5213f205e3f910961af16ebc45959a12d380b75e"
     }
   ]
 }

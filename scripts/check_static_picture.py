@@ -116,8 +116,8 @@ if __name__ == "__main__":
                         help="Lower picture boundary as a fraction of frame height (default: 1420/1920)")
     parser.add_argument("--sample-rate", type=float, default=6,
                         help="Pictures sampled per second (default: 6)")
-    parser.add_argument("--min-seconds", type=float, default=2,
-                        help="Report holds at least this long for review (default: 2)")
+    parser.add_argument("--min-seconds", type=float, default=1,
+                        help="Report holds at least this long for review (default: 1)")
     parser.add_argument("--changed-fraction", type=float, default=0.008,
                         help="Fraction of sampled pixels that must change to start a new interval")
     args = parser.parse_args()

@@ -41,3 +41,4 @@ class PortraitStability(unittest.TestCase):
             "start_seconds": 1.2, "end_seconds": 1.667, "duration_seconds": 0.467,
         }])
         self.assertEqual(short_shot_candidates([36], fps=30), [])
+        self.assertEqual(short_shot_candidates([36, 42, 43, 44, 45], fps=30), [])

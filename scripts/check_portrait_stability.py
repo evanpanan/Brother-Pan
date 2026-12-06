@@ -61,11 +61,16 @@ def short_shot_candidates(cut_edges, fps):
     """Find pairs of close picture changes for editorial review."""
     if fps <= 0:
         return []
+    # A run of changing frames is often motion or a dissolve. The single-frame
+    # diagnostic handles a brief A/B/A flash separately.
+    isolated_cuts = [frame for index, frame in enumerate(cut_edges)
+                     if (index == 0 or frame - cut_edges[index - 1] > 2)
+                     and (index + 1 == len(cut_edges) or cut_edges[index + 1] - frame > 2)]
     return [
         {"start_frame": start, "end_frame_exclusive": end,
          "start_seconds": round(start / fps, 3), "end_seconds": round(end / fps, 3),
          "duration_seconds": round((end - start) / fps, 3)}
-        for start, end in zip(cut_edges, cut_edges[1:])
+        for start, end in zip(isolated_cuts, isolated_cuts[1:])
         if (end - start) / fps <= RAPID_CUT_WINDOW_SECONDS
     ]
 

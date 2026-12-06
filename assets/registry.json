@@ -874,6 +874,55 @@
       "origin": "cc0-sound",
       "description": "Freesound 728520 的短扫声尾段 用于重点揭晓",
       "sha256": "39a51257c357ed879f2e2e1b97c527272432d9abf76a9559c5bd0bf74f73162a"
+    },
+    {
+      "id": "pan-desk-poses",
+      "path": "assets/characters/pan-desk-poses.png",
+      "kind": "character",
+      "tags": [
+        "潘哥",
+        "半身",
+        "单据",
+        "比较",
+        "叫停",
+        "倾听",
+        "动画"
+      ],
+      "origin": "original-generated",
+      "description": "潘哥透明 2×2 桌面姿态图。左上低头读单 右上举掌叫停 左下双手比对两张单据 右下伏案倾听。按象限裁切后整张保留肩肘腕手 纸面为空白可按需叠字。",
+      "sha256": "6e514d3b6466348dc09b9659090208657295b6665ada7dd661ffc3b193b2c5a9"
+    },
+    {
+      "id": "chili-desk-poses",
+      "path": "assets/characters/chili-desk-poses.png",
+      "kind": "character",
+      "tags": [
+        "小辣",
+        "半身",
+        "写字",
+        "回执",
+        "比对",
+        "日历",
+        "动画"
+      ],
+      "origin": "original-generated",
+      "description": "小辣透明 2×2 桌面姿态图。左上写笔记 右上双手举回执 左下低头核对 右下用笔指日历。按象限裁切后整张保留肩肘腕手。",
+      "sha256": "505229b38cf229f0e4c9f78abc0101447959f99ff8ee82507766560ec51291eb"
+    },
+    {
+      "id": "shiba-rest",
+      "path": "assets/characters/shiba-rest.png",
+      "kind": "character",
+      "tags": [
+        "柴犬",
+        "黄柴",
+        "趴卧",
+        "宠物",
+        "动画"
+      ],
+      "origin": "original-generated",
+      "description": "原创平涂黄柴趴卧姿态。透明背景 可叠在沙发或桌旁作一句话的反应镜头。",
+      "sha256": "1bee7f6304294fb6e7422dced2b61f970604cc0f90e61823d8b83c8c4d2c3f75"
     }
   ]
 }

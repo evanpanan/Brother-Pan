@@ -984,6 +984,21 @@
       "origin": "original-code",
       "description": "原创独立 SVG 金库道具，state 从 0 到 1 控制开门及展示内部，t 驱动手轮，text 自定义门牌。适用于 320 到 1370 像素主体区，门与内部物品为机制示意。",
       "sha256": "14985c5a189a6f7cc317ca1c92a29a0ff015a940d1e2720acd2c2a391cdbb68a"
+    },
+    {
+      "id": "analog-clock",
+      "path": "library/scenes/AnalogClock.tsx",
+      "kind": "component",
+      "tags": [
+        "时钟",
+        "时差",
+        "时间轴",
+        "交易时段",
+        "原创动画"
+      ],
+      "origin": "original-code",
+      "description": "双配色原创指针钟，可按口播推进时针、分针与装饰指针，适用于跨时区交易和事件日历。",
+      "sha256": "833d138cd06a181b5e2218b27e92438e4f8aa6f9469fbe4c1531eefd6002d275"
     }
   ]
 }

@@ -999,6 +999,21 @@
       "origin": "original-code",
       "description": "双配色原创指针钟，可按口播推进时针、分针与装饰指针，适用于跨时区交易和事件日历。",
       "sha256": "833d138cd06a181b5e2218b27e92438e4f8aa6f9469fbe4c1531eefd6002d275"
+    },
+    {
+      "id": "share-return-track",
+      "path": "library/scenes/ShareReturnTrack.tsx",
+      "kind": "component",
+      "tags": [
+        "做空",
+        "借券",
+        "归还",
+        "交易",
+        "原创动画"
+      ],
+      "origin": "original-code",
+      "description": "股票凭证沿抛物线向市场移动或返回出借人，组件接收证券代码和动作阶段，可用于讲解借券卖出与买回归还。",
+      "sha256": "18e44d95d5bd0d8e319e8243e343a0fa817837cdeb410f2022e35e4da5e3d92b"
     }
   ]
 }

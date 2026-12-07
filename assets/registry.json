@@ -1014,6 +1014,21 @@
       "origin": "original-code",
       "description": "股票凭证沿抛物线向市场移动或返回出借人，组件接收证券代码和动作阶段，可用于讲解借券卖出与买回归还。",
       "sha256": "18e44d95d5bd0d8e319e8243e343a0fa817837cdeb410f2022e35e4da5e3d92b"
+    },
+    {
+      "id": "artwork-mesh",
+      "path": "library/hosts/ArtworkMesh.tsx",
+      "kind": "component",
+      "tags": [
+        "人物",
+        "局部动作",
+        "手势",
+        "插画",
+        "WebGL"
+      ],
+      "origin": "original-code",
+      "description": "小幅局部插画形变用于点头、袖口移动及道具跟手，提供文字或道具锚点；调用方需传已加载原图，使用支持 WebGL 的浏览器逐帧渲染。",
+      "sha256": "bd842af2b0efeddf15eb69fe5536a6f0606df07865d465e95f7587b1d0a2b119"
     }
   ]
 }

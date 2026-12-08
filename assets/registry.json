@@ -1029,6 +1029,51 @@
       "origin": "original-code",
       "description": "小幅局部插画形变用于点头、袖口移动及道具跟手，提供文字或道具锚点；调用方需传已加载原图，使用支持 WebGL 的浏览器逐帧渲染。",
       "sha256": "bd842af2b0efeddf15eb69fe5536a6f0606df07865d465e95f7587b1d0a2b119"
+    },
+    {
+      "id": "startup-loft-day",
+      "path": "assets/backgrounds/startup-loft-day.png",
+      "kind": "background",
+      "tags": [
+        "办公室",
+        "创业",
+        "工作",
+        "白天",
+        "场景"
+      ],
+      "origin": "original-generated",
+      "description": "明亮创业阁楼办公室 无人物 可叠加独立关节人物和办公道具",
+      "sha256": "2622f1e7b4aee0f0c08d1593b83282c9105d95a8e6a1f8b5d02a928fb1592c07"
+    },
+    {
+      "id": "research-lab-day",
+      "path": "assets/backgrounds/research-lab-day.png",
+      "kind": "background",
+      "tags": [
+        "实验室",
+        "科学",
+        "验证",
+        "白天",
+        "场景"
+      ],
+      "origin": "original-generated",
+      "description": "现代研究实验室 绿色柜体和玻璃隔断 无前景人物供叠加实验动画",
+      "sha256": "171de3220dab2bd8ee256d0022b401af9e2564a25aa18edeeabcbf0f63099ff9"
+    },
+    {
+      "id": "home-living-kitchen",
+      "path": "assets/backgrounds/home-living-kitchen.png",
+      "kind": "background",
+      "tags": [
+        "家庭",
+        "客厅",
+        "厨房",
+        "机器人",
+        "场景"
+      ],
+      "origin": "original-generated",
+      "description": "客厅通向厨房的家庭场景 前景留空 适合机器人家务与生活情境",
+      "sha256": "fe699d0b5c7a336da4b63befe3c48109f805ed3695e83c13acecb2040abf4262"
     }
   ]
 }

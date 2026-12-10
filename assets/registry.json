@@ -1074,6 +1074,21 @@
       "origin": "original-generated",
       "description": "客厅通向厨房的家庭场景 前景留空 适合机器人家务与生活情境",
       "sha256": "fe699d0b5c7a336da4b63befe3c48109f805ed3695e83c13acecb2040abf4262"
+    },
+    {
+      "id": "receipt-printer-once",
+      "path": "library/scenes/ReceiptPrinter.tsx",
+      "kind": "component",
+      "tags": [
+        "订单",
+        "打印",
+        "餐厅",
+        "收据",
+        "一次性动作"
+      ],
+      "origin": "original-code",
+      "description": "出纸口遮挡与单次打印动作 按实际接触帧驱动 不含事实或私人素材",
+      "sha256": "86b17f07adbc2836a17cfa4bcf3845ca4cf2c87f141ec385a8c19c0e286df373"
     }
   ]
 }

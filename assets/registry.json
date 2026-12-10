@@ -1089,6 +1089,22 @@
       "origin": "original-code",
       "description": "出纸口遮挡与单次打印动作 按实际接触帧驱动 不含事实或私人素材",
       "sha256": "86b17f07adbc2836a17cfa4bcf3845ca4cf2c87f141ec385a8c19c0e286df373"
+    },
+    {
+      "id": "simons-quant-capacity",
+      "path": "assets/illustrations/simons-quant-capacity.png",
+      "kind": "illustration",
+      "tags": [
+        "西蒙斯",
+        "人物",
+        "量化",
+        "封面",
+        "策略容量",
+        "原创插画"
+      ],
+      "origin": "original-generated",
+      "description": "原创AI情境插画 西蒙斯与奖章及资金漏斗寓意 非历史现场或基金真实设施 适合静态封面 不将整张图形变或循环位移当作人物动画 无私人照片输入",
+      "sha256": "44b595c337a7504be8fb674f5cddda2a27d89da5c94e80f47931128555188621"
     }
   ]
 }

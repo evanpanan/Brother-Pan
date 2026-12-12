@@ -1151,6 +1151,22 @@
       "origin": "licensed-code",
       "description": "基于花叔覆盖几何的物件揭开转场 前后场景持续按全片时间渲染 结束完整覆盖 依赖同目录timing.ts",
       "sha256": "cab2dbb3ecb5f4b427dfe19ac403f129b1e9bcd14784a201b627941f363942ac"
+    },
+    {
+      "id": "microfilm-reader",
+      "path": "library/scenes/MicrofilmReader.tsx",
+      "kind": "component",
+      "tags": [
+        "缩微胶卷",
+        "阅览机",
+        "文献",
+        "档案",
+        "报刊",
+        "对照原文"
+      ],
+      "origin": "original-code",
+      "description": "原创 React SVG 缩微阅览机。x、y 为中心点，scale 控制比例，feed 为累计卷数，lamp 为 0 到 1 亮度。中心左右各留 210，上下各留 230。children 在局部中心 314 × 142 窗口内裁剪，推荐内容宽不超过 284。需另核出处和授权。",
+      "sha256": "dfaa257cd1ba03036f5b58c2ef451026fd20360a84eae643d8df39a7951c5dd3"
     }
   ]
 }

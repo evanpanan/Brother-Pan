@@ -1,153 +1,177 @@
 # 华尔街潘哥 · Brother Pan
 
-面向 Codex 等支持 `SKILL.md` 的智能体，复用潘哥、小辣的角色、动画组件和制作经验，制作中文财经、美股、科技与商业解说视频。
+让潘哥和小辣把一件财经、商业或科技新闻讲成观众能亲手核对的故事。这个仓库提供给 Codex 等智能体使用的 [Skill](SKILL.md)、人物母版、动画组件、独立制作工程和审片工具。
 
-这个仓库同时包含 **skill、可运行工程、动画库和检查工具**。不用每期重新画人物、重写车辆或芯片，也不把每期视频做成同一套画面换字。
+> 用 `$brother-pan-video` 做《美元存款赚了利息，换回人民币怎么还亏了？》的 30 秒预览。
 
-## 人物与默认制作流程
+只给题目也可以。制作智能体负责查资料、写对白、设计场面、实现动画和复查导出。指定预览时长就只做预览，已认可的文案或配音可以保留。
 
-![认可人物与历史画面参考](assets/references/channel-style.png)
+[开始制作](references/directing.md) · [看能跑的例子](examples/price-gap/create.py) · [看验证记录](docs/validation.md) · [查素材授权](ASSETS.md) · [查看更新](CHANGELOG.md)
 
-- 账号 **华尔街潘哥**；男主持 **潘哥**，女主持 **小辣**，白色高领毛衣带红辣椒。
-- 默认竖版 1080×1920、30fps；不强制时长。
-- 完整人物母版与声线保持一致；三渲二、人物剧情、微缩沙盘、绘画感三维、真实素材、文献拼贴和写实拆解按内容组合，不强制全栏目同一种风格。
-- 对观众讲话看镜头，两人聊天看对方，介绍物件看主体；说话者才动嘴。
-- 首屏顶部居中放潘哥头像，下方只写“华尔街潘哥”，不再加顶部话题署名或副标题。主视觉人物/事件主体＋大标题保留，迅速转入动作；场景配色按地点、时间、材质、情绪和信息重点选择，品牌色主要用于标识和必要点缀。
-- **字幕不显示逗号、句号、顿号等句读标点，问号保留**；小数点、百分号、负号等数值含义保留。口播稿继续用标点控制自然停顿。
+## 先认识两位主持人
 
-只给主题即可。时长和特殊要求按需补充。开场可从动作、原件或人物进入，默认前3秒满屏，随后0.5秒渐显底牌与平台留黑。
+| [潘哥](assets/characters/pan-master.png) | [小辣](assets/characters/chili-master.png) |
+| :---: | :---: |
+| <img src="assets/characters/pan-master.png" width="225" alt="潘哥的浅蓝翻领衬衫和深色短发"> | <img src="assets/characters/chili-master.png" width="225" alt="小辣的长棕发和红辣椒高领毛衣"> |
+| 云健 · 语速 +5% · 音高 −2 Hz | 晓晓 · 语速 +7% · 音高 +2 Hz |
 
-**制作新片**　从仓库根运行 `python3 scripts/new_episode.py --topic "本期主题" --out ../episode`，按[生产流程](references/directing.md)执行。新工程不含演示台词与默认舞台，需实现当期画面。逐镜决定写进 direction.json，按配音生成时点和视觉指令，内部排练后再渲染。最终文件做[版本绑定与整屏检查](references/quality.md#整屏观感验收)。发布权限不随工程转移。
+**人物保持连续，每期重新设计关键的一幕。** 讲汇率时，可以跟着同一笔钱走过两次兑换。讲一张传闻截图时，可以从被裁掉的表头开始，让小辣先找到统计期间，再让潘哥核对这笔钱究竟算在谁名下。
 
-全部有效规则见 [config/rules.json](config/rules.json)。它是最新规则清单，不是历史聊天记录。
+- **人物**　从[正面](assets/characters/front-poses.png)和[侧向](assets/characters/host-poses.png)完整姿势选起。看向对方、核对物件、转向观众各有时机。发声者按录音音量开合嘴部，听者闭嘴。复杂手势需另做接触和过渡，避免拼身体或拉伸手臂。
+- **场面**　按内容选择现场、原件、图解、微缩沙盘或绘画感三维。要解释遮挡、拆装或不同视角下的结构时，优先试 Blender。清晰描边、阶梯明暗和前景细节可用于三渲二，颜色随地点、光线和情绪选择。
+- **节奏**　第一帧就有事发生。开场可用人物、物件或证据。让动作留下可见结果，检查前 12 秒和第一份答案。主画面连续静止上限为 1 秒，重复动作、换字和慢推不能代替事件进展。
 
-## 看这个工作流怎样讲故事
+[历史画面参考](assets/references/channel-style.png) · [早期工程首帧](docs/starter-preview.png) · [如何写出两个人的分歧](references/editorial.md) · [如何选择场景和媒介](references/visuals.md)
 
-[用一笔价差试跑新工程](examples/price-gap/create.py) · [从一封写着“Ouch”的股东信写出一集](references/editorial.md) · [跑一段两人亲手拆开股票的动画](examples/stock-split/README.md) · [把观众离开的那一秒对回具体台词](references/quality.md) · [借鉴过哪些公开作品和制作方法](references/craft-sources.md)
+## 选择入口
 
-## 安装与调用
-
-常见安装器：
-
-```bash
-npx skills add evanpanan/Brother-Pan
-```
-
-也可以把仓库克隆到智能体的 skills 目录，目录名使用 `brother-pan-video`：
-
-```bash
-git clone git@github.com:evanpanan/Brother-Pan.git ~/.codex/skills/brother-pan-video
-```
-
-在智能体中说：
-
-> 使用 $brother-pan-video 做一期……。先核实资料，沿用潘哥和小辣，给我成片、封面和发布文案。
-
-不使用 skill 安装器也能直接阅读根目录 [SKILL.md](SKILL.md)。安装器、配音供应商和浏览器能力随环境变化，不是仓库自动提供的云服务。
-
-## 先跑通一个演示
-
-需要 Python 3.10+、Pillow（审片图）、Node.js 22.13+ 或 24+、npm、ffmpeg/ffprobe。视频引擎依赖锁定在随工程提供的 `package-lock.json`；Remotion 的使用条款独立适用。
-
-```bash
-python3 scripts/new_episode.py --out ./my-episode
-npm ci --prefix ./my-episode
-npm run check --prefix ./my-episode
-npm run still --prefix ./my-episode
-npm run render --prefix ./my-episode
-```
-
-首次 Remotion 渲染可能下载其浏览器，需要网络。上面的命令生成无声组件演示。下面的命令仅用于试听演示对白。正式选题请回到[新片工作流](references/directing.md)从空工程开工。
-
-```bash
-# 在仓库根目录运行，双人默认语音需要联网
-uv run --python 3.12 --with edge-tts python scripts/prepare_voice.py --project ./my-episode
-python3 scripts/audit_episode.py ./my-episode
-npm run render --prefix ./my-episode
-python3 scripts/verify_export.py ./my-episode/outputs/video.mp4
-```
-
-第一次使用请看[双人声音安装与试听指南](references/voice-setup.md)。潘哥使用 **云健（+5%、-2Hz）**，按完整对话轮次合成。小辣沿用 Xiaoxiao（+7%、+2Hz）。字幕分页与配音合成切点独立。
-
-[查看早期工程的历史首帧](docs/starter-preview.png) · [验证记录](docs/validation.md)
-
-文字、镜头和声音的衔接见[制作方法与组件](references/motion-design.md)：包含遮罩升字、关键词落定、高亮、固定数字字格、单次运镜与物件揭开转场。它们随新工程复制，按内容使用，不把每镜做成文字动效。
-
-## 已有动画库
-
-| 分类 | 可复用内容 |
+| 目标 | 从这里开始 |
 | --- | --- |
-| 人物 | 正面/侧向各八姿势图；两位主持各四种；口型坐标、当前说话人控制、整姿势单次反应与独立口型 |
-| 车辆 | 金色无人车、手机、方向盘、道路、住宅/办公楼、服务图标 |
-| 芯片 | 板卡、功能层展开、任务图标、计算阵列 |
-| 航天 | 已有星舰片提取的火箭/助推器，位置、角度、火焰动作 |
-| 机制 | 月费/首年账单、地理围栏、营运授权闸门、收入与成本流向 |
-| 基础 | 可选品牌点缀、文字/面板、居中字幕、安全区、按语义切换朝向的主持人包装 |
-| 画面资产 | 原创车内和实验室背景，认可的封面/品牌参考 |
+| 只做选题、文案或改稿 | 看[选题标准](references/topic-standards.md)和[对白示例](references/editorial.md)，无需安装渲染环境 |
+| 先验证本机能否制作 | 跑下方 8.8 秒买卖价差排练，已有完整的镜头实现 |
+| 制作新片或指定时长预览 | 用 `new_episode.py --topic` 创建干净工程，按本期证据和分镜实现画面 |
+| 查看已有组件 | 用不带 `--topic` 的 `new_episode.py` 生成演示，或查看[双人拆股排练](examples/stock-split/README.md) |
+| 接手已有工程 | 先看本次要求、现有声轨、分镜和审片记录，保留已核准部分，按修改范围复验 |
+
+### 安装
+
+支持 Skills 的环境可运行 `npx skills add evanpanan/Brother-Pan`。也可把仓库克隆到智能体的 skills 目录。以 Codex 为例，首次安装时执行以下命令。
+
+```bash
+git clone https://github.com/evanpanan/Brother-Pan.git ~/.codex/skills/brother-pan-video
+cd ~/.codex/skills/brother-pan-video
+```
+
+模型也可以直接读取 [SKILL.md](SKILL.md)，再读[有效规则](config/rules.json)与[品牌和工程参数](config/brand.json)。用户本次明确要求优先。换模型时沿用同一份工程和已验证文件，无需重述历史对话。
+
+渲染需要 Python 3.10+、Node.js 22.13 至 22.x 或 24+、npm、FFmpeg 和 ffprobe。审片图需要 Pillow。在线配音示例使用 uv 和 Python 3.12。首次获取依赖、浏览器和语音需要网络。Remotion 与各项外部服务适用各自的许可和条款。
+
+### 先跑 8.8 秒无声排练
+
+从仓库根目录运行。示例将工程放在个人主目录下，选择新的输出目录。以下命令只在括号内切换目录。
+
+```bash
+LAB="$HOME/BrotherPan/price-gap"
+(
+  python3 examples/price-gap/create.py --out "$LAB" &&
+  cd "$LAB" &&
+  npm ci &&
+  npm run render &&
+  npm run scan &&
+  python3 tools/proof_sheet.py outputs/video.mp4
+)
+```
+
+打开 `$LAB/outputs/video.mp4`，跟着一张 100 股凭条走完买入、卖出、结算。假设每股 100.20 美元买入、99.80 美元卖出，忽略税费，差额为 40 美元。试着遮住字幕，看三个动作能否解释这个差额。
+
+这段 [264 帧排练](examples/price-gap/Opening.tsx) 用于校准动作、揭晓和读数。查看 `$LAB/proof/` 里的逐镜图和 `$LAB/outputs/scan.json` 里的复看位置。另有 [19.3 秒拆股排练](examples/stock-split/README.md)可检查双人交接。
+
+## 做一期新节目
+
+以下各步由制作智能体在同一终端依次完成。用户无需逐镜编写提示词。时间码、镜头字段和真实示例见[逐镜制作指南](references/directing.md)。
+
+### 1. 从题目建立独立工程
+
+从仓库根目录开始。输出目录须为新目录或空目录。创建时会复制角色、字体、动画库、依赖锁文件和检查工具，留空本期台词和场景。
+
+```bash
+SKILL="$PWD"
+EPISODE="$HOME/BrotherPan/usd-deposit"
+python3 scripts/new_episode.py --topic "美元存款赚了利息，换回人民币怎么还亏了？" --out "$EPISODE" &&
+  cd "$EPISODE" &&
+  npm ci
+```
+
+在 `script.json` 写完整对白轮次，在 `src/episode.json` 填标题、原件与来源。明确哪些是可核实的事实、哪些是算例或推演。证据缺少主体、时间范围或金额时，把能确认的边界讲清楚。先想两种进入故事的方式，选出换个题目就拍不成的那一幕。
+
+### 2. 让画面跟着实际对白走
+
+先按[配音指南](references/voice-setup.md)核对声音和授权。默认在线合成会把对应台词发送给微软语音服务。也可逐轮导入已获授权的录音和校对过的字幕时间码。已有合适的录音和时序时直接沿用。
+
+```bash
+uv run --python 3.12 --with edge-tts==7.3.1 python "$SKILL/scripts/prepare_voice.py" --project .
+python3 tools/direct.py init
+```
+
+配音生成 `public/narration.wav`、`outputs/captions.srt`，并更新 `src/episode.json`。口播稿保留自然标点，显示字幕和 SRT 去句读，保留问号、小数点、正负号和百分号等数值含义。
+
+填好 `direction.json` 再执行 `npm run plan`。每轮对白可拆多镜，每镜写明谁做了什么、发生了什么变化、观众要看到哪条证据、哪一个词对应哪个动作。还要标出构图、光色、衔接、工具和关键部位的运动范围。
+
+- `visual-direction.md` 给编导和接手的模型阅读，含逐镜台词、动作与制作指令。
+- `src/beats.json` 给程序使用，起点、动作落点和结束均为全片帧。将接触、数字首次可读或揭晓对准 `hit`。有必要时让[拟音](references/sound-effects.md)也跟随这一帧。
+- 如果换稿或重配，保留旧方案，按[交接步骤](references/directing.md)重建时序并重新对词。不要直接修改输入文件的指纹。
+
+### 3. 实现画面并试拍
+
+`src/Opening.tsx` 是整期的画面入口。制作智能体在这里实现 `Art`、`CoverArt` 和 `colors`，把已实现的场景类型登记到 `src/scene-kinds.json`。缺少画面实现时工程会报错。先试拍开场到首个答案、最难动作和结尾，再决定是否整段渲染。
+
+默认画幅为 **1080 × 1920、30 fps**。首帧顶部圆形头像、账号名和标题分开，前 3 秒满屏，随后用 0.5 秒渐显底部品牌与留黑。分别检查手机缩略图、字幕、手势峰值、转场以及右侧平台按钮的遮挡。
+
+```bash
+npm run check
+npm run still
+npm run covers
+# 以下试拍前 90 帧，按本期实际镜头调整区间
+npx remotion render src/index.ts BrotherPan outputs/test.mp4 --frames=0-89
+# 复看试拍片段并修正问题后再导出
+npm run render
+```
+
+`outputs/` 下的 `cover.png` 是视频首帧，`portrait.png` 和 `landscape.png` 分别为独立排版的 3:4 与 4:3 发布封面。人声版为 `video.mp4`。需要音效时，按[混音指南](references/sound-effects.md)配置素材与事件，运行 `npm run mix:sound`，另出 `video-with-sound.mp4` 和 `sound_cues.json`。
+
+### 4. 复查实际交付版本
+
+使用最终交付的 MP4。若已经混音，把下方 `FINAL` 改为 `outputs/video-with-sound.mp4`。有合适的旧作时，在扫描命令末尾追加 `--compare 旧片路径`。
+
+```bash
+FINAL=outputs/video.mp4
+npm run scan -- --video "$FINAL"
+python3 tools/proof_sheet.py "$FINAL"
+# 按实际复看范围填写 visual-review.json 后再执行
+npm run release -- --video "$FINAL"
+```
+
+| 检查 | 能核对什么 | 仍要看什么 |
+| --- | --- | --- |
+| `plan` | 口播和时序版本、动作落点、重复分镜描述、申报区域交叉 | 真实字形、漏标的道具、运动和切镜中的遮挡 |
+| `scan` | 解码、帧数、字幕、留黑，以及疑似闪帧、停滞、循环和相似动作的时间码 | 打开 `outputs/scan.json` 中的候选区间，判断重复是否推进故事 |
+| `proof_sheet.py` | `proof/opening.png` 逐秒整屏图与 `proof/beats-*.png` 遮字幕抽帧图 | 原速看动作衔接，听重音、专名、金额与尾音 |
+| `release` | 复查记录对应当前导出，候选项有处理记录 | `revise` 需返修，`limited` 需说明未验项，`recorded` 仅表示记录齐备 |
+
+**抽帧、解码和转写不能代替全片原速听看。** 复查记录绑定当前视频指纹。修改并重新导出后，重新扫描和复看。`release` 只做本地核对，不发布视频。检查结果不能预测流量或归因平台审核。详见[整屏验收](references/quality.md#整屏观感验收)。
+
+正式节目直给可播放 MP4、可复制的标题简介和标签，并附首帧、横竖封面、文稿、字幕、来源及适用的混音记录。预览和局部改动只交本次所需的版本。默认不打包 ZIP，不代发。
+
+## 按需要找素材与方法
+
+回到仓库根目录查[素材索引](assets/registry.json)。通过 `--assets` 可在创建工程时选入背景、插画、参考图或短音效，通用组件源码会随工程复制。
 
 ```bash
 python3 scripts/find_asset.py 芯片
 python3 scripts/find_asset.py 正面
-python3 scripts/find_asset.py 地图
+python3 scripts/find_asset.py --douyin-sound 落桌
 ```
 
-索引见 [assets/registry.json](assets/registry.json)。先搜索并读命中组件的参数，不需要把所有源码塞进上下文。
+| 要解决的问题 | 相关资料 |
+| --- | --- |
+| 选题如何落到一件具体的事 | [股东信里的 Ouch](references/editorial.md) · [公开作品的讲述方法](references/craft-sources.md) |
+| 钱和权利发生了什么变化 | [账户与持仓](docs/account-objects.md) · [现金流与日常场景](docs/motion-objects.md) · [电商经营](docs/commerce-objects.md) · [双面回执](library/scenes/SubscriptionTicket.tsx) |
+| 人物和物件怎样交接 | [完整人物组件](library/hosts/Host.tsx) · [接触与签字](docs/action-objects.md) · [叙事道具](docs/narrative-props.md) · [办公与工牌](docs/office-story-props.md) |
+| 现场怎样建立空间感 | [故事环境](docs/story-environment.md) · [历史节点和建筑](docs/recovery-objects.md) · [机房剖面](docs/data-hall.md) |
+| 怎样让观众看见原文 | [缩微胶卷阅览机](library/scenes/MicrofilmReader.tsx) 可驱动卷盘和灯窗。把可核对的日期、署名放在窗口中，长引文切到整页，标明节选与重排 |
+| 技术结构怎样拆给观众看 | [芯片](library/vector/chips.tsx) · [车辆](library/vector/vehicles.tsx) · [航天](library/vector/space.tsx) |
+| 文字、镜头与声音怎样衔接 | [文字和镜头动效](references/motion-design.md) · [上游来源和 MIT 许可](library/motion/NOTICE.md) · [工程与配音](references/production.md) |
+| 怎样定位观众离开的那一秒 | [字幕与留存对照](references/quality.md#收到后台数据时) · [抖音作品复盘](references/douyin-review.md) |
 
-## 每期增加一点库
+## 维护与授权
 
-1. 先搜索现有资产，选择真正适合本期的部件。
-2. 新画面、新表演或新物件在本期检查通过后，把不含时效事实的部分提取到 `library/`。
-3. 原创图片加入 `assets/`，登记标签、来源、用途、参数与 SHA-256；已有同哈希资源不重复存放。
-4. 第三方照片/视频只在每期记录来源和使用范围；不因为网上能下载就作为自有素材重新授权。
-5. 维护者按 [维护流程](references/maintenance.md) 验证、提交、同步。新鲜事实仍要重新查，不从旧片直接继承。
+通用原创动作、物件和组件经渲染核对后再去重、登记来源和哈希。仅在有再分发依据时收录外部素材。原始私照、账户数据、凭证、缓存和成片留在各自工程。代码、角色、字体与第三方媒体的授权范围见 [ASSETS.md](ASSETS.md)。
 
-这是“减少重复生成、少读重复代码”的原理：脚本可以直接运行，组件通过索引按需读取，角色不必每次再生成。它能节省时间和部分 token，但研究、文案、分镜和审片依然需要投入；不承诺固定节省比例。
-
-## 更新规则
-
-规则更新同时修改 `config/rules.json`、必要配置/实现和对应说明，运行测试，记录改动，再提交。**原维护者已在自己的工作环境授权规则更新后同步此仓库**；其他使用者需要自己的仓库写权限与授权，不自动向此仓库推送。
+修改规则时同步更新配置、实现、说明、测试和[更新记录](CHANGELOG.md)。在仓库根目录检查。
 
 ```bash
 python3 -m unittest discover -s tests -v
 python3 scripts/check_repository.py
-# 在获得维护权限和本次/持续授权的检出中使用
-python3 scripts/sync_repo.py --message "Update caption rules" --push
 ```
 
-同步脚本不强推、不自动解决冲突、不上传成片、缓存、环境文件或个人照片。推送失败时如实报告“本地已更新，远端未同步”，不能声称完成。
-
-## 怎样让别人也能接近同样的质量
-
-提供同一角色、字体、组件、依赖版本、字幕规则、示例与审查流程，是保持一致的基础。最终表现还取决于资料准确性、文案、镜头安排、配音表现和真实观看检查，**不能保证任何题目、任何模型一键产出完全相同的质量，更不承诺爆款**。
-
-最低交付检查包括：文字不压主体、动作峰值不遮挡、倾听者闭嘴、视线正确、照片不重复、字幕同步/无句读标点、音量不过载、全片可解码、片头可抓封面、片尾有具体关注理由。审片记录必须区分抽帧、代表性播放和全片播放。
-
-## 文件地图
-
-```text
-SKILL.md                 给智能体的短入口
-config/                  最新规则和品牌参数
-references/              文案/画面/制作/审查/维护，按需阅读
-library/                 可复用 React/SVG/人物动画组件
-assets/                  原创人物、背景、字体、索引、基础工程
-scripts/                 建工程、配音、字幕、索引、检查、同步
-examples/                演示及历史分镜/机制参考
-tests/                   字幕数值语义、时序、资产去重和工程检查
-ASSETS.md                资产来源与授权边界
-CHANGELOG.md             对规则和库有影响的更新
-```
-
-## 最新补充
-
-- [电商经营与预期动画部件](docs/commerce-objects.md)：纸箱、商店、传送带、费用闸门和预期压缩，按口播驱动。
-- 行情读háng qíng；口播替换配置只影响合成音，显示稿保留原字。美股绿涨红跌，文案与图形共同核对。
-
-- [故事场景部件](docs/story-environment.md)：室内窗景、仓库补货与配送车辆，按剧情设计动作。
-
-- [叙事道具与事件动作](docs/narrative-props.md)：电脑选书、打包、凭证和家庭等待。
-
-- [数据中心机房剖面](docs/data-hall.md)可抬起屋面查看机柜，也可单独调用冷却机和配电变压器。
-
-## 办公与人才流动故事道具
-
-新增工牌 门轴 电话接听 文件锁定 翻页 编程及问答界面 见[组件参数与实渲预览](docs/office-story-props.md) 可用于公司历史故事 按每期动作重新编排 不复用整段事实分镜
+完整检查见[持续集成配置](.github/workflows/validate.yml)。组件改动还需新工程类型检查与代表性渲染。仅获授权的维护检出可按[维护流程](references/maintenance.md)运行同步脚本，核对远端提交号，禁止强推。安装本 Skill 不授予原仓库写入、配音或作品发布权限。

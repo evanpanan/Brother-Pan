@@ -74,6 +74,13 @@ class Episode(unittest.TestCase):
         self.first=self.plan['turns']['buy'][0]
         self.timeline=read(self.root/'src/episode.json')
 
+    def test_editorial_prompt_stays_out_of_screen_text(self):
+        direct.write_plan(self.root)
+        plan=(self.root/'visual-direction.md').read_text(encoding='utf-8')
+        for term in ('获得感','惊喜感','表达力','感染力','payoff'):
+            self.assertIn(term,plan)
+        self.assertNotIn('精选创作自检',(self.root/'src/beats.json').read_text())
+
     def compile(self):
         save(self.path,self.plan)
         return direct.compile_plan(self.root)[2]

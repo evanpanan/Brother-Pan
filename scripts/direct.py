@@ -12,7 +12,7 @@ from audit_episode import audit
 from caption_rules import clean_caption
 
 BRIEF = {
-    'promise': '观众的疑问与结论边界', 'evidence': '原件位置、日期或算例假设',
+    'promise': '观众的疑问、看完能做的判断与结论边界', 'evidence': '原件位置、日期或算例假设',
     'alternative': '舍弃的另一种开场及原因', 'signature': '本期独有的一幕与收尾回报',
     'look': '媒介、材质、用光与切换依据', 'comparison': '对照的近期作品及改法或不可取得的原因',
 }
@@ -234,6 +234,7 @@ def write_plan(root):
         lines += ['**无声排练**　'+plan['silentReason'], '']
     lines += ['下列镜头与落点用全片帧，关键区附加时段用本轮局部帧，结束帧不含在内。', '']
     lines += [f'- {label}　{plan["brief"][key]}' for key,label in BRIEF.items()]
+    lines += ['', '精选创作自检　获得感、惊喜感、表达力、感染力中，本集最突出哪一点？复看成片时在 payoff 记下兑现它的具体台词或动作及时间。']
     for c in cues:
         lines += ['', f'## {c["id"]}　[{c["start"]}, {c["end"]})　{c["tool"]}', '',
                   f'{c["speaker"]}　{c["line"]}', '',

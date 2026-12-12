@@ -21,15 +21,17 @@ def mean_luma_difference(first, second):
     return sum(abs(a - b) for a, b in zip(first, second, strict=True)) / len(first)
 
 
-def scan_luma(frames, reserve_offset, picture_end=None, cut_edges=None):
+def scan_luma(frames, reserve_offset, picture_end=None, cut_edges=None, reserve_from=0):
     """Inspect area-sampled luma planes. Flash examples are diagnostic."""
+    if type(reserve_from) is not int or reserve_from < 0:
+        raise ValueError('Expected a nonnegative first reserve frame')
     previous = before_previous = None
     previous_jump = 0
     black_violations, flash_candidates = [], []
     peak_reserve_luma, frame_count = 0, 0
     for i, luma in enumerate(frames):
         frame_count += 1
-        reserve_luma = max(luma[reserve_offset:])
+        reserve_luma = max(luma[reserve_offset:]) if i >= reserve_from else 0
         peak_reserve_luma = max(peak_reserve_luma, reserve_luma)
         if reserve_luma > BLACK_LUMA_LIMIT:
             black_violations.append(i)
@@ -76,7 +78,7 @@ def short_shot_candidates(cut_edges, fps):
 
 
 def scan_video(path, picture_height=1580, badge_and_margin=32, diagnose_flashes=False,
-               diagnose_short_shots=False):
+               diagnose_short_shots=False, reserve_from=0):
     probe = subprocess.check_output([
         "ffprobe", "-v", "error", "-select_streams", "v:0",
         "-show_entries", "stream=width,height,avg_frame_rate", "-of", "json", str(path),
@@ -104,7 +106,7 @@ def scan_video(path, picture_height=1580, badge_and_margin=32, diagnose_flashes=
             read_video_frames(decoder.stdout),
             reserve_row * SAMPLE_WIDTH,
             picture_end if diagnose_flashes or diagnose_short_shots else None,
-            cut_edges=cut_edges,
+            cut_edges=cut_edges, reserve_from=reserve_from,
         )
         if decoder.wait():
             raise ValueError("Complete video decoding failed")
@@ -124,6 +126,7 @@ def scan_video(path, picture_height=1580, badge_and_margin=32, diagnose_flashes=
     result = {
         "ok": not black_bad,
         "decoded_frames": count,
+        "reserve_frames_checked": max(0, count-reserve_from),
         "black_reserve_limit_luma": BLACK_LUMA_LIMIT,
         "black_reserve_peak_luma": peak,
         "nonblack_reserve_frame_count": len(black_bad),
@@ -142,6 +145,7 @@ def scan_video(path, picture_height=1580, badge_and_margin=32, diagnose_flashes=
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("video", type=Path)
+    parser.add_argument("--reserve-from", type=int, default=0, help="First fully black frame, flash detection remains global")
     parser.add_argument("--picture-height", type=int, default=1580,
                         help="Content/black reserve boundary in output pixels (default: 1580)")
     parser.add_argument("--badge-and-margin", type=int, default=32,
@@ -153,7 +157,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     try:
         outcome = scan_video(args.video, args.picture_height, args.badge_and_margin,
-                             args.diagnose_flashes, args.diagnose_short_shots)
+                             args.diagnose_flashes, args.diagnose_short_shots, args.reserve_from)
     except (ValueError, subprocess.CalledProcessError) as error:
         outcome = {"ok": False, "error": str(error)}
     print(json.dumps(outcome, ensure_ascii=False, indent=2))

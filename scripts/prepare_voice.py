@@ -116,14 +116,15 @@ async def edge_take(text, choice, rate, mp3, meta):
             await asyncio.sleep(1)
 
 
-def activity(wav):
+def activity(wav, fps=None):
     # Derive sound intervals from the recorded signal, independent of subtitle pages.
     import wave
     from array import array
     import sys
     with wave.open(str(wav)) as source:
         assert source.getsampwidth() == 2 and source.getnchannels() == 1
-        hop = source.getframerate() // 50
+        rate = source.getframerate()
+        hop = rate // 50
         samples = array('h', source.readframes(source.getnframes()))
         if sys.byteorder != 'little':
             samples.byteswap()
@@ -138,7 +139,19 @@ def activity(wav):
                 active.append([begin, end])
     if not active:
         raise ValueError('该轮配音只检测到静音')
-    return active, len(samples) * 20 / hop
+    duration = len(samples) * 1000 / rate
+    if fps is None:
+        return active, duration
+    # One value per video frame. Normalize each take against voiced peaks.
+    # This is an amplitude guide to opening, not phoneme recognition.
+    levels = []
+    for i in range(math.ceil(len(samples) * fps / rate)):
+        block = samples[round(i*rate/fps):round((i+1)*rate/fps)]
+        levels.append(math.sqrt(sum(x*x for x in block) / max(1, len(block))))
+    voiced = sorted(v for v in levels if v > 180)
+    peak = max(400, voiced[int(.93*(len(voiced)-1))] if voiced else 400)
+    envelope = [round(min(1, math.sqrt(max(0, v-180)/(peak-180))), 3) for v in levels]
+    return active, duration, envelope
 
 
 def reaction_gap(row, following):
@@ -226,7 +239,7 @@ async def build(project, cache, model, voices, align_model):
                     else:
                         timings = json.loads(meta.read_text())
             else:
-                rate = row.get('rate', config['voices']['hook_rate'] if row.get('kind') == 'hook' else choice['rate'])
+                rate = row.get('rate', config['voices']['hook_rate'] if row.get('kind') == 'hook' and row['speaker']=='M' else choice['rate'])
                 key = voice_key(text, choice['id'], rate, choice['pitch'])
                 take, meta = cache / f'{key}.mp3', cache / f'{key}.json'
                 if not (take.exists() and take.stat().st_size and meta.exists()):
@@ -238,7 +251,7 @@ async def build(project, cache, model, voices, align_model):
             raw = stage/'turn.wav'
             subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(take), '-ar', '48000',
                             '-ac', '1', '-c:a', 'pcm_s16le', str(raw)], check=True)
-            voiced, duration_ms = activity(raw)
+            voiced, duration_ms, mouth = activity(raw, fps)
             if 'captionCues' in row:
                 caps = manual_caps(row['captionCues'], display, duration_ms)
             else:
@@ -271,7 +284,8 @@ async def build(project, cache, model, voices, align_model):
                 and 0 <= word['startMs'] < min(duration_ms, word['endMs'])
             ]
             scenes.append(dict(row, sceneId=row.get('sceneId', f'scene-{i:03}'), start=cursor,
-                               frames=frames, caps=caps, voicedMs=voiced, wordTimings=word_timings))
+                               frames=frames, caps=caps, voicedMs=voiced, wordTimings=word_timings,
+                               mouthOpen=mouth+[0]*(frames-len(mouth))))
             cursor += frames
             print(f'Voice {i+1}/{len(rows)}', flush=True)
         listing_path = stage/'concat.txt'

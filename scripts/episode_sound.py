@@ -10,7 +10,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 
-def picture_events(episode):
+def picture_events(episode, beats=()):
     """Turn marked action frames, cuts, and on-screen captions into cue events."""
     fps = episode['fps']
     if not isinstance(fps, (int, float)) or not math.isfinite(fps) or fps <= 0:
@@ -46,6 +46,12 @@ def picture_events(episode):
             event.setdefault('label', fallback_label)
             events.append(event)
 
+        for beat in beats:
+            if 'sound' not in beat or not start <= beat['start'] < cursor:
+                continue
+            if not beat['start'] <= beat['hit'] < beat['end'] <= cursor:
+                raise ValueError(f'{shot_id}: invalid beat timing')
+            add(beat['sound'], beat['hit']-start, 'animation', beat['id'])
         action_ids = set()
         for action in shot.get('visual', {}).get('actions', []):
             action_id = action['id']
@@ -88,7 +94,9 @@ def main():
             raise ValueError('Mixed video and cue sheet must use different paths from each other and from the inputs')
         if not args.video.is_file():
             raise ValueError(f'Render the narration version first: {args.video}')
-        events = picture_events(json.loads(args.episode.read_text(encoding='utf-8')))
+        beats = args.episode.with_name('beats.json')
+        events = picture_events(json.loads(args.episode.read_text(encoding='utf-8')),
+                                json.loads(beats.read_text(encoding='utf-8')) if beats.exists() else [])
         cues.parent.mkdir(parents=True, exist_ok=True)
         args.out.parent.mkdir(parents=True, exist_ok=True)
         with (

@@ -1,0 +1,76 @@
+# 从主题到可核验的镜头
+
+**适用范围**　新一期默认走这条路。局部改片沿用原工程，按改动补检查。只有文稿或选题时不用装渲染环境。项目外部渲染也可使用同一份时序和验收，工具以实际使用为准。
+
+## 起步与交接
+
+从 skill 根目录执行，输出用新目录。首次环境见[生产指南](production.md)。无网络先做能独立完成的部分。
+
+```bash
+SKILL="$PWD"
+python3 scripts/new_episode.py --topic "零佣金还亏钱？" --out ../episode
+cd ../episode
+npm ci
+```
+
+1. `script.json` 写完整对白轮次数组，例如 `[{"sceneId":"take","kind":"hook","speaker":"F","text":"零佣金，怎么还少了钱？"}]`。M 潘哥，F 小辣。每轮唯一 ID。实际题材的 kind 自行命名，分镜阶段可以先不实现。首屏默认用 hook。不得把演示的台词、舞台或配色填回来。
+2. 在 `src/episode.json` 设标题、可选一两行短版 `coverLines`、原件 `sources`（每项有 id、标题、链接或原件位置、核对日、可证明的范围）。具体事实轮在 script 标 `factual:true` 和 `sourceIds`，示例注明假设。给素材登记来源与使用范围。终稿后按[配音指引](voice-setup.md)生成或导入获准的声轨。原配音没改就沿用，别重录。
+3. 执行以下命令。脚本为每轮搭一镜空表，不代写创意。需要多个镜头时在该轮数组中增加记录。查时间用 `src/episode.json` 的 `wordTimings`。保留 `inputs`，若改配音或原稿，先另存旧方案，重新 init，迁移未受影响的决定并重对时点。不要直接改指纹。
+
+```bash
+uv run --python 3.12 --with-requirements "$SKILL/requirements-voice.txt" python "$SKILL/scripts/prepare_voice.py" --project .
+python3 tools/direct.py init
+# 填完 direction.json 后
+npm run plan
+```
+
+**仅做无声排练时**　跳过在线配音。写好 script 轮次后，将同一组轮次复制进 src/episode.json 的 scenes，每轮增加从0连续累计的 start、正整数 frames 以及 caps。例 `{"sceneId":"take","kind":"hook","speaker":"F","text":"怎么还少了钱？","start":0,"frames":60,"caps":[{"text":"怎么还少了钱？","startMs":100,"endMs":1900}]}`。不设 audio。执行 init 后补 silentReason，每镜用本轮局部 hit 指定实际动作帧，cue 必须出现在这一帧的字幕中。只做分镜可停在 plan。需特殊无品牌开场时首镜设 cover 为 false 并填写 openingOverride，按本期要求同步改实际渲染组件。
+
+## 只记录能影响制作的决定
+
+`brief` 填六件事。promise 写要回答什么、证据允许说到哪，evidence 写具体原件位置或假设，alternative 写落选的另一种开场及原因，signature 写本集独有的动作与回报，look 写整期媒介与美术理由，comparison 写对照过的近作及本次差别。没有旧片则记不可得。示例可直接查[一份能跑的方案](../examples/price-gap/create.py)。
+
+每轮下的镜头示例，假设该轮不是首屏，第一句说“机器已经收款”。下列坐标只适合这个构图。
+
+```json
+{
+  "at": 0, "cue": "收款",
+  "goal": "订单还没来 服务费先扣走了",
+  "stage": "深夜打印店 交付架空着 机器还在工作",
+  "action": "小辣伸向空架又停下 出票轮咬住纸 带走最后一格预付款",
+  "result": "出纸口多出扣款单 取件格依然空着",
+  "camera": "从取件格里向外看 焦点从架口移到亮起的扣款窗",
+  "light": "室外冷光 压低店内亮度 只把扣款窗照暖",
+  "bridge": "机器停声后听见门铃 切门口 谁来取件",
+  "tool": "Blender布置前后景与滚轮 母版反应切镜 SVG独立标价",
+  "boxes": {"subject":[100,510,898,1020],"label":[178,345,794,465]}
+}
+```
+
+- `at` 是本轮局部帧，首镜从0开始，下一镜 at 即本镜结束。cue 取实录词，跨词可拼。词重复加 `occurrence` 从1计。缺词时据实听辨，填相对本轮的 `heardMs` 和 `heardNote`，保留 cue。只有明确的无声排练可填顶层 `silentReason` 并在各镜用局部 `hit`。禁止猜百分比代替实录。
+- `boxes` 标注变换后**重要可见区域的运动范围**，含放大、描边和过渡。值为整数 [左,上,右,下]，可再加本轮可见起止帧（不含尾帧）给错时复用的区域。subject 必填，其他如 face、hand、label、price 按场面拆开，不重叠标注整幅人物和其中的眼睛。背景、承托文字的纸、确实需要接触的机械零件可合成一组。与字相冲时先移开，再错时或拆镜。
+- 画面重要区默认 x0–930，y320–1548，间距12像素。字幕自动占 x170–910，正文 y1066–1170，片头 y1326–1430。hook 自动放头像账号和 title，需另标 `title`，上沿建议 y555，底缘留足字高。只在同轮切入正文时设 `cover:false`。盒子只能校验申报范围，遗漏、真实字形、手部出框靠合成核对。
+- 确有接触声时在该镜加 [sound](sound-effects.md)，交给混音脚本自动对准 hit，勿重复手抄时间。
+- `npm run plan` 将对白、场面、画法、动作、交接合成 `visual-direction.md`，同时输出 `src/beats.json`，**start、hit、end 均为全片帧**。从 hit 倒推蓄力，让碰到、真正可读或揭开对准它，随后有结果和收势。长镜提醒只用来复看。若镜头的 action、result、camera 全部重样，先合并同一动作或重设计。
+
+## 试拍、正式渲染和复查
+
+工程内 `src/Opening.tsx` 是本期美术入口，须实际实现 Art、CoverArt 和 colors。按实际完成的场景在 `src/scene-kinds.json` 列出 kind 字符串数组，正式渲染前检查。新片没有默认图卡或主持台可回退。Art 接收 `frame, beat, voicing, acting`，用 beat.id 路由，给 Host 传入 {...acting} 驱动口型，渲染 1080×1920 原生 SVG 内容，背景满幅。片头标题、品牌、字幕、声轨由 Film 合成。CoverArt 两画幅在 900² 局部画板只画主题主体。要用 Blender，按 [场景选择](visuals.md)出画面序列或无字底片，按同一帧号合成，勿用墙钟。自行换渲染器时保留可交换的时序和检查记录。
+
+```bash
+npm run check
+npm run still
+npm run covers
+# 按实际镜头替换帧段，内部试拍首个答案、难镜和结尾
+npx remotion render src/index.ts BrotherPan outputs/test.mp4 --frames=0-89
+npm run render
+# 需要混音可用 npm run mix:sound，下面命令均指向最终实际文件
+npm run scan -- --video outputs/video.mp4
+python3 tools/proof_sheet.py outputs/video.mp4
+# 按实际观察填 visual-review.json
+npm run release -- --video outputs/video.mp4
+```
+
+扫描可追加一个或多个 `--compare 旧片路径`。review 记录的写法见[整屏验收](quality.md#整屏观感验收)。proof_sheet 需 Pillow。release 只在本地核对，不发布。中途换模型时，读当期要求、direction.json、生成的分镜、outputs/scan.json 与 visual-review.json。从最后已验证的文件接手。缺文件从对应步骤恢复，不重置已确认的上游工作。
+
+**离线练习**　在 skill 根执行 `python3 examples/price-gap/create.py --out ../rehearsal`，切到新目录，使用已备好的依赖和渲染浏览器，从 npm run check 开始。该例用整数美分演算，仅作无声校准，不是节目交付。

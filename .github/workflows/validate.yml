@@ -13,12 +13,27 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Prepare media checks
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python3 -m pip install Pillow
       - run: python3 -m unittest discover -s tests -v
       - run: python3 scripts/check_repository.py
       - run: python3 scripts/new_episode.py --out "$RUNNER_TEMP/brother-pan-demo"
       - run: npm ci --ignore-scripts --prefix "$RUNNER_TEMP/brother-pan-demo"
       - run: npm run check --prefix "$RUNNER_TEMP/brother-pan-demo"
       - run: node tests/captions.test.cjs "$RUNNER_TEMP/brother-pan-demo/node_modules"
+      - name: Check typography, staging and complete host poses
+        run: |
+          for check in motion stage acting; do
+            node "tests/$check.test.cjs" "$RUNNER_TEMP/brother-pan-demo/node_modules"
+          done
+      - name: Compile the production rehearsal
+        run: |
+          python3 examples/price-gap/create.py --out "$RUNNER_TEMP/gap"
+          ln -s "$RUNNER_TEMP/brother-pan-demo/node_modules" "$RUNNER_TEMP/gap/node_modules"
+          npm run prerender --prefix "$RUNNER_TEMP/gap"
       - name: Check the stock split rehearsal from a new project
         run: |
           python3 examples/stock-split/create.py --out "$RUNNER_TEMP/stock-split"

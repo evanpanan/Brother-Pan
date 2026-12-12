@@ -45,6 +45,8 @@
 
 本机的 `audio_manifest.json` 每项含素材 `id`、相对清单的 `path`、`type`（`sfx` 或 `short_music`）、完整素材秒数 `duration` 和适用场景 `scenes`。先按动作选材，再在同类素材中把当前偏好的放前面。要明确用某个素材，用事件的 `asset` 指定。保留授权、来源以及可选的 `source_start`（从素材的哪一秒开始）和 `gain_db`。从[仓内素材清单](../config/audio_manifest.json)选择资源时，`new_episode.py --assets` 会将所选文件及相对路径写进本期清单。本期短音乐和其他有使用依据的素材可以追加到本期清单。
 
+新片在 direction.json 的具体镜头内可直接加 `"sound":{"scene":"highlight","label":"印章碰纸"}`，执行 `npm run plan` 后，混音按该镜的全片 hit 帧触发。重新对词会同时重排音效。避免重复标记同一声响。没有值得突出的动作就省略 sound。
+
 每条事件写适用情形 `scene` 和便于核对的 `label`。在最终 `src/episode.json` 可用三种标记。
 
 | 标记 | 落点 | 例子 |
@@ -55,7 +57,7 @@
 
 优先给实体动作、关键数字或情绪转折标记。只有字幕显示本身就是揭晓时才用字幕落点。短音乐可在 `cutSound` 或动作的 `sound` 中设 `type: "short_music"`、`scene: "hook_music"` 和 `endFrame`，在此镜的结束帧前裁掉。其他段落也可明确选择不同的短音乐场景。遇到冲突默认先保留动作，再看切镜和带标记的字幕。可用 `priority` 指定必须突出的拍点。短音效不叠放且每条最长 1.5 秒，短音乐按片段范围裁切并淡入淡出，各自同类不重叠。混音器通过干声自动压低同拍音效和音乐，峰值保护优先降低效果轨。关键动作可用素材或事件增益微调。
 
-新工程先选音效、定画面与人声，然后运行：
+以下用组件演示验证混音。正式制作在建工程时同时给 --topic 和 --assets，等本期画面与配音完成再混音。
 
 ```bash
 python3 scripts/new_episode.py --out /path/to/episode --assets mechanical-button

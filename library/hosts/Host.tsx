@@ -1,7 +1,25 @@
-import {Pan,Chili} from './Hosts';
-import {FrontPan,FrontChili} from './FrontHosts';
-export type Speaker='M'|'F';
-export function Host({speaker,activeSpeaker,t,pose=0,gaze='partner',x,y,scale=1,voicing=false}:{speaker:Speaker;activeSpeaker?:Speaker;t:number;pose?:number;gaze?:'viewer'|'partner'|'subject';x:number;y:number;scale?:number;voicing?:boolean}){
- const girl=speaker==='F',front=gaze==='viewer',Person=front?(girl?FrontChili:FrontPan):(girl?Chili:Pan);
- return <g data-character={speaker} data-speaking={voicing&&speaker===activeSpeaker} transform={`translate(${x} ${y}) scale(${scale})`}><Person t={Math.max(0,t)} pose={pose} talking={voicing&&speaker===activeSpeaker}/></g>;
+import {Pan, Chili, type PoseProps} from './Hosts';
+import {FrontPan, FrontChili} from './FrontHosts';
+export type {HostReaction} from './Hosts';
+
+export type Speaker = 'M' | 'F';
+export type HostProps = Omit<PoseProps, 'talking'> & {
+  speaker: Speaker;
+  activeSpeaker?: Speaker;
+  voicing?: boolean;
+  gaze?: 'viewer' | 'partner' | 'subject';
+  x: number;
+  y: number;
+  scale?: number;
+};
+
+export function Host({speaker, activeSpeaker, t, gaze = 'partner', x, y, scale = 1,
+  voicing = false, pose, reaction, mouthOpen}: HostProps) {
+  const girl = speaker === 'F', front = gaze === 'viewer';
+  const Person = front ? (girl ? FrontChili : FrontPan) : (girl ? Chili : Pan);
+  const talking = voicing && speaker === activeSpeaker;
+  return <g data-character={speaker} data-speaking={talking && mouthOpen !== 0}
+    transform={`translate(${x} ${y}) scale(${scale})`}>
+    <Person t={Math.max(0, t)} pose={pose} talking={talking} reaction={reaction} mouthOpen={mouthOpen}/>
+  </g>;
 }

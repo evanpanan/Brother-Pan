@@ -1,66 +1,59 @@
 {
-  "schema_version": 1,
-  "purpose": "如实记录整屏检查范围 空记录不算通过 不自动推断全片人工听看",
-  "export_file": null,
-  "duration_seconds": null,
-  "technical_checks": [],
-  "viewing_sessions": [],
-  "frame_checks": [],
-  "screen_review": {
-    "caption_hidden_semantics": {
+  "version": 2,
+  "video_sha256": null,
+  "review": {
+    "opening": {
       "status": "not_performed",
-      "ranges_seconds": [],
-      "findings": []
+      "method": "",
+      "seconds": [],
+      "note": ""
     },
-    "adjacent_shots": {
+    "hardest": {
       "status": "not_performed",
-      "ranges_seconds": [],
-      "findings": []
+      "method": "",
+      "seconds": [],
+      "note": ""
     },
-    "recent_works_comparison": {
+    "payoff": {
       "status": "not_performed",
-      "references": [],
-      "findings": []
+      "method": "",
+      "seconds": [],
+      "note": ""
     },
-    "character_identity_and_continuity": {
+    "caption_hidden": {
       "status": "not_performed",
-      "references": [],
-      "ranges_seconds": [],
-      "findings": []
+      "method": "",
+      "seconds": [],
+      "note": ""
     },
-    "style_palette_and_hierarchy": {
+    "identity": {
       "status": "not_performed",
-      "ranges_seconds": [],
-      "findings": []
+      "method": "",
+      "seconds": [],
+      "note": ""
     },
-    "text_and_platform_readability": {
+    "text_ui": {
       "status": "not_performed",
-      "ranges_seconds": [],
-      "findings": []
+      "method": "",
+      "seconds": [],
+      "note": ""
     },
-    "spoken_visual_and_sound_sync": {
+    "voice_sync": {
       "status": "not_performed",
-      "ranges_seconds": [],
-      "audio_heard": false,
-      "findings": []
+      "method": "",
+      "seconds": [],
+      "note": ""
     },
-    "text_motion_and_reading": {
+    "comparison": {
       "status": "not_performed",
-      "ranges_seconds": [],
-      "findings": []
-    },
-    "camera_and_av_rhythm": {
-      "status": "not_performed",
-      "ranges_seconds": [],
-      "audio_heard": false,
-      "findings": []
+      "method": "",
+      "seconds": [],
+      "note": ""
     }
   },
-  "recording_notes": {
-    "viewing_sessions": "逐次记方法 原速播放范围 是否听音和实际观察者 工具或人 抽帧另记frame_checks 不将解码转写或像素扫描记成播放",
-    "findings": "记录问题时间码 修复内容及复查范围 状态区分not_performed partial checked和blocked checked仅指所记范围",
-    "full_speed_audiovisual": "只有实际从头到尾原速看过并听过才记录对应结论 否则保留未执行与具体限制"
-  },
-  "unverified": [],
-  "issues_and_fixes": []
+  "viewing_sessions": [],
+  "candidates": {},
+  "open_issues": [],
+  "fixes": [],
+  "unverified": []
 }

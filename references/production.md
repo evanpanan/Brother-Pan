@@ -4,15 +4,7 @@
 
 `scripts/new_episode.py` 把基础工程、库和选定资产复制到独立项目。不要直接在安装的 skill 中制作成片；不要依赖维护者机器的绝对路径、缓存、node_modules 或凭证。工程锁文件随包提供。
 
-新工程同时生成 `visual-direction.md` 和 `visual-review.json`。文稿定稿后、渲染前按[自动美术与分镜设计](visuals.md#自动美术与分镜设计2026-12-12)完成逐镜方案和内部提示词，不把工程演示镜头逐项换字当新片。审查记录初始均为 `not_performed`，按实际执行填写，不自动标通过。模板不限制使用 Blender、Remotion 或其他适合当前动作的工具。
-
-项目使用 `script.json`（口播/内容源）和 `src/episode.json`（逐镜时序/字幕/镜头参数）。语音脚本更新后重新对齐，而不是把旧字幕拉伸到不匹配的声音。每镜配 `sceneId`、`kind`、`speaker`、镜头逻辑，必要素材出场清单和来源另列。
-
-```bash
-python3 scripts/new_episode.py --out /path/to/new-episode
-uv run --python 3.12 --with-requirements requirements-voice.txt python scripts/prepare_voice.py --project /path/to/new-episode
-python3 scripts/audit_episode.py /path/to/new-episode
-```
+新片按[逐镜工作流](directing.md)用 `--topic` 创建。从剧本到渲染沿用一份时序。script.json 存口播轮次，src/episode.json 存实际时间、发声和字幕，每轮可在 direction.json 下细分多镜。登记原件和示意边界。同一声轨改画面可复用时间，改配音后重新对齐。
 
 第一次使用先按[双人声音指南](voice-setup.md)准备双人配音。默认声音在 `config/brand.json`。缓存键包含文本、声线、语速和音高，不能只按文稿缓存，避免改声音仍用旧音频。语音在线服务失败时报告，不悄悄改用别的付费/克隆服务；也可导入已授权录音和对齐时序。
 
@@ -32,13 +24,15 @@ python3 scripts/caption_rules.py --input captions.srt --output captions-clean.sr
 
 片头、正文和片尾可以不同音乐，密集解说压低。动作和揭晓的音效随分镜预排，按[音效库与混音](sound-effects.md)选材并标注接点。混音从完成人声与字幕对齐的 `src/episode.json` 读取实际动作帧，输出成片与 `sound_cues.json`。保留配乐来源和授权，选择没有原旁白的素材。
 
-工程自带无声演示，不假装它已经有正式配音。正式交付需要人声清楚、尾字完整、无削波；参考 -16 LUFS、真峰不超过 -1.5 dB，按素材实际调整。
+不带 --topic 才创建无声组件演示。正式交付需要人声清楚、尾字完整、无削波；参考 -16 LUFS、真峰不超过 -1.5 dB，按素材实际调整。
 
 基础工程的 Remotion 渲染由帧时间驱动，不使用依赖真实墙钟的CSS动画/随机数；随机动作固定种子。播放器、编码器和字体版本可能造成细微差异，所以保留锁文件和检查图。
 
 ```bash
 cd /path/to/new-episode
 npm ci
+# 新片写好分镜，完成当期场景后
+npm run plan
 npm run check
 npm run still
 npm run render
@@ -51,9 +45,9 @@ python3 /path/to/skill/scripts/verify_export.py outputs/video.mp4
 
 输出目录和缓存不进动画库。收集新的通用组件时删除本期事实、机器路径和外部照片依赖。
 
-## 新选题不是只改JSON
+## 组件演示与正式工程
 
-基础工程支持的kind见src/scene-kinds.json：hook/intro/duo/outro、chip、array、geofence、cost、gates、income、rocket。遇到新机制（如收入增长但预期落空、估值下调），需要在Film.tsx增加有真实动作逻辑的场景分支，并把kind加入清单。不能拿无关图表或默认双人画面替代。未知kind会拒绝渲染；审计也会报错。新增组件需要本期验证后才入库。
+无主题命令演示 hook、chip、array 等已实现的库组件，仅供查看能力。生产工程由 src/Opening.tsx 提供每期专门实现的场面，src/Film.tsx 驱动全片帧、口型与字幕。自定义场景需要把已实现的 kind 写入 src/scene-kinds.json。画面暂缺就回到分镜，不能静默回退到旧双人台。新组件验证后再登记。
 
 素材已内置不等于全流程首次离线可跑：npm包和Remotion浏览器需要预装或首次联网下载。在线配音也需要网络；可使用事先准备的授权录音。
 

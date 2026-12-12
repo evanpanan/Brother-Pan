@@ -66,7 +66,7 @@
         "品牌"
       ],
       "origin": "brand-reference",
-      "description": "人物与配色统一参考",
+      "description": "认可的历史人物和版式参照 颜色与场景按新题重选",
       "sha256": "5c198c31469056b0663c52fcee2af1c616f83e873c463d960c2f85c4f43d84fd"
     },
     {
@@ -161,8 +161,8 @@
         "说话人"
       ],
       "origin": "original-code",
-      "description": "统一主持人入口 只有activeSpeaker且voicing才张嘴",
-      "sha256": "727ef983b9689b1612a68eec48e46211812ad29c1084cd2f7c706cf7fc0f3031",
+      "description": "按当前实录说话人控制原姿势的口型 reaction 单次注意 前倾或后撤",
+      "sha256": "83a62ef02fb8cb0dd9d7aa575441ab310aa595988f45e00ed3b7dd8574839635",
       "parameters": [
         "speaker",
         "activeSpeaker",
@@ -181,13 +181,13 @@
       "kind": "component",
       "tags": [
         "侧向",
-        "网格",
+        "完整姿势",
         "身体",
         "表演"
       ],
       "origin": "original-code",
-      "description": "侧向姿势和轻微网格形变 默认闭嘴",
-      "sha256": "93540cd60ef1d7c13799904dbf31e91eda047319f4867c442b76359562699601"
+      "description": "侧向与正面原图集 姿势等比裁切 口型开合及一次性反应 手臂不局部拉伸",
+      "sha256": "ad828d90c036e13fd705077e8ed15f9d7d665443f791076e866f05cc8fa5ee5c"
     },
     {
       "id": "host-front-renderer",
@@ -195,13 +195,13 @@
       "kind": "component",
       "tags": [
         "正面",
-        "网格",
+        "完整姿势",
         "招手",
         "表演"
       ],
       "origin": "original-code",
-      "description": "正面姿势和轻微网格形变 默认闭嘴",
-      "sha256": "c5d8b312691fdc1b15ece727ce9fc8e9ee9210160864939d8aaeeb42c850b01f"
+      "description": "正面完整原姿势 与侧向共用整姿势支点和独立口型",
+      "sha256": "f0b1a7149dbf722073229a476972b4353bbaca7dbd62383d80a2c5974a53bc1f"
     },
     {
       "id": "side-mouth-metadata",
@@ -308,8 +308,8 @@
         "竖屏"
       ],
       "origin": "original-code",
-      "description": "竖版舞台 可配置画幅 主画面高度 首帧头像位置 白字描边字幕 底部黑区及交界品牌牌",
-      "sha256": "0dd94ac96c7d7407be1d6fc8acdbeda51cd0da2295793335d7f55fd4a7318406"
+      "description": "用全片时钟渐显下方留黑和品牌牌 片头与正文字幕分区",
+      "sha256": "420c71eb1251c560c863dfaa6784751b187ca9ed91bb1628249aff36101d85ce"
     },
     {
       "id": "caption-policy",
@@ -385,8 +385,8 @@
         "品牌区"
       ],
       "origin": "original-code",
-      "description": "首屏顶部只显示居中头像与下方账号名称 不放其他小字",
-      "sha256": "27dec93e97e050984a93e4378d35daa8367b9b22fa1a26bd8303ecde740ef98f"
+      "description": "头像按圆形裁切 账号名和可读标题分开排版",
+      "sha256": "91d077161082fa2fa6290af95c363d9abf76510921fe4c76c26a9348849befcf"
     },
     {
       "id": "valuation-compression",
@@ -680,8 +680,8 @@
         "毛笔字"
       ],
       "origin": "original-code",
-      "description": "带 3:4 与 4:3 独立构图的静态发布封面 通过属性传入短标题和主体 使用已许可的 CoverBrush 与 CoverBody 字体",
-      "sha256": "e20a42860521ab7112aefb9b883f567c12c79d085b7814b529ae5ac2031075f9"
+      "description": "按3:4与4:3独立排版 隔离900方形主视觉与品牌标题区",
+      "sha256": "75aeddc9bbc890f1776dc95c5b89416b52aea1c113f70f1a52d5c9d2abec4338"
     },
     {
       "id": "newspaper-bicycle",

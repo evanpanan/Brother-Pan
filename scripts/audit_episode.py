@@ -8,14 +8,16 @@ from pathlib import Path
 from caption_rules import clean_caption
 
 
-def audit(project):
+def audit(project, *, check_renderers=True):
     project = Path(project)
     data = json.loads((project / 'src/episode.json').read_text())
     fps = data.get('fps', 30)
     scenes = data['scenes']
     errors, ids, compositions, cursor = [], set(), {}, 0
     kinds_file = project / 'src/scene-kinds.json'
-    supported = set(json.loads(kinds_file.read_text())) if kinds_file.exists() else None
+    supported = set(json.loads(kinds_file.read_text())) if check_renderers and kinds_file.exists() else None
+    if check_renderers and supported is None and (project / 'direction.json').exists():
+        errors.append('production project missing src/scene-kinds.json')
     if not isinstance(fps, (int, float)) or fps <= 0:
         return dict(ok=False, errors=['fps must be positive'], frames=0, seconds=0, visual_review='not_performed_by_this_script')
     if not scenes:
@@ -42,7 +44,7 @@ def audit(project):
             if prior != index - 1 or not shot.get('continuityGroup') or shot.get('continuityGroup') != scenes[prior].get('continuityGroup'):
                 errors.append(f'{sid}: repeated full composition outside a continuous shot')
         compositions[composition] = index
-        last = -1
+        last = 0
         for cap in shot.get('caps', []):
             if cap['startMs'] < last or cap['endMs'] <= cap['startMs'] or cap['endMs'] > shot['frames'] / fps * 1000 + 20:
                 errors.append(f'{sid}: invalid caption timing')
@@ -51,6 +53,11 @@ def audit(project):
                 errors.append(f'{sid}: display punctuation remains')
             if len(cap['text']) > 30:
                 errors.append(f'{sid}: caption needs shorter paging/line fitting')
+        if 'mouthOpen' in shot:
+            guide = shot['mouthOpen']
+            if not isinstance(guide, list) or len(guide) != shot['frames'] or not all(
+                    type(v) in (int, float) and 0 <= v <= 1 for v in guide):
+                errors.append(f'{sid}: invalid mouth amplitude or duration')
         if 'voicedMs' in shot:
             intervals = shot['voicedMs']
             previous_end = 0

@@ -29,6 +29,22 @@ def check(root=ROOT):
         if digest in digests:
             errors.append(f'duplicate asset bytes: {row["id"]} / {digests[digest]}')
         digests[digest] = row['id']
+    rules = json.loads((root / 'config/rules.json').read_text())['rules']
+    for key in ('id','key'):
+        if not rules or any(not item.get(key) or not item.get('rule') for item in rules) or len({r.get(key) for r in rules}) != len(rules):
+            errors.append(f'missing or duplicate rule field: {key}')
+    brand = json.loads((root / 'config/brand.json').read_text())
+    for field in ('male_master','female_master','side_sheet','front_sheet'):
+        if brand['characters'][field] not in paths:
+            errors.append(f'unregistered host reference: {field}')
+    if brand['cover_header']['avatar'] not in paths:
+        errors.append('unregistered avatar')
+    layout = brand['layout']
+    if not (0 <= layout['douyin_top_safe_y'] < layout['subject_bottom']
+            < layout['caption_top'] < layout['caption_bottom'] < layout['opening_caption_top']
+            < layout['opening_caption_bottom'] < layout['picture_height'] <= brand['format']['height']
+            and 0 <= layout['caption_x'] < layout['caption_x']+layout['caption_width'] <= layout['important_right'] <= brand['format']['width']):
+        errors.append('inconsistent protected regions')
     for path in root.rglob('*'):
         rel = path.relative_to(root)
         if any(part in SKIP for part in rel.parts) or not path.is_file():

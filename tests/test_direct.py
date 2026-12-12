@@ -1,0 +1,177 @@
+"""Regressions for production workspaces, timed direction and review bookkeeping."""
+from pathlib import Path
+import runpy
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT/'scripts'))
+import direct
+from audit_episode import audit
+from check_portrait_stability import scan_luma
+from direct import read, save, digest
+from episode_sound import picture_events
+from new_episode import create
+from review_episode import release, expected_srt
+
+rehearse = runpy.run_path(str(ROOT/'examples/price-gap/create.py'))['build']
+
+
+class Timing(unittest.TestCase):
+    def test_clean_topic_preserves_masters_without_demo_or_speech(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = create(Path(tmp)/'clean', topic='测试本期')
+            self.assertEqual(read(root/'script.json'), [])
+            self.assertEqual(read(root/'src/scene-kinds.json'), [])
+            self.assertNotIn('audio', read(root/'src/episode.json'))
+            for name in ('pan-master.png','chili-master.png','pan-avatar.png'):
+                self.assertEqual(digest(root/'public'/name),digest(ROOT/'assets/characters'/name))
+            self.assertIn('prerender',read(root/'package.json')['scripts'])
+            with self.assertRaisesRegex(ValueError,'时序'):
+                direct.init(root)
+
+    def test_amplitude_uses_audio_frames_and_returns_to_silence(self):
+        import wave
+        from struct import pack
+        from prepare_voice import activity
+        with tempfile.TemporaryDirectory() as tmp:
+            take=Path(tmp)/'volume.wav'
+            with wave.open(str(take),'wb') as f:
+                f.setparams((1,2,48000,0,'NONE','NONE'))
+                f.writeframes(b''.join(pack('<h',v)*1600 for v in (0,300,2000,2000,0)))
+            _,_,guide=activity(take,30)
+        self.assertEqual((guide[0],guide[-1]),(0,0))
+        self.assertTrue(0<guide[1]<guide[2]<=1)
+
+    def test_timed_word_requires_unambiguous_source(self):
+        scene = dict(frames=60,wordTimings=[
+            dict(text='买入',startMs=100),dict(text='再',startMs=800),dict(text='买入',startMs=1200)])
+        with self.assertRaisesRegex(ValueError,'occurrence'):
+            direct.cue_frame({'cue':'买入'},scene,30)
+        self.assertEqual(direct.cue_frame({'cue':'买入','occurrence':2},scene,30),36)
+        self.assertEqual(direct.cue_frame({'cue':'再买入'},scene,30),24)
+        with self.assertRaisesRegex(ValueError,'实录词'):
+            direct.cue_frame({'cue':'卖出'},scene,30)
+        with self.assertRaisesRegex(ValueError,'heardNote'):
+            direct.cue_frame({'cue':'买入','heardMs':100},scene,30)
+        self.assertEqual(direct.cue_frame({'cue':'买入','heardMs':1200,'heardNote':'试听第二次'},scene,30),36)
+
+    def test_opening_reserve_exception_does_not_hide_flash(self):
+        frames=[bytes([16,100]),bytes([220,120]),bytes([16,0]),bytes([16,50])]
+        _,_,bad,flashes=scan_luma(frames,1,1,reserve_from=2)
+        self.assertEqual(bad,[3])
+        self.assertEqual(flashes,[1])
+
+
+class Episode(unittest.TestCase):
+    def setUp(self):
+        tmp=tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root=rehearse(Path(tmp.name)/'film')
+        self.path=self.root/'direction.json'
+        self.plan=read(self.path)
+        self.first=self.plan['turns']['buy'][0]
+        self.timeline=read(self.root/'src/episode.json')
+
+    def compile(self):
+        save(self.path,self.plan)
+        return direct.compile_plan(self.root)[2]
+
+    def test_storyboard_precedes_actual_art(self):
+        save(self.root/'src/scene-kinds.json',[])
+        self.assertEqual([b['hit'] for b in self.compile()],[28,116,217])
+        self.assertFalse(audit(self.root)['ok'])
+        self.assertIn('无声排练',(self.root/'visual-direction.md').read_text())
+        with self.assertRaisesRegex(ValueError,'不覆盖'):
+            direct.init(self.root)
+
+    def test_stale_script(self):
+        save(self.root/'script.json',[])
+        with self.assertRaisesRegex(ValueError,'已变化'):
+            self.compile()
+
+    def test_silent_must_match_text_and_display_frame(self):
+        self.first['cue']='不存在'
+        with self.assertRaisesRegex(ValueError,'字幕里可见'):
+            self.compile()
+        self.first['cue']='100.20'
+        self.first['hit']=27
+        with self.assertRaisesRegex(ValueError,'字幕里可见'):
+            self.compile()
+        self.first['hit']=28
+        self.timeline['scenes'][1]['caps'][0]['text']='买入'
+        save(self.root/'src/episode.json',self.timeline)
+        self.plan['inputs']=direct.inputs(self.root,self.timeline)
+        with self.assertRaisesRegex(ValueError,'显示稿'):
+            self.compile()
+
+    def test_multiple_beats_in_a_turn_with_sound_on_global_hit(self):
+        sale=self.plan['turns']['sell']
+        sale.insert(0,dict(sale[0],hit=0, cue='立刻',action='压票',result='票头进入滚轮'))
+        sale[1].update(at=20,sound=dict(scene='highlight',label='成交'))
+        beats=self.compile()
+        self.assertEqual([(b['start'],b['end']) for b in beats[1:3]],[(90,110),(110,168)])
+        event,=picture_events(self.timeline,beats)['events']
+        self.assertEqual((event['frame'],event['shot_id'],event['time']),(116,'sell',116/30))
+        sale[1]['at']=27
+        with self.assertRaisesRegex(ValueError,'动作落点'):
+            self.compile()
+
+    def test_no_duplicate_action_with_new_title(self):
+        second=self.plan['turns']['sell'][0]
+        for k in ('result','action','camera'):
+            second[k]=self.first[k]+'！'
+        with self.assertRaisesRegex(ValueError,'完全复用'):
+            self.compile()
+
+    def test_overlap_protected_areas_and_timed_reuse(self):
+        boxes=self.first['boxes']
+        for region,message in [([100,720,420,790],'重叠'),([500,1330,700,1400],'字幕'),
+                              ([155,325,960,390],'平台 UI'),([450,336,560,399],'头像账号')]:
+            with self.subTest(region=region), self.assertRaisesRegex(ValueError,message):
+                boxes['price']=region
+                self.compile()
+        boxes['price']=[100,740,410,800,0,20]
+        boxes['subject'].extend([20,90])
+        self.compile()
+        boxes.pop('title')
+        self.first['header']=False
+        with self.assertRaisesRegex(ValueError,'title'):
+            self.compile()
+
+    def test_spoken_takes_override_demo_hit_and_bind_audio(self):
+        self.timeline['audio']='test.wav'
+        take=self.root/'public/test.wav'
+        take.write_bytes(b'test input')
+        for s in self.timeline['scenes']:
+            s['wordTimings']=[dict(text=self.plan['turns'][s['sceneId']][0]['cue'],startMs=500)]
+        save(self.root/'src/episode.json',self.timeline)
+        self.plan['inputs']=direct.inputs(self.root,self.timeline)
+        self.assertEqual([b['hit'] for b in self.compile()],[15,105,183])
+        self.assertIn('00:00:03,867',expected_srt(self.timeline))
+        take.write_bytes(b'new take')
+        with self.assertRaisesRegex(ValueError,'已变化'):
+            self.compile()
+
+    def test_release_requires_review_and_rejects_stale_video(self):
+        output=self.root/'outputs'
+        output.mkdir(exist_ok=True)
+        video=output/'test.mp4'
+        video.write_bytes(b'fixture for hash comparison')
+        report=dict(errors=[],duration=8.8,video_sha256=digest(video),direction_sha256=digest(self.path),
+                    review_queue=[dict(id='motion-1',time=2)])
+        save(output/'scan.json',report)
+        self.assertEqual(release(self.root,video)['status'],'revise')
+        logpath=self.root/'visual-review.json'
+        log=read(logpath)
+        log['video_sha256']=digest(video)
+        for review in log['review'].values():
+            review.update(status='partial',method='test',seconds=[0,8.8],note='fixture')
+        save(logpath,log)
+        self.assertIn('motion-1',release(self.root,video)['errors'][0])
+        log['candidates']['motion-1']=dict(decision='keep',reason='test')
+        save(logpath,log)
+        self.assertEqual(release(self.root,video)['status'],'limited')
+        video.write_bytes(b'new export')
+        self.assertEqual(release(self.root,video)['status'],'revise')

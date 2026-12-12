@@ -6,20 +6,24 @@ import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+QUALITY_TOOLS = ('proof_sheet.py', 'direct.py', 'review_episode.py', 'audit_episode.py', 'caption_rules.py',
+                 'check_repeated_picture.py', 'check_portrait_stability.py', 'check_static_picture.py', 'verify_export.py')
 AUDIO_TOOLS = ('episode_sound.py', 'sound_cues.py', 'mix_sound_cues.py')
 
 
-def create(out, asset_ids=(), root=ROOT):
+def create(out, asset_ids=(), root=ROOT, *, topic=None):
     out = Path(out).resolve()
     if out.exists() and any(out.iterdir()):
         raise ValueError('Output must be new or empty; existing episode is not overwritten')
+    if topic is not None and not topic.strip():
+        raise ValueError('Production topic cannot be empty')
     shutil.copytree(root / 'assets/starter', out, dirs_exist_ok=True)
     shutil.copytree(root / 'library', out / 'src/library')
     (out / 'public').mkdir(exist_ok=True)
-    for name in ['host-poses.png', 'front-poses.png', 'pan-avatar.png']:
+    for name in ['host-poses.png', 'front-poses.png', 'pan-avatar.png', 'pan-master.png', 'chili-master.png']:
         shutil.copy2(root / 'assets/characters' / name, out / 'public' / name)
-    shutil.copy2(root / 'assets/fonts/head.woff', out / 'public/head.woff')
-    shutil.copy2(root / 'assets/fonts/OFL-NotoSansSC.txt', out / 'public/OFL-NotoSansSC.txt')
+    for name in ('head.woff', 'OFL-NotoSansSC.txt', 'MaShanZheng-Regular.ttf', 'OFL-MaShanZheng.txt'):
+        shutil.copy2(root / 'assets/fonts' / name, out / 'public' / name)
     registry = json.loads((root / 'assets/registry.json').read_text())['assets']
     index = {r['id']: r for r in registry}
     effects = json.loads((root / 'config/audio_manifest.json').read_text())['assets']
@@ -45,6 +49,24 @@ def create(out, asset_ids=(), root=ROOT):
     for script in AUDIO_TOOLS:
         shutil.copy2(root / 'scripts' / script, out / 'tools' / script)
     (out / 'brand.json').write_text((root / 'config/brand.json').read_text())
+    if topic:
+        for name in QUALITY_TOOLS:
+            shutil.copy2(root/'scripts'/name, out/'tools'/name)
+        shutil.copytree(root/'assets/production',out/'src',dirs_exist_ok=True)
+        def write(name,data):
+            (out/name).write_text(json.dumps(data, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
+        brand=json.loads((out/'brand.json').read_text())
+        write('script.json', [])
+        write('src/episode.json',dict(title=topic, account=brand['account'], fps=brand['format']['fps'],
+                                      sources=[], scenes=[]))
+        write('src/scene-kinds.json', [])
+        write('src/beats.json', [])
+        package=json.loads((out/'package.json').read_text())
+        package['scripts'].update({'plan':'python3 tools/direct.py plan',
+                                   'prerender':'npm run plan && python3 tools/audit_episode.py . && npm run check',
+                                   'scan':'python3 tools/review_episode.py scan',
+                                   'release':'python3 tools/review_episode.py release'})
+        write('package.json', package)
     return out
 
 
@@ -52,5 +74,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--assets', nargs='*', default=[])
+    parser.add_argument('--topic', help='Create a clean production workspace. Omit for the silent library demo.')
     args = parser.parse_args()
-    print(create(args.out, args.assets))
+    print(create(args.out, args.assets, topic=args.topic))

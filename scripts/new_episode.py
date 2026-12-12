@@ -34,12 +34,18 @@ def create(out, asset_ids=(), root=ROOT, *, topic=None, orientation=None):
     shutil.copytree(root / 'assets/starter', out, dirs_exist_ok=True)
     shutil.copytree(root / 'library', out / 'src/library')
     (out / 'public').mkdir(exist_ok=True)
-    for name in ['host-poses.png', 'front-poses.png', 'pan-avatar.png', 'pan-master.png', 'chili-master.png']:
-        shutil.copy2(root / 'assets/characters' / name, out / 'public' / name)
-    for name in ('head.woff', 'OFL-NotoSansSC.txt', 'MaShanZheng-Regular.ttf', 'OFL-MaShanZheng.txt'):
-        shutil.copy2(root / 'assets/fonts' / name, out / 'public' / name)
     registry = json.loads((root / 'assets/registry.json').read_text())['assets']
     index = {r['id']: r for r in registry}
+    # Pin this project's approved cast. Later library updates do not migrate old projects.
+    cast = {}
+    for key in ('hosts-side', 'hosts-front', 'pan-avatar', 'pan-master', 'chili-master', 'pan-desk-poses'):
+        row = index[key]
+        source = root / row['path']
+        shutil.copy2(source, out / 'public' / source.name)
+        cast[source.name] = row['sha256']
+    brand['characters']['asset_sha256'] = cast
+    for name in ('head.woff', 'OFL-NotoSansSC.txt', 'MaShanZheng-Regular.ttf', 'OFL-MaShanZheng.txt'):
+        shutil.copy2(root / 'assets/fonts' / name, out / 'public' / name)
     effects = json.loads((root / 'config/audio_manifest.json').read_text())['assets']
     audio_index = {row['id']: row for row in effects}
     manifest = []

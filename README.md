@@ -12,12 +12,12 @@
 
 | [潘哥](assets/characters/pan-master.png) | [小辣](assets/characters/chili-master.png) |
 | :---: | :---: |
-| <img src="assets/characters/pan-master.png" width="225" alt="潘哥的浅蓝翻领衬衫和深色短发"> | <img src="assets/characters/chili-master.png" width="225" alt="小辣的长棕发和红辣椒高领毛衣"> |
+| <img src="assets/characters/pan-master.png" width="225" alt="潘哥的黑色短发和左胸绣有深蓝 Pan 的浅蓝翻领衬衫"> | <img src="assets/characters/chili-master.png" width="225" alt="小辣的长棕发和红辣椒高领毛衣"> |
 | 云健 · 语速 +5% · 音高 −2 Hz | 晓晓 · 语速 +7% · 音高 +2 Hz |
 
 **人物保持连续，每期重新设计关键的一幕。** 讲汇率时，可以跟着同一笔钱走过两次兑换。讲一张传闻截图时，可以从被裁掉的表头开始，让小辣先找到统计期间，再让潘哥核对这笔钱究竟算在谁名下。
 
-- **人物**　从[正面](assets/characters/front-poses.png)和[侧向](assets/characters/host-poses.png)完整姿势选起。看向对方、核对物件、转向观众各有时机。发声者按录音音量开合嘴部，听者闭嘴。复杂手势需另做接触和过渡，避免拼身体或拉伸手臂。
+- **人物**　潘哥黑色短发，浅蓝翻领衬衫左胸绣深蓝手写体 Pan。新工程自带[头像](assets/characters/pan-avatar.png)和[桌前动作](assets/characters/pan-desk-poses.png)。从[正面](assets/characters/front-poses.png)和[侧向](assets/characters/host-poses.png)完整姿势选起。看向对方、核对物件、转向观众各有时机。发声者按录音音量开合嘴部，听者闭嘴。复杂手势需另做接触和过渡，避免拼身体或拉伸手臂。
 - **场面**　按内容选择现场、原件、图解、微缩沙盘或绘画感三维。要解释遮挡、拆装或不同视角下的结构时，优先试 Blender。清晰描边、阶梯明暗和前景细节可用于三渲二，颜色随地点、光线和情绪选择。
 - **节奏**　第一帧就有事发生。开场可用人物、物件或证据。让动作留下可见结果，检查前 12 秒和第一份答案。主画面连续静止上限为 1 秒，重复动作、换字和慢推不能代替事件进展。
 

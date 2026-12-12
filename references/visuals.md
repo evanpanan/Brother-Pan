@@ -39,7 +39,9 @@
 
 ## 朝向与表演
 
-执行前对照[潘哥](../assets/characters/pan-master.png)、[小辣](../assets/characters/chili-master.png)、[侧向图](../assets/characters/host-poses.png)、[正面图](../assets/characters/front-poses.png)。潘哥深色短发、深绿眼睛、浅蓝翻领衬衫，小辣长棕发、白高领红辣椒。保持原脸发、头身比和完整身体。不能另造三维头、拼胳膊或换脸。母版不可得就列明缺什么。
+执行前对照[潘哥](../assets/characters/pan-master.png)、[小辣](../assets/characters/chili-master.png)、[侧向图](../assets/characters/host-poses.png)、[正面图](../assets/characters/front-poses.png)。潘哥黑色短发、深绿眉眼、浅蓝翻领衬衫，左胸绣深蓝色手写体 Pan，小辣长棕发、白高领红辣椒。保持原脸发、头身比和完整身体。不能另造三维头、拼胳膊或换脸。母版不可得就列明缺什么。
+
+新片、预览、封面和[账号头像](../assets/characters/pan-avatar.png)统一按这套定妆。旧片只参考表演与镜头。Pan 仅 P 大写，正对镜头时在画面右侧，和纽扣、衣领、袖缝留出间隔。随衣褶透视，不能水平翻转或另贴一层字。指向时手挡住刺绣、[桌前读单](../assets/characters/pan-desk-poses.png)时纸挡住胸口，都允许字样消失。新画动作以母版为准，不依赖旧片截图。
 
 [Host](../library/hosts/Host.tsx) 上排 M，下排 F。两图每行从左到右 pose 0–3。视线先到对象，手势接上，听者有反应。切回观众才看镜头。
 

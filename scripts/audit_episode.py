@@ -40,8 +40,14 @@ def audit(project, *, check_renderers=True):
     if not scenes:
         errors.append('episode has no scenes')
     brand_path = project/'brand.json'
-    if brand_path.is_file() and data.get('audio'):
-        problem = closing_issue(scenes, json.loads(brand_path.read_text()), data.get('endingOverride'))
+    brand = json.loads(brand_path.read_text()) if brand_path.is_file() else {}
+    for name, expected in brand.get('characters', {}).get('asset_sha256', {}).items():
+        path = project / 'public' / name
+        if (Path(name).name != name or not path.is_file() or
+                hashlib.sha256(path.read_bytes()).hexdigest() != expected):
+            errors.append(f'人物素材缺失或与本期定妆不符，请恢复 public/{name}，新姿势另存文件')
+    if brand and data.get('audio'):
+        problem = closing_issue(scenes, brand, data.get('endingOverride'))
         if problem:
             errors.append(problem)
     used = {}

@@ -83,7 +83,10 @@
     "mouth": "只有当前发声者张嘴 倾听者闭嘴 片尾也检查",
     "female_personality": "成年人的憨憨可爱 会小迷糊嘴硬和自嘲 也会认真追问 有自己的判断 不幼儿化不刻意装笨 不只负责捧哏",
     "identity_boundary": "沿用已认可的潘哥和小辣完整人物母版 脸型 发型 头身比例 服装特征保持一致 不换脸 不拼接替代身体 不使用此前被否定的三维人物模板 新动作或视角先对照母版验证 资产缺失时明确指出 不凭空另造人物",
-    "male_clothing": "沿用认可母版的浅蓝翻领衬衫",
+    "male_hair": "自然黑色短发 保留原刘海轮廓与深绿眉眼",
+    "male_clothing": "浅蓝翻领衬衫 角色左胸小号深蓝手写连笔 Pan 刺绣",
+    "male_embroidery": {"text": "Pan", "side": "wearer_left", "mirrored": false, "placement": "随衣料透视与遮挡 不压纽扣和袖缝 不补在手或票据上"},
+    "male_desk_sheet": "assets/characters/pan-desk-poses.png",
     "male_master": "assets/characters/pan-master.png",
     "female_master": "assets/characters/chili-master.png"
   },

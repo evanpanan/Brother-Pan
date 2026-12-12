@@ -8,11 +8,13 @@
       "tags": [
         "潘哥",
         "人物",
-        "母版"
+        "母版",
+        "黑发",
+        "Pan刺绣"
       ],
       "origin": "brand-reference",
-      "description": "潘哥认可母版 不每期重新生成",
-      "sha256": "f0abe6d990866a29a6bae697ebef5e17deaa3bb74588a0cc3feae0f787b9a635"
+      "description": "潘哥认可母版 黑色短发 深绿眉眼 浅蓝翻领衬衫左胸深蓝手写体 Pan 刺绣 不每期重新生成",
+      "sha256": "4790d957036c9ceeb7fb4a79f0ea9a1866726c78e2419da7be5167b9471f22e1"
     },
     {
       "id": "chili-master",
@@ -35,11 +37,13 @@
         "侧面",
         "侧向",
         "聊天",
-        "姿势"
+        "姿势",
+        "黑发",
+        "Pan刺绣"
       ],
       "origin": "original-generated",
-      "description": "每人4个侧向表演 共8格 4列2行",
-      "sha256": "fc5291b3c27b6ea6c76d67b1569135be522243e4bbec0bad4443ca47674f9232"
+      "description": "每人4个侧向表演 共8格 4列2行 潘哥指向时左胸刺绣被手遮挡",
+      "sha256": "3085949dd1e4c964cb0be86a66d5d9c6a9c2b0ad88fe3f81823bb78bf9c205c1"
     },
     {
       "id": "hosts-front",
@@ -49,11 +53,13 @@
         "正面",
         "镜头",
         "观众",
-        "招手"
+        "招手",
+        "黑发",
+        "Pan刺绣"
       ],
       "origin": "original-generated",
-      "description": "每人4个正面表演 共8格 与side配合切换视线",
-      "sha256": "195c7481e6f0e7bf3dd2d6987dd4ca66c2eb617cf609a63fd28d678a7f2c8763"
+      "description": "每人4个正面表演 共8格 潘哥左胸绣 Pan 与侧向图配合切换视线",
+      "sha256": "87a49bb91ce170049939aa85f75d5dbd02116dbf233fe1221bba53094ccd64cd"
     },
     {
       "id": "channel-style",
@@ -369,11 +375,13 @@
       "tags": [
         "头像",
         "封面",
-        "潘哥"
+        "潘哥",
+        "黑发",
+        "Pan刺绣"
       ],
       "origin": "original-generated",
-      "description": "既有账号头像 含辣椒标记 用于首屏顶部",
-      "sha256": "34f314f45a3362adcc2fd0fdcf547ec4008f13f334ccfa02928928f17381a51c"
+      "description": "黑发潘哥账号头像 保留辣椒与账号名 用于首屏和封面 需圆裁",
+      "sha256": "8d54ac98c18d524369d65e233818215cfcc4f5740afc0a4ae479f5d9e07f8911"
     },
     {
       "id": "cover-brand",
@@ -887,11 +895,13 @@
         "比较",
         "叫停",
         "倾听",
-        "动画"
+        "动画",
+        "黑发",
+        "Pan刺绣"
       ],
       "origin": "original-generated",
-      "description": "潘哥透明 2×2 桌面姿态图。左上低头读单 右上举掌叫停 左下双手比对两张单据 右下伏案倾听。按象限裁切后整张保留肩肘腕手 纸面为空白可按需叠字。",
-      "sha256": "6e514d3b6466348dc09b9659090208657295b6665ada7dd661ffc3b193b2c5a9"
+      "description": "潘哥透明 2×2 桌面姿态图。左上低头读单 右上举掌叫停 左下双手比对两张单据 右下伏案倾听。按象限裁切后整张保留肩肘腕手 纸面为空白可按需叠字。 读单时刺绣被纸遮挡。",
+      "sha256": "dc5ae82f6debccbc05a0e96954d519ebb0b09831a5dc86f503817322cc384b66"
     },
     {
       "id": "chili-desk-poses",

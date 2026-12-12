@@ -65,11 +65,28 @@ class Timing(unittest.TestCase):
             self.assertEqual(read(root/'script.json'), [])
             self.assertEqual(read(root/'src/scene-kinds.json'), [])
             self.assertNotIn('audio', read(root/'src/episode.json'))
-            for name in ('pan-master.png','chili-master.png','pan-avatar.png'):
+            for name in ('pan-master.png','chili-master.png','pan-avatar.png',
+                         'host-poses.png','front-poses.png','pan-desk-poses.png'):
                 self.assertEqual(digest(root/'public'/name),digest(ROOT/'assets/characters'/name))
             self.assertIn('prerender',read(root/'package.json')['scripts'])
             with self.assertRaisesRegex(ValueError,'时序'):
                 direct.init(root)
+
+    def test_cast_snapshot_detects_wrong_avatar_and_missing_pose_sheet(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = create(Path(tmp)/'cast', topic='定妆核对')
+            cast = read(root/'brand.json')['characters']
+            self.assertEqual(cast['male_embroidery']['text'], 'Pan')
+            self.assertIn('黑色', cast['male_hair'])
+            def mismatches():
+                return [x for x in audit(root)['errors'] if '定妆' in x]
+            self.assertFalse(mismatches())
+            (root/'public/pan-avatar.png').write_bytes((root/'public/pan-master.png').read_bytes())
+            (root/'public/host-poses.png').unlink()
+            errors = mismatches()
+            self.assertEqual(len(errors), 2)
+            for name in ('pan-avatar.png','host-poses.png'):
+                self.assertTrue(any(name in error for error in errors))
 
     def test_amplitude_uses_audio_frames_and_returns_to_silence(self):
         import wave

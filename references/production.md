@@ -4,6 +4,8 @@
 
 `scripts/new_episode.py` 把基础工程、库和选定资产复制到独立项目。不要直接在安装的 skill 中制作成片；不要依赖维护者机器的绝对路径、缓存、node_modules 或凭证。工程锁文件随包提供。
 
+新工程同时生成 `visual-direction.md` 和 `visual-review.json`。文稿定稿后、渲染前按[自动美术与分镜设计](visuals.md#自动美术与分镜设计2026-12-12)完成逐镜方案和内部提示词，不把工程演示镜头逐项换字当新片。审查记录初始均为 `not_performed`，按实际执行填写，不自动标通过。模板不限制使用 Blender、Remotion 或其他适合当前动作的工具。
+
 项目使用 `script.json`（口播/内容源）和 `src/episode.json`（逐镜时序/字幕/镜头参数）。语音脚本更新后重新对齐，而不是把旧字幕拉伸到不匹配的声音。每镜配 `sceneId`、`kind`、`speaker`、镜头逻辑，必要素材出场清单和来源另列。
 
 ```bash
@@ -32,7 +34,7 @@ python3 scripts/caption_rules.py --input captions.srt --output captions-clean.sr
 
 工程自带无声演示，不假装它已经有正式配音。正式交付需要人声清楚、尾字完整、无削波；参考 -16 LUFS、真峰不超过 -1.5 dB，按素材实际调整。
 
-渲染由 Remotion 帧时间驱动，不使用依赖真实墙钟的CSS动画/随机数；随机动作固定种子。播放器、编码器和字体版本可能造成细微差异，所以保留锁文件和检查图。
+基础工程的 Remotion 渲染由帧时间驱动，不使用依赖真实墙钟的CSS动画/随机数；随机动作固定种子。播放器、编码器和字体版本可能造成细微差异，所以保留锁文件和检查图。
 
 ```bash
 cd /path/to/new-episode

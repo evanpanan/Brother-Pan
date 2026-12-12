@@ -22,3 +22,6 @@
 ## 常用音效
 
 [音效库与混音](references/sound-effects.md)列出短笑、滑纸、卡扣、开关和揭晓音效的逐条来源与使用方法。选中后按资产 ID 复制到当期工程。
+
+
+`library/motion/` 为选择性改编的文字/镜头/遮罩组件，含花叔 huashu-art-motion 的 MIT 代码适配；来源与保留的完整许可见 [NOTICE](library/motion/NOTICE.md)。未引入上游示范角色、视频、声音、字体或原图。该部分不得标成无上游来源的原创。

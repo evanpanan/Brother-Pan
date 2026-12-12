@@ -160,5 +160,17 @@
     "planning_deliverable": "文稿定稿后 渲染前保存visual-direction.md 使用新工程同名模板 逐镜记录台词 理解目标 事件 场景 人物行动 对象变化 构图 景别 镜头运动 光色理由 衔接与内部制作提示词",
     "review_gate": "按references/quality.md整屏验收 遮字幕看动作机制 比较相邻镜头与近期作品 核对人物 连续动作 层次 文字和音画同步 用visual-review.json记录真实范围 机器检查不证明已全片听看",
     "user_input": "仅在题材范围 人物身份 素材访问或特殊要求有实质歧义时询问 日常美术与镜头自主决定 不以逐镜审批替代制作"
+  },
+  "motion_language": {
+    "text": "标题 关键词 辅句 标签和字幕分层 关键字错开入场 读字时停稳 金额符号单位完整 普通字幕不逐字弹跳",
+    "camera": "根据视线与信息需要安排停 缓推 横移 拉远 快推只给少数揭晓和反转 不每句都推 不靠运镜替代主体动作",
+    "timing": "以最终口播和动作接点为先 区分入场启动 真正可读 停稳和退出帧 阅读从停稳后计 配乐网格按需要选用 不拉伸人声凑拍",
+    "audio": "动作声音对实际接触帧 转折留白 环境余音可跨镜衔接 只在有意义处用拟音 不每字每切镜都响 人声优先",
+    "helpers": [
+      "library/motion/timing.ts",
+      "library/motion/KineticText.tsx",
+      "library/motion/ObjectReveal.tsx"
+    ],
+    "scope": "选择性改编huashu-art-motion的方法与MIT代码 不继承其人物 色板 时长配额或审批流程 不改变本栏目既有约定"
   }
 }

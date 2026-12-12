@@ -35,7 +35,7 @@ if __name__ == '__main__':
     parser.add_argument('--id', required=True)
     parser.add_argument('--kind', required=True)
     parser.add_argument('--tags', default='')
-    parser.add_argument('--origin', required=True, choices=['original-generated', 'original-code', 'brand-reference', 'licensed-font', 'cc0-sound'])
+    parser.add_argument('--origin', required=True, choices=['original-generated', 'original-code', 'brand-reference', 'licensed-font', 'licensed-code', 'cc0-sound'])
     parser.add_argument('--description', default='')
     args = parser.parse_args()
     print(register(args.path, args.id, args.kind, args.tags.split(','), args.origin, args.description))

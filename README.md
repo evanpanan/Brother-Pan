@@ -69,6 +69,8 @@ python3 scripts/verify_export.py ./my-episode/outputs/video.mp4
 
 [查看基础工程实际渲染的首帧](docs/starter-preview.png) · [验证记录](docs/validation.md)
 
+文字、镜头和声音的衔接见[制作方法与组件](references/motion-design.md)：包含遮罩升字、关键词落定、高亮、固定数字字格、单次运镜与物件揭开转场。它们随新工程复制，按内容使用，不把每镜做成文字动效。
+
 ## 已有动画库
 
 | 分类 | 可复用内容 |

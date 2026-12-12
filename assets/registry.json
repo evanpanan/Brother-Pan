@@ -1105,6 +1105,52 @@
       "origin": "original-generated",
       "description": "原创AI情境插画 西蒙斯与奖章及资金漏斗寓意 非历史现场或基金真实设施 适合静态封面 不将整张图形变或循环位移当作人物动画 无私人照片输入",
       "sha256": "44b595c337a7504be8fb674f5cddda2a27d89da5c94e80f47931128555188621"
+    },
+    {
+      "id": "motion-timing",
+      "path": "library/motion/timing.ts",
+      "kind": "code",
+      "tags": [
+        "动效",
+        "缓动",
+        "节奏",
+        "运镜",
+        "落点"
+      ],
+      "origin": "licensed-code",
+      "description": "选择性适配花叔MO/CAM的帧驱动时间与单次运镜 完成后精确停稳 带MIT许可和边界测试",
+      "sha256": "6fe853ebe909603a9c234cd23ef2af02d5cb2dba1800b9925fbe62a7cd96e809"
+    },
+    {
+      "id": "kinetic-text",
+      "path": "library/motion/KineticText.tsx",
+      "kind": "code",
+      "tags": [
+        "文字",
+        "升字",
+        "关键词",
+        "高亮",
+        "下划线",
+        "数字",
+        "固定字格"
+      ],
+      "origin": "licensed-code",
+      "description": "花叔TY方法的ReactSVG适配 遮罩升字 重音落定 高亮 固定数字字格 依赖同目录timing.ts 颜色字体逐镜传入 调用方测字宽",
+      "sha256": "9d6450a8e32a27d2ed9005a8f6cdbc05cd6d3617797d3caf8928d7e2f5ebfa21"
+    },
+    {
+      "id": "object-reveal",
+      "path": "library/motion/ObjectReveal.tsx",
+      "kind": "code",
+      "tags": [
+        "转场",
+        "遮罩",
+        "物件",
+        "衔接"
+      ],
+      "origin": "licensed-code",
+      "description": "基于花叔覆盖几何的物件揭开转场 前后场景持续按全片时间渲染 结束完整覆盖 依赖同目录timing.ts",
+      "sha256": "cab2dbb3ecb5f4b427dfe19ac403f129b1e9bcd14784a201b627941f363942ac"
     }
   ]
 }

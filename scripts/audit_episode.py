@@ -8,6 +8,23 @@ from pathlib import Path
 from caption_rules import clean_caption
 
 
+def closing_issue(scenes, config, override=None):
+    """Check text, not meaning. Preview fragments and unbranded edits can omit the cue."""
+    rule = config.get('ending', {})
+    if not rule.get('follow_with_payoff') or (isinstance(override,str) and override.strip()):
+        return None
+    cue = rule.get('cta')
+    if not cue:
+        return None
+    body = ''.join(str(row.get('text', '')) for row in scenes)
+    words = ''.join(ch for ch in body if ch.isalnum())
+    if cue in words:
+        after = words.rsplit(cue, 1)[1]
+        if after in {'', '吧', '哦', '谢谢', '谢谢观看', '再见', '下期见', '我们下期见'}:
+            return '关注语后缺本期收束句，补一句回应开场的完整话，再合成尾段'
+    return None
+
+
 def audit(project, *, check_renderers=True):
     project = Path(project)
     data = json.loads((project / 'src/episode.json').read_text())
@@ -22,6 +39,11 @@ def audit(project, *, check_renderers=True):
         return dict(ok=False, errors=['fps must be positive'], frames=0, seconds=0, visual_review='not_performed_by_this_script')
     if not scenes:
         errors.append('episode has no scenes')
+    brand_path = project/'brand.json'
+    if brand_path.is_file() and data.get('audio'):
+        problem = closing_issue(scenes, json.loads(brand_path.read_text()), data.get('endingOverride'))
+        if problem:
+            errors.append(problem)
     used = {}
     manifest = json.loads((project / 'asset-manifest.json').read_text()) if (project / 'asset-manifest.json').exists() else []
     assets = {r['id']: r for r in manifest}

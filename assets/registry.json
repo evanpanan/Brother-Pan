@@ -1167,6 +1167,22 @@
       "origin": "original-code",
       "description": "原创 React SVG 缩微阅览机。x、y 为中心点，scale 控制比例，feed 为累计卷数，lamp 为 0 到 1 亮度。中心左右各留 210，上下各留 230。children 在局部中心 314 × 142 窗口内裁剪，推荐内容宽不超过 284。需另核出处和授权。",
       "sha256": "dfaa257cd1ba03036f5b58c2ef451026fd20360a84eae643d8df39a7951c5dd3"
+    },
+    {
+      "id": "hinged-book",
+      "path": "library/scenes/HingedBook.tsx",
+      "kind": "component",
+      "tags": [
+        "翻书",
+        "账本",
+        "卷宗",
+        "书脊",
+        "封面",
+        "翻页"
+      ],
+      "origin": "original-code",
+      "description": "原创 SVG 精装书围绕书脊展开。opening 从 0 到 1，cover、inside、page 分别传入封面、内封和右页，单页局部坐标 400 × 530。默认以书脊上端为原点，预留 x±430 和 y−60 到 580 的翻转与投影空间。按本期内容另画封面内页及结果，折页完成后再读字。",
+      "sha256": "1ae28a89b6153d9660d0d5af98e788471368c6394a66deed365b5c6cfd73a543"
     }
   ]
 }

@@ -56,11 +56,12 @@ def scan(root, video, compare):
             errors.append('成片 SRT 时间码或内容与底稿不一致')
     static=holds(video,L['douyin_top_safe_y']/fmt['height'],L['subject_bottom']/fmt['height'],
                  min(30,fps),P['hold_seconds'],.008)
-    matched=repeats(video,compare,sample_rate=P['scan_fps'])
+    matched=repeats(video,compare,sample_rate=P['scan_fps'],beats=beats,fps=fps)
     queue=[]
     for kind,items in [('flash',bounds['picture_flash_candidate_examples']),
                        ('short',bounds['short_shot_candidate_examples']),
                        ('hold',static['static_picture_candidates']),
+                       ('layout',matched['layout_candidates']),
                        ('motion',matched['repeated_picture_candidates'])]:
         for item in items:
             t=item['approx_seconds'] if kind=='flash' else item['start_seconds']
@@ -76,6 +77,34 @@ def scan(root, video, compare):
     save(out/'scan.json',report)
     return dict(errors=errors,review_points=len(queue),video_sha256=video_hash,
                 next='对照 outputs/scan.json 填 visual-review.json。重导后必须重新扫描和核对版本')
+
+
+def check_score(log, duration, valid, config):
+    """No music is a valid choice. An added score needs specific evidence, not a rating."""
+    if not config.get('music',{}).get('keep_score_after_comparison'):
+        return []
+    score=log.get('score') or {}
+    if not isinstance(score,dict) or score.get('choice') not in ('none','keep'):
+        return ['在 score.choice 记录 none（无配乐）或 keep（保留配乐）']
+    if score['choice']=='none':
+        return []
+    errors=[]
+    if not filled(score.get('source')) or not filled(score.get('license')):
+        errors.append('配乐未注明来源与许可')
+    windows=score.get('comparisons')
+    if not isinstance(windows,list) or not windows:
+        return errors+['保留配乐须比较同段有乐与无乐两版，缺试听时优先交付无配乐版']
+    for row in windows:
+        if (not isinstance(row,dict) or not valid(row.get('seconds')) or
+            row.get('heard_both') is not True or not filled(row.get('difference'))):
+            errors.append('配乐对听区间或实际听感记录不完整')
+    if score.get('under_ending') is True and not any(
+        isinstance(row,dict) and valid(row.get('seconds')) and row['seconds'][1]>=duration-.1
+        for row in windows):
+        errors.append('片尾有配乐，须对听最后一句到余音结束')
+    if not isinstance(score.get('under_ending'),bool):
+        errors.append('注明片尾是否有配乐 under_ending')
+    return errors
 
 
 def release(root,video):
@@ -97,6 +126,8 @@ def release(root,video):
         return (isinstance(pair,list) and len(pair)==2
                 and all(type(t) in (float,int) for t in pair)
                 and 0<=pair[0]<pair[1]<=duration+.001)
+    if data.get('audio'):
+        errors.extend(check_score(log,duration,valid,read(root/'brand.json')))
     limitations=list(log.get('unverified',[]))
     for key in ('opening','hardest','payoff','caption_hidden','identity','text_ui','voice_sync','comparison'):
         entry=log.get('review',{}).get(key,{})

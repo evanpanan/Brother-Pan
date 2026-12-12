@@ -55,5 +55,12 @@
   "candidates": {},
   "open_issues": [],
   "fixes": [],
-  "unverified": []
+  "unverified": [],
+  "score": {
+    "choice": null,
+    "source": "",
+    "license": "",
+    "under_ending": null,
+    "comparisons": []
+  }
 }

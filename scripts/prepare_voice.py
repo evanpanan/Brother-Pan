@@ -202,6 +202,10 @@ async def build(project, cache, model, voices, align_model):
     if any(r.get('speaker') not in {'M', 'F'} or not r.get('text', '').strip() for r in rows):
         raise ValueError('Each scene needs text and speaker M/F')
     episode = json.loads((project / 'src/episode.json').read_text())
+    from audit_episode import closing_issue
+    problem = closing_issue(rows, config, episode.get('endingOverride'))
+    if problem:
+        raise ValueError(problem)
     fps = episode.get('fps', 30)
     cursor, scenes, listing, srt = 0, [], [], []
     local = None

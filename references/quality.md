@@ -22,9 +22,10 @@
 ### 核对命令与记录
 
 - `npm run plan` 核对原稿版本、时序、按词落点、重复动作描述、关键区和字幕交叉。`npm run render` 在正式渲染前还查场景清单和类型。plan 检查申报信息，不能确认最终构图。
-- `npm run scan -- --video outputs/video.mp4 --compare 旧作.mp4` 核对流、尺寸、帧率、完整解码、实际帧数、字幕与底稿、黑区、短闪、近静止和重复候选。有混音则指定最终混音文件。未取到旧作省略 --compare。查看 `outputs/scan.json` 的 errors、reminders 和 review_queue。抽样和低亮度检测有漏检、误报；极暗场景和有意重复对照要看实际语义。扫描只列一部分闪镜示例，若异常密集，先修源工程再查。
+- `npm run scan -- --video outputs/video.mp4 --compare 旧作.mp4` 核对流、尺寸、帧率、完整解码、实际帧数、字幕与底稿、黑区、短闪、近静止和重复候选。有混音则指定最终混音文件。未取到旧作省略 --compare。查看 `outputs/scan.json` 的 errors、reminders 和 review_queue。抽样和低亮度检测有漏检、误报；极暗场景和有意重复对照要看实际语义。另看 layout 候选的 shot_times。扫描在不同镜头中段及尾段对比中心明暗轮廓，三个或更多镜头近似时列一组。把这些时点并排看，再回看前因与结果。仅仅换字换色或三张卡重复进场要改回实际动作。合理连续镜头可记明各自的结果。脚本不能证明未命中的镜头都不同。扫描只列一部分闪镜示例，若异常密集，先修源工程再查。
 - `python3 tools/proof_sheet.py outputs/video.mp4` 生成 `proof/opening.png` 逐秒整屏、`beats-*.png` 每镜起点、落点、末帧的遮字幕版及 `proof.json`。遮盖无法还原被挡部分。旧工程可用 `scripts/contact_sheet.py`，或用 `scripts/check_repeated_picture.py 成片.mp4 --compare 旧片.mp4` 独立抽查。正式审查检查原片完整构图。
 - 在 `visual-review.json` 绑定 scan 的 video_sha256。review 每项填实际情况，例 `{"status":"partial","seconds":[0,3],"method":"首秒逐帧与后两秒抽帧","note":"核对标题与人物间距 尚未听音"}`。秒数最多到成片实际时长。状态可用 checked（仅指记录范围）、partial、unavailable、not_applicable。不可得或不适用必须给具体原因。另在 viewing_sessions 仅记录实际播放，如 `{"seconds":[0,3],"method":"人看原速","audio_heard":true}`。抽帧、转写、编译和完整解码都不构成播放或听音。不可用时不要编造。
+- 有声片在同一记录填写 [score 配乐选择与试听](sound-effects.md#配乐的取舍)。有配乐时核对原声与混音的同一段，并检查最后一句之后的余音。
 - 候选按当前 id 记入 candidates，例如 `{"motion-1":{"decision":"keep","reason":"原速复看两次的账户余额不同，核对片段与上一笔连续"}}`，用实际 id 和实际观察替换。待修记 open_issues，修后记 fixes，复看前后，重新导出与扫描。未验证项记 unverified。不同导出不能照搬旧结论。
 - `npm run release -- --video outputs/video.mp4` 在本地核对版本和记录。revise 表示有缺项或待修，优先修复后重验。limited 必须列明限制，recorded 只表示记录齐备。没有能力完成某种验证时，交付已完成的部分、指出具体未验项，不要宣称全片通过。只有实际完整原速听看才可写“全片原速听看”。
 

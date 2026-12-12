@@ -83,12 +83,17 @@
     "female_master": "assets/characters/chili-master.png"
   },
   "music": {
-    "opening_body_ending": "可用不同主题增强段落感 人声优先 适量有意义音效",
+    "opening_body_ending": "先制作人声与接触音 有明确叙事作用和可核实来源的乐句再做同窗试听",
     "local_library": "可在个人环境指定 不把某台机器的桌面路径当公共依赖",
     "avoid": [
       "未经再次指定的Wish",
-      "未经试听的带原旁白MP4音轨"
-    ]
+      "未经试听的带原旁白MP4音轨",
+      "仅用零散琴音填空",
+      "同一短句无变化循环",
+      "盖过人声的转场音"
+    ],
+    "default": "voice_and_foley",
+    "keep_score_after_comparison": true
   },
   "repository": "git@github.com:evanpanan/Brother-Pan.git",
   "cover_header": {
@@ -191,5 +196,10 @@
     "remind_seconds": 4,
     "scan_fps": 6,
     "fallback": "优先保留事件与证据 改换可验证的表现手段 缺少原人物母版或声线不得自造替身"
+  },
+  "ending": {
+    "cta": "关注华尔街潘哥",
+    "follow_with_payoff": true,
+    "delivery": "先交代答案 再关注 接一句回应本期的完整话 动作和声音一起收住"
   }
 }

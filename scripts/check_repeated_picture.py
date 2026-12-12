@@ -104,7 +104,45 @@ def matches(current, reference, rate, same):
         yield row
 
 
-def scan_video(path, compare=(), picture_top=TOP, picture_bottom=BOTTOM, sample_rate=6):
+def recurring_layouts(frames, rate, beats, fps):
+    """Compare silhouettes in separate beats, including still layouts and different tempos.
+    Input is the standard 320..1400 square. Leave out headings, subtitles and footer.
+    Similar lighting alone is insufficient. Each shot votes once per cluster.
+    """
+    groups = []
+    for beat in beats:
+        if beat['end']-beat['start'] < fps:
+            continue
+        for phase in (.48, .91, .975):
+            at = round((beat['start']+(beat['end']-beat['start'])*phase)*rate/fps-.5)
+            if not 0 <= at < len(frames):
+                continue
+            field = frames[at][4*WIDTH:21*WIDTH]
+            mean = sum(field)/len(field)
+            energy = sum((x-mean)**2 for x in field)
+            if energy < 18**2*len(field):
+                continue
+            # Binary foreground and reverse contrast, excluding uncertain boundary pixels.
+            threshold = max(17, .55*(energy/len(field))**.5)
+            mask = sum(1 << (i*2+(v>mean)) for i,v in enumerate(field) if abs(v-mean)>threshold)
+            size = mask.bit_count()
+            if size < 45:
+                continue
+            for old,n,shots in groups:
+                if 2*(old&mask).bit_count() >= .90*(n+size):
+                    shots.setdefault(beat['id'], round((at+.5)/rate,3))
+                    break
+            else:
+                groups.append((mask,size,{beat['id']:round((at+.5)/rate,3)}))
+    covered = set()
+    for _,_,shots in sorted(groups,key=lambda g:-len(g[2])):
+        if len(shots)<3 or len(shots.keys()-covered)<2:
+            continue
+        covered.update(shots)
+        yield dict(kind='layout', start_seconds=min(shots.values()), shot_times=shots)
+
+
+def scan_video(path, compare=(), picture_top=TOP, picture_bottom=BOTTOM, sample_rate=6, *, beats=(), fps=30):
     if not 0 <= picture_top < picture_bottom <= 1:
         raise ValueError('Invalid picture bounds: use fractions in [0,1] with top < bottom')
     if picture_top >= 1050 / 1920 and picture_bottom <= 1180 / 1920:
@@ -131,6 +169,8 @@ def scan_video(path, compare=(), picture_top=TOP, picture_bottom=BOTTOM, sample_
                 ignored_caption_fractions=[1050 / 1920, 1180 / 1920], references=references,
                 advisory_only=True, note='仅供原速复看，0 为本片，旧作按参数顺序从 1 编号。'
                 '低频灰度抽样可能漏掉变速、重构图、微动和短镜头，不能判定创意或平台审核结果。',
+                layout_candidates=list(recurring_layouts(current, sample_rate, beats, fps))
+                    if (picture_top,picture_bottom)==(TOP,BOTTOM) else [],
                 repeated_picture_candidates=sorted(candidates, key=lambda row: row['start_seconds']))
 
 

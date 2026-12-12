@@ -91,6 +91,25 @@ def check_score(log, duration, valid, config):
     errors=[]
     if not filled(score.get('source')) or not filled(score.get('license')):
         errors.append('配乐未注明来源与许可')
+    if config['music'].get('review_track_choices'):
+        recent=score.get('recent_titles')
+        if not filled(score.get('history_note')) or not isinstance(recent,list) or not all(map(filled,recent)):
+            errors.append('注明查过的近作或缺口，recent_titles 使用曲名列表')
+            recent=[]
+        def key(name):
+            return ''.join(c for c in name.casefold() if c.isalnum())
+        seen={key(name) for name in recent}
+        tracks=score.get('tracks')
+        if not isinstance(tracks,list) or not tracks:
+            errors.append('保留配乐需登记本期实际曲目')
+        else:
+            for track in tracks:
+                if (not isinstance(track,dict) or track.get('role') not in ('body','signature')
+                        or not all(filled(track.get(k)) for k in ('title','purpose','work','recording'))):
+                    errors.append('逐曲填写曲名、用途、角色、作品及录音使用依据')
+                elif (track['role']=='body' and key(track['title']) in seen
+                        and not filled(track.get('reuse_reason'))):
+                    errors.append('正文与近期曲目重复，换曲或说明必要原因 '+track['title'])
     windows=score.get('comparisons')
     if not isinstance(windows,list) or not windows:
         return errors+['保留配乐须比较同段有乐与无乐两版，缺试听时优先交付无配乐版']

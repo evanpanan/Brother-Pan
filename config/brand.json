@@ -93,7 +93,9 @@
       "盖过人声的转场音"
     ],
     "default": "voice_and_foley",
-    "keep_score_after_comparison": true
+    "keep_score_after_comparison": true,
+    "review_track_choices": true,
+    "signature": "可复用栏目原创短动机 随本期配器变化 允许留白"
   },
   "repository": "git@github.com:evanpanan/Brother-Pan.git",
   "cover_header": {

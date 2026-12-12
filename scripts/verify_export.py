@@ -7,7 +7,20 @@ from fractions import Fraction
 from pathlib import Path
 
 
-def verify(path, allow_silent=False, width=1080, height=1920, fps=30):
+def configured_format():
+    root = Path(__file__).resolve().parents[1]
+    config_path = root / 'config/brand.json'
+    if not config_path.exists():
+        config_path = root / 'brand.json'
+    return json.loads(config_path.read_text(encoding='utf-8'))['format']
+
+
+def verify(path, allow_silent=False, width=None, height=None, fps=None):
+    if None in (width, height, fps):
+        default = configured_format()
+        width = default['width'] if width is None else width
+        height = default['height'] if height is None else height
+        fps = default['fps'] if fps is None else fps
     info = json.loads(subprocess.check_output(['ffprobe', '-v', 'error', '-show_streams', '-show_format', '-of', 'json', str(path)]))
     videos = [s for s in info['streams'] if s['codec_type'] == 'video']
     audio = [s for s in info['streams'] if s['codec_type'] == 'audio']
@@ -26,14 +39,13 @@ def verify(path, allow_silent=False, width=1080, height=1920, fps=30):
     if not audio and not allow_silent:
         errors.append('No audio stream; only intentional silent demos may use --allow-silent')
     subprocess.run(['ffmpeg', '-v', 'error', '-xerror', '-i', str(path), '-f', 'null', '-'], check=True, capture_output=True)
-    return dict(ok=not errors, errors=errors, duration=float(info['format']['duration']), complete_decode=True, has_audio=bool(audio), realtime_review='not_performed_by_this_script')
+    return dict(ok=not errors, errors=errors, duration=float(info['format']['duration']),
+                width=videos[0]['width'] if videos else None, height=videos[0]['height'] if videos else None,
+                complete_decode=True, has_audio=bool(audio), realtime_review='not_performed_by_this_script')
 
 
 if __name__ == '__main__':
-    config_path = Path(__file__).resolve().parents[1] / 'config/brand.json'
-    if not config_path.exists():
-        config_path = Path(__file__).resolve().parents[1] / 'brand.json'
-    default_format = json.loads(config_path.read_text())['format']
+    default_format = configured_format()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('video', type=Path)
     parser.add_argument('--allow-silent', action='store_true')

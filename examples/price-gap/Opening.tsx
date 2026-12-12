@@ -1,6 +1,9 @@
 import type {Frame} from './Film';
 import {V} from './library/theme';
 import {example} from './episode.json';
+import brand from '../brand.json';
+
+const wide=brand.format.orientation==='landscape';
 
 const {buy,sell,shares}=example;
 const price=(cents:number)=>'$'+(cents/100).toFixed(2);
@@ -10,6 +13,20 @@ export const colors={ink:steel,accent:red,background:'#f6d993'};
 const range=(n:number)=>Array.from({length:n},(_,i)=>i);
 
 function Backdrop({blue=false}:{blue?:boolean}){
+  if(wide)return <>
+    <rect width={1920} height={1080} fill={blue?'#172b41':colors.background}/>
+    {blue?<g>
+      <path d="M0 251H1920V810H0Z" fill="#223c55"/>
+      {[327,716].map(y=><g key={y}>
+        <path d={`M0 ${y}h1920`} stroke="#112438" strokeWidth={57}/>
+        <path d={`M0 ${y}h1920`} stroke="#40627a" strokeWidth={10} strokeDasharray="6 17"/>
+      </g>)}
+    </g>:<g>
+      <path d="M0 0H1660L0 685Z" fill="#ffe9b7"/>
+      <path d="M1920 330V1080H0V914Z" fill="#ecb362"/>
+      <path d="M0 848L1920 264M0 870L1920 286" stroke="#d89d48" strokeWidth={5}/>
+    </g>}
+  </>;
   return <>
     <rect width={1080} height={1920} fill={blue?'#172b41':colors.background}/>
     <path d="M0 0H1080L0 732ZM0 1477L1080 810V1212L0 1840Z" fill={blue?'#213954':'#ffe9b7'}/>
@@ -78,7 +95,10 @@ function Buy({t,still=false}:{t:number;still?:boolean}){
 function Sell({t}:{t:number}){
   const pull=V(t,-28,0),cash=V(t,2,35);
   return <>
-    <text x="510" y="435" fontSize={t<0?67:82} fill={paper}>{t<0?'现在的买方报价':'买方出价 '+price(sell)}</text>
+    <text x={wide?530:510} y={wide?177:435} fontSize={t<0?67:82} fill={paper}>{t<0?'现在的买方报价':'买方出价 '+price(sell)}</text>
+    {wide&&<path d="M887 148H1030L1000 120M1030 148L1000 176" fill="none" stroke={brass}
+      strokeWidth={10} strokeLinecap="round" strokeLinejoin="round" opacity={V(t,-26,0)}/>}
+    <g transform={wide?'translate(182 -549) scale(1.54)':undefined}>
     <rect x="107" y="531" width="796" height="335" rx="62" fill="#42647e" stroke={black} strokeWidth="9"/>
     <path d="M127 778V599Q127 550 191 550H814" stroke="#8eafbf" strokeWidth="8" fill="none" strokeLinecap="round"/>
     <path d="M210 690H797" stroke="#192834" strokeWidth="236" strokeLinecap="round"/>
@@ -92,12 +112,53 @@ function Sell({t}:{t:number}){
     })}</g>
     <rect x="467" y="582" width="90" height="204" rx="25" fill={brass} stroke={black} strokeWidth="6"/>
     {[-1,1].map(k=><Wheel key={k} x={512} y={690+112*k} rotation={k*(pull*250+cash*190)}/>)}
-    {t>=21&&<text x="510" y="1002" fontSize={66} fill="#bceabc">收回 {total(sell)}</text>}
+    </g>
+    {t>=21&&<text x={wide?1390:510} y={wide?177:1002} fontSize={wide?82:66} fill="#bceabc">收回 {total(sell)}</text>}
+  </>;
+}
+
+function Stamp({t}:{t:number}){
+  return <>
+    {t>=0&&<g transform="rotate(-4 512 861)">
+      <rect x="264" y="790" width="496" height="145" rx="10" stroke={red} strokeWidth="10" fill="none"/>
+      <path d="M341 856h67" stroke={red} strokeWidth={15}/>
+      <text x="554" y="905" fill={red} fontSize={118}>{total(buy-sell)}</text>
+    </g>}
+    {t>=-15&&t<0&&<g transform={`translate(512 860) scale(${V(t,-16,-2)})`}>
+      <rect x="-255" y="-89" width="510" height="178" fill={red} rx="27" stroke={black} strokeWidth="8"/>
+      <ellipse rx="155" ry="65" fill="#502d27" stroke={black} strokeWidth="6"/>
+      <ellipse cy="-19" rx="134" ry="49" fill="#91634a"/>
+    </g>}
+  </>;
+}
+
+function WideReceipt({t,feed,cut}:{t:number;feed:number;cut:number}){
+  return <>
+    <rect width={1920} height={1080} fill="#603d33"/>
+    {range(10).map(i=><path key={i} d={`M${-400+270*i} 1080l360-1080`} stroke="#50332f" strokeWidth={9}/>)}
+    <rect x={172} y={130} width={1600} height={302+feed*401} fill={black} opacity=".5"/>
+    <rect x={160} y={115} width={1600} height={302+feed*401} fill={paper}/>
+    <path d="M139 108H1781" stroke={black} strokeWidth={62} strokeLinecap="round"/>
+    <path d="M139 96H1781" stroke={brass} strokeWidth={18} strokeLinecap="round"/>
+    <path d={`M989 159V${382+feed*365}`} stroke="#b7a285" strokeWidth={5} strokeDasharray="14 13"/>
+    {[['买入付款',total(buy)],['卖出收款',total(sell)]].map(([label,num],i)=>
+      <g key={label} fill={steel} fontSize={68} opacity={i===0?1:V(t,-37,-31)}>
+        <text x={250} y={362+i*159} textAnchor="start">{label}</text>
+        <text x={918} y={362+i*159} textAnchor="end">{num}</text>
+      </g>)}
+    <text x={1360} y={348} fontSize={74} fill={steel} opacity={V(t,-27,-20)}>{price(buy-sell)} × {shares} 股</text>
+    <g transform="translate(1360 545) scale(1.20) translate(-512 -860)"><Stamp t={t}/></g>
+    {feed===1&&<path d="M160 792H1760" stroke="#ae9070" strokeWidth={7} strokeDasharray="8 10"/>}
+    <path d={`M160 792h${1600*cut}`} stroke="#603d33" strokeWidth={15}/>
+    {cut>0&&cut<1&&<g transform={`translate(${185+1550*cut} 792)`}>
+      <circle r={33} fill="#94b1ba" stroke={black} strokeWidth={6}/><circle r={13} fill={brass}/>
+    </g>}
   </>;
 }
 
 function Settle({t}:{t:number}){
   const feed=V(t,-51,-17),cut=V(t,7,40);
+  if(wide)return <WideReceipt t={t} feed={feed} cut={cut}/>;
   return <>
     <rect width={1080} height={1920} fill="#603d33"/>
     {range(8).map(i=><path key={i} d={`M${-770+300*i} 1920l640-1920`} stroke="#50332f" strokeWidth={10}/>)}
@@ -112,16 +173,7 @@ function Settle({t}:{t:number}){
       </g>)}
     {t>=-32&&<path d="M181 579H825" stroke={steel} strokeDasharray="14 9" strokeWidth="5"/>}
     <text x="506" y="685" fill={steel} fontSize={63} opacity={V(t,-27,-20)}>{price(buy-sell)} × {shares} 股</text>
-    {t>=0&&<g transform="rotate(-4 512 861)">
-      <rect x="264" y="790" width="496" height="145" rx="10" stroke={red} strokeWidth="10" fill="none"/>
-      <path d="M341 856h67" stroke={red} strokeWidth={15}/>
-      <text x="554" y="905" fill={red} fontSize={118}>{total(buy-sell)}</text>
-    </g>}
-    {t>=-15&&t<0&&<g transform={`translate(512 860) scale(${V(t,-16,-2)})`}>
-      <rect x="-255" y="-89" width="510" height="178" fill={red} rx="27" stroke={black} strokeWidth="8"/>
-      <ellipse rx="155" ry="65" fill="#502d27" stroke={black} strokeWidth="6"/>
-      <ellipse cy="-19" rx="134" ry="49" fill="#91634a"/>
-    </g>}
+    <Stamp t={t}/>
     {feed===1&&<path d="M137 1001H871" stroke="#ae9070" strokeWidth="7" strokeDasharray="8 10"/>}
     <path d={`M135 1001h${738*cut}`} stroke="#603d33" strokeWidth={15}/>
     {cut>0&&cut<1&&<g transform={`translate(${163+685*cut} 1001)`}>
@@ -134,7 +186,7 @@ export function Art({beat,frame}:Frame){
   const t=frame-beat.hit;
   if(!['buy/1','sell/1','gap/1'].includes(beat.id))throw new Error('Unknown rehearsal shot '+beat.id);
   return <g textAnchor="middle" fontFamily="Head">
-    {beat.id==='buy/1'?<><Backdrop/><Buy t={t}/></>:
+    {beat.id==='buy/1'?<><Backdrop/><g transform={wide?'translate(748 -650) scale(1.15)':undefined}><Buy t={t}/></g></>:
      beat.id==='sell/1'?<><Backdrop blue/><Sell t={t}/></>:<Settle t={t}/>}
   </g>;
 }

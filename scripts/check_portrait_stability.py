@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check every decoded portrait frame for compositor tiles in the black platform area."""
+"""Find flashes and short shots in either orientation. Only portrait has a black reserve."""
 
 import argparse
 import json
@@ -31,7 +31,7 @@ def scan_luma(frames, reserve_offset, picture_end=None, cut_edges=None, reserve_
     peak_reserve_luma, frame_count = 0, 0
     for i, luma in enumerate(frames):
         frame_count += 1
-        reserve_luma = max(luma[reserve_offset:]) if i >= reserve_from else 0
+        reserve_luma = max(luma[reserve_offset:]) if reserve_offset is not None and i >= reserve_from else 0
         peak_reserve_luma = max(peak_reserve_luma, reserve_luma)
         if reserve_luma > BLACK_LUMA_LIMIT:
             black_violations.append(i)
@@ -77,7 +77,7 @@ def short_shot_candidates(cut_edges, fps):
     ]
 
 
-def scan_video(path, picture_height=1580, badge_and_margin=32, diagnose_flashes=False,
+def scan_video(path, picture_height=None, badge_and_margin=None, diagnose_flashes=False,
                diagnose_short_shots=False, reserve_from=0):
     probe = subprocess.check_output([
         "ffprobe", "-v", "error", "-select_streams", "v:0",
@@ -88,23 +88,37 @@ def scan_video(path, picture_height=1580, badge_and_margin=32, diagnose_flashes=
         raise ValueError("Video stream missing")
     video = streams[0]
     height = video["height"]
-    clean_reserve_start = picture_height + badge_and_margin
-    if not 0 < picture_height <= clean_reserve_start < height:
-        raise ValueError("Expected a black platform reserve below the picture and badge")
-    reserve_row = (clean_reserve_start * SAMPLE_HEIGHT + height - 1) // height
-    if reserve_row >= SAMPLE_HEIGHT or picture_height * SAMPLE_HEIGHT // height < 2:
-        raise ValueError("Picture and black platform reserve must each span sampled rows")
-    picture_end = (9 * picture_height * SAMPLE_HEIGHT // (10 * height)) * SAMPLE_WIDTH
+    wide = video["width"] > height
+    # Transpose the sampling grid without changing the luma frame size.
+    sw, sh = (SAMPLE_HEIGHT, SAMPLE_WIDTH) if wide else (SAMPLE_WIDTH, SAMPLE_HEIGHT)
+    reserve_offset = None
+    picture_end = sw * sh
+    if wide:
+        if picture_height not in (None, height):
+            raise ValueError("Landscape must use the full frame height")
+    else:
+        if picture_height is None:
+            picture_height = round(height * 1580 / 1920)
+        if badge_and_margin is None:
+            badge_and_margin = round(height * 32 / 1920)
+        clean_reserve_start = picture_height + badge_and_margin
+        if not 0 < picture_height <= clean_reserve_start < height:
+            raise ValueError("Expected a black platform reserve below the picture and badge")
+        reserve_row = (clean_reserve_start * sh + height - 1) // height
+        if reserve_row >= sh or picture_height * sh // height < 2:
+            raise ValueError("Picture and black platform reserve must each span sampled rows")
+        reserve_offset = reserve_row * sw
+        picture_end = (9 * picture_height * sh // (10 * height)) * sw
     command = [
         "ffmpeg", "-v", "error", "-nostdin", "-i", str(path), "-map", "0:v:0",
-        "-vf", f"scale={SAMPLE_WIDTH}:{SAMPLE_HEIGHT}:flags=area,format=gray",
+        "-vf", f"scale={sw}:{sh}:flags=area,format=gray",
         "-fps_mode", "passthrough", "-f", "rawvideo", "pipe:1",
     ]
     cut_edges = [] if diagnose_short_shots else None
     with subprocess.Popen(command, stdout=subprocess.PIPE) as decoder:
         count, peak, black_bad, flashes = scan_luma(
             read_video_frames(decoder.stdout),
-            reserve_row * SAMPLE_WIDTH,
+            reserve_offset,
             picture_end if diagnose_flashes or diagnose_short_shots else None,
             cut_edges=cut_edges, reserve_from=reserve_from,
         )
@@ -126,9 +140,9 @@ def scan_video(path, picture_height=1580, badge_and_margin=32, diagnose_flashes=
     result = {
         "ok": not black_bad,
         "decoded_frames": count,
-        "reserve_frames_checked": max(0, count-reserve_from),
-        "black_reserve_limit_luma": BLACK_LUMA_LIMIT,
-        "black_reserve_peak_luma": peak,
+        "reserve_frames_checked": 0 if wide else max(0, count-reserve_from),
+        "black_reserve_limit_luma": None if wide else BLACK_LUMA_LIMIT,
+        "black_reserve_peak_luma": None if wide else peak,
         "nonblack_reserve_frame_count": len(black_bad),
         "nonblack_reserve_examples": examples(black_bad),
     }
@@ -146,10 +160,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("video", type=Path)
     parser.add_argument("--reserve-from", type=int, default=0, help="First fully black frame, flash detection remains global")
-    parser.add_argument("--picture-height", type=int, default=1580,
-                        help="Content/black reserve boundary in output pixels (default: 1580)")
-    parser.add_argument("--badge-and-margin", type=int, default=32,
-                        help="Pixels to skip below the boundary for the brand badge (default: 32)")
+    parser.add_argument("--picture-height", type=int,
+                        help="Picture height in pixels (full frame for landscape, 1580/1920 for portrait)")
+    parser.add_argument("--badge-and-margin", type=int,
+                        help="Pixels to skip below the boundary for the brand badge (default: 32/1920 of frame height)")
     parser.add_argument("--diagnose-flashes", action="store_true",
                         help="Report strong single-frame main-picture changes that promptly revert")
     parser.add_argument("--diagnose-short-shots", action="store_true",

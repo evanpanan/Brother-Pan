@@ -153,7 +153,7 @@ class PortableEpisode(unittest.TestCase):
 
     def test_new_portrait_cover_respects_top_safe_area(self):
         with tempfile.TemporaryDirectory() as temp:
-            out = create(Path(temp) / 'episode')
+            out = create(Path(temp) / 'episode', orientation='portrait')
             brand = json.loads((out / 'brand.json').read_text())
             safe_top = brand['layout']['douyin_top_safe_y']
             cover = brand['cover_header']

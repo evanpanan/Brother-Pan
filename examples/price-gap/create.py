@@ -11,9 +11,12 @@ import direct
 from new_episode import create
 
 
-def build(out):
-    out = create(out, topic='零佣金还亏钱？')
+def build(out, orientation='landscape'):
+    out = create(out, topic='零佣金还亏钱？', orientation=orientation)
+    wide = orientation == 'landscape'
     timeline = direct.read(out/'src/episode.json')
+    if wide:
+        timeline['coverLines'] = ['零佣金', '还亏钱？']
     if timeline['fps'] != 30:
         raise ValueError('This rehearsal uses 30 fps')
     # Integer cents, one instant round trip, sufficient depth and no fees.
@@ -39,20 +42,24 @@ def build(out):
          stage='机械成交机的进钞口，一叠钞票尚未被接收',
          action='进钞轮卷入钞票，手柄压下锁住单价，出票口送出股票凭条',
          result='单价锁定在100.20美元，下方凭条显示100股',
-         camera='正面低角度，中近景，镀铬手柄在右，左进下出',
+         camera='左侧问句，右侧中近景，进钞轮从左卷入钞票，凭条向下弹出' if wide else '正面低角度，中近景，镀铬手柄在右，左进下出',
          light='麦黄色斜射光勾出珐琅红机壳与金属转轴',
          bridge='跟着凭条的双排孔切进另一条轨道',
-         boxes=dict(title=[161, 555, 919, 703], subject=[90, 728, 920, 1120],
+         boxes=dict(title=[110, 310, 770, 620], subject=[830, 175, 1818, 628],
+                    ticket=[1130, 641, 1620, 850]) if wide else
+               dict(title=[161, 555, 919, 703], subject=[90, 728, 920, 1120],
                     ticket=[284, 1136, 755, 1306]))
     turn('sell', 'reverse', 'M', 78, [(0, '立刻卖出'), (26, '每股卖99.80美元')], 26, '99.80',
          goal='立刻卖给另一边的买家，就得按买方报价成交',
          stage='从上方看到一对送料辊，刚才的凭条进入反向交易口',
          action='滚轮吞下同一张凭条，买方出价落定，现金从右侧扇形展开',
          result='100股换回9980美元',
-         camera='俯视近景，沿中轴从左至右交接票与钱',
+         camera='横向轨道贯穿画面，沿送料方向从左侧报价读到右侧回款' if wide else '俯视近景，沿中轴从左至右交接票与钱',
          light='蓝色机台衬出乳白凭条与浅绿纸钞',
          bridge='最后一张纸钞停稳后转到结算纸卷',
-         boxes=dict(quote=[130, 338, 910, 480], subject=[90, 505, 920, 900],
+         boxes=dict(quote=[180, 70, 890, 220], subject=[305, 237, 1620, 844],
+                    proceeds=[1080, 70, 1730, 220]) if wide else
+               dict(quote=[130, 338, 910, 480], subject=[90, 505, 920, 900],
                     proceeds=[160, 922, 910, 1044]))
     turn('gap', 'settle', 'F', 96,
          [(0, '一股差40美分'), (35, '100股就差40美元'), (68, '这就是买卖价差')], 49, '40美元',
@@ -60,10 +67,12 @@ def build(out):
          stage='结算纸卷从压纸夹后展开，买卖金额尚未对账',
          action='先看到付款，纸卷展开印出收款，压印头落下再抬起，切刀沿纸边裁断',
          result='两笔相差40美元，零佣金下仍有买卖价差',
-         camera='极近俯拍，竖向读纸，结论独占印章位置',
+         camera='俯拍整张双联收据，左侧并列对账，右侧盖出价差' if wide else '极近俯拍，竖向读纸，结论独占印章位置',
          light='纸白与蓝黑油墨保留对比，红印只强调已确认的亏损',
          bridge='纸边分离，差额留在收据上，收束开场问题',
-         boxes=dict(subject=[145, 321, 905, 595], math=[173, 619, 888, 722],
+         boxes=dict(subject=[235, 270, 950, 595], math=[1030, 260, 1690, 382],
+                    stamp=[1030, 410, 1690, 690], tear=[145, 744, 1775, 840]) if wide else
+               dict(subject=[145, 321, 905, 595], math=[173, 619, 888, 722],
                     stamp=[215, 748, 852, 969], tear=[130, 985, 918, 1050]))
 
     direct.save(out/'script.json', script)
@@ -87,4 +96,6 @@ def build(out):
 if __name__ == '__main__':
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument('--out', type=Path, required=True)
-    print(build(cli.parse_args().out))
+    cli.add_argument('--orientation', choices=('landscape', 'portrait'), default='landscape')
+    args = cli.parse_args()
+    print(build(args.out, args.orientation))

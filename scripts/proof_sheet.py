@@ -20,13 +20,13 @@ def select_frames(indices):
     return f'if(lt(n,{indices[mid]}),{select_frames(indices[:mid])},{select_frames(indices[mid:])})'
 
 
-def extract(video, indices, height):
+def extract(video, indices, height, width=WIDTH):
     # Include one frame past the planned end if it exists, so a stale shot list fails.
     vf = (f"select='{select_frames(indices + [indices[-1] + 1])}',"
-          f"scale={WIDTH}:{height}:flags=area,format=rgb24")
+          f"scale={width}:{height}:flags=area,format=rgb24")
     command = ['ffmpeg', '-nostdin', '-v', 'error', '-xerror', '-i', str(video.resolve()),
                '-map', '0:v:0', '-vf', vf, '-fps_mode', 'passthrough', '-f', 'rawvideo', 'pipe:1']
-    size = WIDTH * height * 3
+    size = width * height * 3
     with subprocess.Popen(command, stdout=subprocess.PIPE) as proc:
         for index in indices:
             data = proc.stdout.read(size)
@@ -56,8 +56,9 @@ def create(project, video, out=None):
         raise ValueError('视频帧率与工程不符，请用原始恒帧率导出')
     if (info[0]['width'], info[0]['height']) != (fmt['width'], fmt['height']):
         raise ValueError('画幅与工程不符，无法准确遮字幕')
-    h = round(WIDTH * fmt['height'] / fmt['width'])
-    step_x, step_y = WIDTH + PAD, h + BAR + PAD
+    width = 384 if fmt['width'] > fmt['height'] else WIDTH
+    h = round(width * fmt['height'] / fmt['width'])
+    step_x, step_y = width + PAD, h + BAR + PAD
     if not isinstance(beats, list) or not beats:
         raise ValueError('缺少镜头，请先运行 direct.py plan')
     targets = defaultdict(list)
@@ -99,8 +100,8 @@ def create(project, video, out=None):
     grid = sheet(4, math.ceil(len(opening) / 4))
     with tempfile.TemporaryDirectory(dir=out) as tmp:
         stage = Path(tmp)
-        for frame, data in extract(video, indices, h):
-            picture = Image.frombytes('RGB', (WIDTH, h), data)
+        for frame, data in extract(video, indices, h, width):
+            picture = Image.frombytes('RGB', (width, h), data)
             if frame in opening:
                 j = opening.index(frame)
                 cell(grid, j % 4, j // 4, 'OPEN', picture, frame)
@@ -108,7 +109,7 @@ def create(project, video, out=None):
                 if i % ROWS == 0 and col == 0:
                     page = sheet(3, min(ROWS, len(beats) - i))
                 key = 'opening_caption_' if beats[i]['cover'] else 'caption_'
-                sx, sy = WIDTH / fmt['width'], h / fmt['height']
+                sx, sy = width / fmt['width'], h / fmt['height']
                 picture.paste('#323742', (int(layout['caption_x'] * sx), int(layout[key+'top'] * sy),
                               math.ceil((layout['caption_x'] + layout['caption_width']) * sx),
                               math.ceil(layout[key+'bottom'] * sy)))

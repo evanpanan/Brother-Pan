@@ -34,6 +34,9 @@ jobs:
           python3 examples/price-gap/create.py --out "$RUNNER_TEMP/gap"
           ln -s "$RUNNER_TEMP/brother-pan-demo/node_modules" "$RUNNER_TEMP/gap/node_modules"
           npm run prerender --prefix "$RUNNER_TEMP/gap"
+          python3 examples/price-gap/create.py --orientation portrait --out "$RUNNER_TEMP/gap-portrait"
+          ln -s "$RUNNER_TEMP/brother-pan-demo/node_modules" "$RUNNER_TEMP/gap-portrait/node_modules"
+          npm run prerender --prefix "$RUNNER_TEMP/gap-portrait"
       - name: Check the stock split rehearsal from a new project
         run: |
           python3 examples/stock-split/create.py --out "$RUNNER_TEMP/stock-split"

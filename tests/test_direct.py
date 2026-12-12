@@ -1,6 +1,7 @@
 """Regressions for production workspaces, timed direction and review bookkeeping."""
 from pathlib import Path
 import runpy
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -19,6 +20,45 @@ rehearse = runpy.run_path(str(ROOT/'examples/price-gap/create.py'))['build']
 
 
 class Timing(unittest.TestCase):
+    def test_cli_portrait_is_opt_in_and_does_not_change_next_episode(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            def scaffold(name, *opts):
+                root = Path(tmp)/name
+                subprocess.run([sys.executable, str(ROOT/'scripts/new_episode.py'),
+                                '--out', str(root), *opts], check=True, capture_output=True)
+                config = read(root/'brand.json')
+                self.assertNotIn('portrait', config)
+                return config
+            tall = scaffold('explicit', '--orientation', 'portrait', '--topic', '本期竖版')
+            wide = scaffold('default', '--topic', '抖音预览')
+            self.assertEqual(wide, scaffold('demo'))
+            self.assertEqual(wide, scaffold('explicit-wide', '--orientation', 'landscape'))
+            for item, orientation, w, h, picture in [(wide,'landscape',1920,1080,1080),
+                                                       (tall,'portrait',1080,1920,1580)]:
+                fmt = item['format']
+                self.assertEqual((fmt['orientation'],fmt['width'],fmt['height'],fmt['fps']),
+                                 (orientation,w,h,30))
+                self.assertEqual(item['layout']['picture_height'], picture)
+            for field in ('characters','voices','douyin_publish_covers','captions'):
+                self.assertEqual(tall[field], wide[field])
+            with self.assertRaisesRegex(ValueError, 'orientation'):
+                create(Path(tmp)/'invalid', orientation='square')
+
+    def test_wide_camera_protects_offset_header_and_lower_third(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = rehearse(Path(tmp)/'wide')
+            self.assertIn('横屏 1920×1080', (root/'visual-direction.md').read_text())
+            data, _, beats, _ = direct.compile_plan(root)
+            self.assertEqual([b['hit'] for b in beats], [28,116,217])
+            first = beats[0]
+            for bounds, message in [([380,80,500,170], '头像账号'),
+                                    ([10,400,90,820], '平台 UI'),
+                                    ([120,915,280,948], '平台 UI'),
+                                    ([850,904,1000,950], '平台 UI')]:
+                with self.subTest(bounds=bounds), self.assertRaisesRegex(ValueError, message):
+                    first['boxes']['label'] = bounds
+                    direct.check_boxes(first,0,90,data['scenes'][0],read(root/'brand.json'),30)
+
     def test_clean_topic_preserves_masters_without_demo_or_speech(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = create(Path(tmp)/'clean', topic='测试本期')
@@ -68,7 +108,7 @@ class Episode(unittest.TestCase):
     def setUp(self):
         tmp=tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.root=rehearse(Path(tmp.name)/'film')
+        self.root=rehearse(Path(tmp.name)/'film', orientation='portrait')
         self.path=self.root/'direction.json'
         self.plan=read(self.path)
         self.first=self.plan['turns']['buy'][0]

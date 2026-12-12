@@ -43,7 +43,7 @@ def write_paper_sound(path):
 
 
 def scaffold(out):
-    create(out)
+    create(out, orientation='portrait')  # Original rehearsal uses a native 1080×1920 stage.
     write_paper_sound(out / 'public/paper-tear.wav')
     shutil.copy2(EXAMPLE / 'Film.tsx', out / 'src/Film.tsx')
     turns = json.loads((EXAMPLE / 'turns.json').read_text(encoding='utf-8'))

@@ -59,8 +59,6 @@ def read_frames(stream, frame_length):
 
 
 def scan_video(path, picture_top, picture_bottom, sample_rate, min_seconds, changed_fraction):
-    if not 0 <= picture_top < picture_bottom <= 1:
-        raise ValueError("Expected picture bounds between 0 and 1, top before bottom")
     if not 0 < sample_rate <= 30 or not min_seconds > 0 or not 0 < changed_fraction <= 1:
         raise ValueError("Invalid sample rate, interval duration or changed-pixel fraction")
 
@@ -72,6 +70,12 @@ def scan_video(path, picture_top, picture_bottom, sample_rate, min_seconds, chan
     if not streams:
         raise ValueError("Video stream missing")
     width, height = streams[0]["width"], streams[0]["height"]
+    if picture_top is None:
+        picture_top = 60 / 1080 if width > height else 320 / 1920
+    if picture_bottom is None:
+        picture_bottom = 850 / 1080 if width > height else 1050 / 1920
+    if not 0 <= picture_top < picture_bottom <= 1:
+        raise ValueError("Expected picture bounds between 0 and 1, top before bottom")
     top, bottom = round(height * picture_top), round(height * picture_bottom)
     crop_height = bottom - top
     if crop_height < 2:
@@ -110,10 +114,10 @@ def scan_video(path, picture_top, picture_bottom, sample_rate, min_seconds, chan
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("video", type=Path)
-    parser.add_argument("--picture-top", type=float, default=0,
-                        help="Upper picture boundary as a fraction of frame height (default: 0)")
-    parser.add_argument("--picture-bottom", type=float, default=1420 / 1920,
-                        help="Lower picture boundary as a fraction of frame height (default: 1420/1920)")
+    parser.add_argument("--picture-top", type=float,
+                        help="Top fraction, defaults to the active subject region for the video orientation")
+    parser.add_argument("--picture-bottom", type=float,
+                        help="Bottom fraction, defaults to just above the caption region")
     parser.add_argument("--sample-rate", type=float, default=6,
                         help="Pictures sampled per second (default: 6)")
     parser.add_argument("--min-seconds", type=float, default=1,

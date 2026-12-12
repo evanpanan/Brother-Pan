@@ -37,14 +37,30 @@ def check(root=ROOT):
     for field in ('male_master','female_master','side_sheet','front_sheet'):
         if brand['characters'][field] not in paths:
             errors.append(f'unregistered host reference: {field}')
-    if brand['cover_header']['avatar'] not in paths:
-        errors.append('unregistered avatar')
-    layout = brand['layout']
-    if not (0 <= layout['douyin_top_safe_y'] < layout['subject_bottom']
-            < layout['caption_top'] < layout['caption_bottom'] < layout['opening_caption_top']
-            < layout['opening_caption_bottom'] < layout['picture_height'] <= brand['format']['height']
-            and 0 <= layout['caption_x'] < layout['caption_x']+layout['caption_width'] <= layout['important_right'] <= brand['format']['width']):
-        errors.append('inconsistent protected regions')
+    for name, config, w, h, picture in [('landscape', brand, 1920, 1080, 1080),
+                                        ('portrait', brand['portrait'], 1080, 1920, 1580)]:
+        fmt, layout, header = config['format'], config['layout'], config['cover_header']
+        if (fmt['orientation'], fmt['width'], fmt['height'], layout['picture_height']) != (name,w,h,picture):
+            errors.append(f'{name}: incorrect video profile')
+        if header['avatar'] not in paths:
+            errors.append(f'{name}: unregistered avatar')
+        left, right = layout['important_left'], layout['important_right']
+        top, bottom = layout['douyin_top_safe_y'], layout['important_bottom']
+        if not (0 <= left <= header['center_x']-100 < header['center_x']+100 <= right <= w
+                and 0 <= top <= header['avatar_top']
+                and header['avatar_top']+header['avatar_size']+32 <= header['name_baseline']
+                and header['name_baseline']+header['title_gap'] < layout['subject_bottom'] <= bottom <= picture
+                and left <= layout['caption_x'] < layout['caption_x']+layout['caption_width'] <= right
+                and all(layout['subject_bottom'] < layout[k+'top'] < layout[k+'bottom'] <= picture
+                        for k in ('caption_', 'opening_caption_'))):
+            errors.append(f'{name}: inconsistent protected regions')
+        if name == 'landscape':
+            if not (left <= layout['footer_x'] and layout['footer_x']+200+layout['protected_gap'] <= layout['caption_x']
+                    and bottom+layout['protected_gap'] <= layout['footer_y'] <= h-48
+                    and bottom+layout['protected_gap'] <= min(layout['caption_top'],layout['opening_caption_top'])):
+                errors.append('landscape: overlap in lower third')
+        elif layout['caption_bottom'] >= layout['opening_caption_top']:
+            errors.append('portrait: expected separate opening caption slot')
     for path in root.rglob('*'):
         rel = path.relative_to(root)
         if any(part in SKIP for part in rel.parts) or not path.is_file():

@@ -8,11 +8,32 @@ import subprocess
 WIDTH, HEIGHT = 32, 32
 SIZE = WIDTH * HEIGHT
 TOP, BOTTOM = 320 / 1920, 1400 / 1920
+WIDE_TOP, WIDE_BOTTOM = 60 / 1080, 850 / 1080
+CAPTION = (1050 / 1920, 1180 / 1920)
+WIDE_CAPTION = (890 / 1080, 990 / 1080)
 
 
-def samples(path, top, bottom, rate):
+def is_wide(path):
+    if not path.is_file():
+        raise ValueError(f'Video not found: {path.name}')
+    info = subprocess.check_output([
+        'ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries',
+        'stream=width,height', '-of', 'json', str(path.resolve()),
+    ])
+    streams = json.loads(info)['streams']
+    if not streams:
+        raise ValueError(f'No video stream: {path.name}')
+    return streams[0]['width'] > streams[0]['height']
+
+
+def samples(path, top, bottom, rate, caption=CAPTION):
+    if not 0 <= top < bottom <= 1:
+        raise ValueError('Invalid picture bounds: use fractions in [0,1] with top < bottom')
+    if top >= caption[0] and bottom <= caption[1]:
+        raise ValueError('Picture bounds are entirely inside the ignored caption area')
     # Time codes are relative to the first picture, even for files with a nonzero start PTS.
-    vf = (f'setpts=PTS-STARTPTS,fps={rate},drawbox=0:ih*1050/1920:iw:ih*130/1920:black:fill,'
+    vf = (f'setpts=PTS-STARTPTS,fps={rate},'
+          f'drawbox=0:ih*{caption[0]}:iw:ih*{caption[1]-caption[0]}:black:fill,'
           f'crop=iw:ih*{bottom-top}:0:ih*{top}:exact=1,'
           f'scale={WIDTH}:{HEIGHT}:flags=area,format=gray')
     data = subprocess.check_output([
@@ -104,9 +125,9 @@ def matches(current, reference, rate, same):
         yield row
 
 
-def recurring_layouts(frames, rate, beats, fps):
+def recurring_layouts(frames, rate, beats, fps, *, wide=False):
     """Compare silhouettes in separate beats, including still layouts and different tempos.
-    Input is the standard 320..1400 square. Leave out headings, subtitles and footer.
+    The portrait crop extends below subtitles. The landscape crop ends above them.
     Similar lighting alone is insufficient. Each shot votes once per cluster.
     """
     groups = []
@@ -117,7 +138,7 @@ def recurring_layouts(frames, rate, beats, fps):
             at = round((beat['start']+(beat['end']-beat['start'])*phase)*rate/fps-.5)
             if not 0 <= at < len(frames):
                 continue
-            field = frames[at][4*WIDTH:21*WIDTH]
+            field = frames[at][4*WIDTH:(HEIGHT if wide else 21)*WIDTH]
             mean = sum(field)/len(field)
             energy = sum((x-mean)**2 for x in field)
             if energy < 18**2*len(field):
@@ -142,11 +163,7 @@ def recurring_layouts(frames, rate, beats, fps):
         yield dict(kind='layout', start_seconds=min(shots.values()), shot_times=shots)
 
 
-def scan_video(path, compare=(), picture_top=TOP, picture_bottom=BOTTOM, sample_rate=6, *, beats=(), fps=30):
-    if not 0 <= picture_top < picture_bottom <= 1:
-        raise ValueError('Invalid picture bounds: use fractions in [0,1] with top < bottom')
-    if picture_top >= 1050 / 1920 and picture_bottom <= 1180 / 1920:
-        raise ValueError('Picture bounds are entirely inside the ignored caption area')
+def scan_video(path, compare=(), picture_top=None, picture_bottom=None, sample_rate=6, *, beats=(), fps=30):
     if not isinstance(sample_rate, int) or not 2 <= sample_rate <= 12:
         raise ValueError('Expected 2 to 12 samples per second')
     path = Path(path)
@@ -155,22 +172,36 @@ def scan_video(path, compare=(), picture_top=TOP, picture_bottom=BOTTOM, sample_
     videos = [path, *map(Path, compare)]
     if len({video.resolve() for video in videos}) < len(videos):
         raise ValueError('Expected distinct files for comparison')
-    current = samples(path, picture_top, picture_bottom, sample_rate)
+    wide = is_wide(path)
+    defaults = (WIDE_TOP, WIDE_BOTTOM) if wide else (TOP, BOTTOM)
+    if picture_top is None:
+        picture_top = defaults[0]
+    if picture_bottom is None:
+        picture_bottom = defaults[1]
+    caption = WIDE_CAPTION if wide else CAPTION
+    current = samples(path, picture_top, picture_bottom, sample_rate, caption)
     candidates, references = [], []
     for video in videos:
         same = video == path
-        other = current if same else samples(video, picture_top, picture_bottom, sample_rate)
+        other = current
         if not same:
+            # Each older film has its own caption position and visible subject area.
+            ref_wide = is_wide(video)
+            top, bottom = picture_top, picture_bottom
+            if ref_wide != wide:
+                top, bottom = (WIDE_TOP, WIDE_BOTTOM) if ref_wide else (TOP, BOTTOM)
+            other = samples(video, top, bottom, sample_rate, WIDE_CAPTION if ref_wide else CAPTION)
             references.append(dict(name=video.name, sampled_frames=len(other)))
+            if ref_wide != wide:
+                references[-1].update(picture_fractions=[top, bottom], cross_orientation=True)
         for row in matches(current, other, sample_rate, same):
             candidates.append(dict(row, match_video=video.name, reference_index=len(references)))
     return dict(video=path.name, sampled_frames=len(current), sample_rate=sample_rate,
                 picture_fractions=[picture_top, picture_bottom],
-                ignored_caption_fractions=[1050 / 1920, 1180 / 1920], references=references,
+                ignored_caption_fractions=list(caption), references=references,
                 advisory_only=True, note='仅供原速复看，0 为本片，旧作按参数顺序从 1 编号。'
                 '低频灰度抽样可能漏掉变速、重构图、微动和短镜头，不能判定创意或平台审核结果。',
-                layout_candidates=list(recurring_layouts(current, sample_rate, beats, fps))
-                    if (picture_top,picture_bottom)==(TOP,BOTTOM) else [],
+                layout_candidates=list(recurring_layouts(current, sample_rate, beats, fps, wide=wide)),
                 repeated_picture_candidates=sorted(candidates, key=lambda row: row['start_seconds']))
 
 
@@ -179,8 +210,8 @@ if __name__ == '__main__':
     parser.add_argument('video', type=Path)
     parser.add_argument('--compare', type=Path, action='append', default=[],
                         help='Earlier export to compare (repeatable)')
-    parser.add_argument('--picture-top', type=float, default=TOP, help='Fraction of height, default 320/1920')
-    parser.add_argument('--picture-bottom', type=float, default=BOTTOM, help='Fraction of height, default 1400/1920')
+    parser.add_argument('--picture-top', type=float, help='Fraction of height, defaults by orientation')
+    parser.add_argument('--picture-bottom', type=float, help='Fraction of height, defaults by orientation')
     parser.add_argument('--sample-rate', type=int, default=6, help='Pictures per second, default 6')
     args = parser.parse_args()
     try:

@@ -6,7 +6,7 @@ import math
 from pathlib import Path
 import subprocess
 
-from check_portrait_stability import scan_video as portrait
+from check_portrait_stability import scan_video as stability
 from check_static_picture import scan_video as holds
 from check_repeated_picture import scan_video as repeats
 from audit_episode import audit
@@ -41,9 +41,12 @@ def scan(root, video, compare):
     technical=verify(video, not data.get('audio') and bool(plan.get('silentReason')),
                      fmt['width'],fmt['height'],fps)
     errors=list(technical['errors'])+audit(root)['errors']
-    first_black=math.ceil(fps*L['opening_full_seconds'])+math.ceil(fps*L['footer_fade_seconds'])
-    bounds=portrait(video,L['picture_height'],diagnose_flashes=True,diagnose_short_shots=True,
-                    reserve_from=first_black)
+    wide=technical['width']>technical['height'] if technical['width'] else fmt['width']>fmt['height']
+    orientation='landscape' if wide else 'portrait'
+    correct_size=(technical['width'],technical['height'])==(fmt['width'],fmt['height'])
+    first_black=0 if wide else math.ceil(fps*L['opening_full_seconds'])+math.ceil(fps*L['footer_fade_seconds'])
+    bounds=stability(video,L['picture_height'] if correct_size else None,
+                     diagnose_flashes=True,diagnose_short_shots=True,reserve_from=first_black)
     if not bounds['ok']:
         errors.append('正文黑区异常，见 portrait.nonblack_reserve_examples')
     if bounds['decoded_frames']!=beats[-1]['end']:
@@ -54,9 +57,13 @@ def scan(root, video, compare):
         srt=root/'outputs/captions.srt'
         if not srt.is_file() or srt.read_text(encoding='utf-8-sig').strip()!=expected_srt(data):
             errors.append('成片 SRT 时间码或内容与底稿不一致')
-    static=holds(video,L['douyin_top_safe_y']/fmt['height'],L['subject_bottom']/fmt['height'],
-                 min(30,fps),P['hold_seconds'],.008)
-    matched=repeats(video,compare,sample_rate=P['scan_fps'],beats=beats,fps=fps)
+    top,bottom=L['douyin_top_safe_y']/fmt['height'],L['subject_bottom']/fmt['height']
+    if not correct_size:
+        top,bottom=None,None
+    static=holds(video,top,bottom,min(30,fps),P['hold_seconds'],.008)
+    # A portrait has action below the caption band. Landscape puts all action above it.
+    active=dict(picture_top=top,picture_bottom=bottom) if wide else {}
+    matched=repeats(video,compare,sample_rate=P['scan_fps'],beats=beats,fps=fps,**active)
     queue=[]
     for kind,items in [('flash',bounds['picture_flash_candidate_examples']),
                        ('short',bounds['short_shot_candidate_examples']),
@@ -70,8 +77,9 @@ def scan(root, video, compare):
         raise ValueError('检查过程中导出已变化，重跑 scan')
     report=dict(video_sha256=video_hash, direction_sha256=digest(root/'direction.json'),
                 duration=beats[-1]['end']/fps,video=video.name,errors=errors,
-                technical=technical,portrait=bounds,static=static,comparison=matched,reminders=notes,
+                technical=technical,orientation=orientation,static=static,comparison=matched,reminders=notes,
                 review_queue=sorted(queue,key=lambda x:x['time']),automatic_verdict=False)
+    report[orientation]=bounds
     out=root/'outputs'
     out.mkdir(exist_ok=True)
     save(out/'scan.json',report)

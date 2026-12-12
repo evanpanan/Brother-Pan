@@ -11,12 +11,26 @@ QUALITY_TOOLS = ('proof_sheet.py', 'direct.py', 'review_episode.py', 'audit_epis
 AUDIO_TOOLS = ('episode_sound.py', 'sound_cues.py', 'mix_sound_cues.py')
 
 
-def create(out, asset_ids=(), root=ROOT, *, topic=None):
+def episode_brand(root, orientation=None):
+    """Resolve one canvas before copying any files. Publishing stills are independent."""
+    brand = json.loads((root / 'config/brand.json').read_text(encoding='utf-8'))
+    portrait = brand.pop('portrait')
+    if orientation == 'portrait':
+        brand['format'].update(portrait['format'])
+        for field in ('layout', 'cover_header', 'body_overlays'):
+            brand[field] = portrait[field]
+    elif orientation not in (None, 'landscape'):
+        raise ValueError('orientation must be landscape or portrait')
+    return brand
+
+
+def create(out, asset_ids=(), root=ROOT, *, topic=None, orientation=None):
     out = Path(out).resolve()
     if out.exists() and any(out.iterdir()):
         raise ValueError('Output must be new or empty; existing episode is not overwritten')
     if topic is not None and not topic.strip():
         raise ValueError('Production topic cannot be empty')
+    brand = episode_brand(root, orientation)
     shutil.copytree(root / 'assets/starter', out, dirs_exist_ok=True)
     shutil.copytree(root / 'library', out / 'src/library')
     (out / 'public').mkdir(exist_ok=True)
@@ -48,14 +62,13 @@ def create(out, asset_ids=(), root=ROOT, *, topic=None):
     (out / 'tools').mkdir(exist_ok=True)
     for script in AUDIO_TOOLS:
         shutil.copy2(root / 'scripts' / script, out / 'tools' / script)
-    (out / 'brand.json').write_text((root / 'config/brand.json').read_text())
+    (out / 'brand.json').write_text(json.dumps(brand, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
     if topic:
         for name in QUALITY_TOOLS:
             shutil.copy2(root/'scripts'/name, out/'tools'/name)
         shutil.copytree(root/'assets/production',out/'src',dirs_exist_ok=True)
         def write(name,data):
             (out/name).write_text(json.dumps(data, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
-        brand=json.loads((out/'brand.json').read_text())
         write('script.json', [])
         write('src/episode.json',dict(title=topic, account=brand['account'], fps=brand['format']['fps'],
                                       sources=[], scenes=[]))
@@ -75,5 +88,7 @@ if __name__ == '__main__':
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--assets', nargs='*', default=[])
     parser.add_argument('--topic', help='Create a clean production workspace. Omit for the silent library demo.')
+    parser.add_argument('--orientation', choices=('landscape', 'portrait'),
+                        help='Default 16:9 landscape. Choose portrait only for an explicit 9:16 request.')
     args = parser.parse_args()
-    print(create(args.out, args.assets, topic=args.topic))
+    print(create(args.out, args.assets, topic=args.topic, orientation=args.orientation))

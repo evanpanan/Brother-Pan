@@ -18,7 +18,9 @@ function load(name) {
 const {Stage,footerOpacity}=load('Stage');
 const {PublishCover}=load('PublishCover');
 const {CoverHeading,fitType}=load('CoverBrand');
-const {layout}=require('../config/brand.json');
+const {EpisodeStage}=load('WideStage');
+const profile=require('../config/brand.json');
+const {layout}=profile.portrait;
 const render=(el,props)=>renderToStaticMarkup(React.createElement(el,props));
 const at=(frame,cover=false,caption='行情，跌了−1.5%？',overrides={})=>render(Stage,{
   title:'谁先收到钱？',cover,caption,portrait:{
@@ -53,6 +55,26 @@ assert.match(split,/−123\.75%/);
 assert.match(split,/y="1106"/);
 assert.match(split,/y="1154"/);
 assert.throws(()=>render(CoverHeading,{lines:['甲','乙','丙']}),/short title/);
+// The profile selected by the scaffold determines the film only, not the stills.
+const episode=(frame,cover=false,config=profile,caption='行情，跌了−1.5%？')=>render(EpisodeStage,{
+  profile:config,frame,fps:30,title:'只由分镜绘制',account:'华尔街潘哥',ink:'#fff',caption,cover,
+  children:React.createElement('g',{'data-role':'native'},cover?'只由分镜绘制':'主体'),
+});
+const wide=episode(0,true);
+assert.match(wide,/viewBox="0 0 1920 1080"/);
+assert.match(wide,/clip-path="url\(#cover-avatar-/);
+assert.match(wide,/data-account-name="true" x="440" y="220"/);
+assert.match(wide,/data-caption-region="true" x="960" y="940"[^>]*>行情跌了−1.5%？</);
+assert.equal(wide.match(/只由分镜绘制/g).length,1);
+assert.doesNotMatch(wide,/platform-reserve|footer-brand|scale\(/);
+assert.doesNotMatch(episode(89),/footer-brand|只由分镜绘制/);
+assert.match(episode(97),/data-role="footer-brand" opacity="0\./);
+assert.match(episode(105),/data-role="footer-brand" opacity="1" transform="translate\(96 916\)"/);
+assert.doesNotMatch(episode(200),/platform-reserve|cover-brand/);
+assert.doesNotMatch(episode(200,false,{...profile,body_overlays:{footer_brand:false}}),/footer-brand/);
+assert.throws(()=>episode(250,false,profile,'内容太长'.repeat(9)),/repaginate/);
+assert.match(episode(0,true,profile.portrait),/viewBox="0 0 1080 1920"/);
+assert.match(episode(105,false,profile.portrait),/data-role="platform-reserve"[^>]*y="1580"[^>]*height="340"/);
 for(const layout of ['portrait','landscape']){
   const output=render(PublishCover,{layout,title:['赚了利息','还亏钱？'],context:'美元存款',kicker:'算清汇率差'});
   assert.match(output,/data-role="cover-brand"/);
@@ -60,4 +82,4 @@ for(const layout of ['portrait','landscape']){
   assert.match(output,/data-role="cover-subject"[^>]*clip-path="url\(#subject-/);
   assert.doesNotMatch(output,/lengthAdjust=/);
 }
-console.log('Stage: global intro timing, footer fade, avatar mask, caption slots, readable typesize and isolated cover art passed.');
+console.log('Landscape & portrait: global intro timing, footer fade, avatar mask, caption slots, readable typesize and isolated cover art passed.');

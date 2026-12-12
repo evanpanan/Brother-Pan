@@ -2,7 +2,7 @@ import {useCurrentFrame,staticFile} from 'remotion';
 import {Audio} from '@remotion/media';
 import data from './episode.json';
 import brand from '../brand.json';
-import {Stage} from './library/Stage';
+import {EpisodeStage} from './library/WideStage';
 import {EpisodeFonts} from './EpisodeFonts';
 import {Opening,openingColors} from './Opening';
 import {Host} from './library/hosts/Host';
@@ -27,6 +27,8 @@ export const Film=()=>{
  const voicing = Boolean(episode.audio) && (shot.voicedMs?.some(([a,b]) => ms >= a && ms < b) ?? !!cap);
  const v = shot.visual || {};
  const pan=poseAt(v.pan,t,{at:0,pose:2,gaze:'viewer'}),chili=poseAt(v.chili,t,{at:0,pose:2,gaze:'partner'});
+ const wide=brand.format.orientation==='landscape';
+ const studio=['intro','duo','outro'].includes(shot.kind);
  let art;
  switch(shot.kind){
  case 'hook':art=<Opening t={t} pan={pan} chili={chili} speaker={shot.speaker} voicing={voicing}/>;break;
@@ -45,30 +47,46 @@ export const Film=()=>{
  case 'intro':case 'duo':case 'outro':{
   const both=shot.kind!=='duo';
   const solo=shot.speaker==='M'?pan:chili;
-  const studioHeight=brand.format.height;
+  const {width,height}=brand.format;
+  const desk=wide?815:1023;
+  const pair=wide?{pan:318,chili:1120,y:215,scale:1.22}:{pan:121,chili:558,y:611,scale:.85};
+  const close=wide?{x:706,y:138}:{x:286,y:346};
   art=<>
     <defs><linearGradient id="studio-wall" x1="0" x2="0" y1="0" y2="1" gradientUnits="objectBoundingBox">
       <stop stopColor="#254a3e"/><stop offset=".62" stopColor="#457361"/><stop offset="1" stopColor="#a18e68"/>
     </linearGradient></defs>
-    <rect width="1080" height={studioHeight} fill="url(#studio-wall)"/>
-    <path d="M118 0v1435M961 0v1435M0 397h1080M0 707h1080" stroke="#9cb49e" strokeWidth="5" opacity=".28"/>
-    <ellipse cx={540} cy={777} rx={410} ry={564} fill={C.pale} opacity=".11"/>
+    <rect width={width} height={height} fill="url(#studio-wall)"/>
+    <path d={wide?'M214 0V815M960 0V815M1706 0V815M0 245H1920M0 593H1920':
+      'M118 0v1435M961 0v1435M0 397h1080M0 707h1080'} stroke="#9cb49e" strokeWidth="5" opacity=".28"/>
+    <ellipse cx={width/2} cy={wide?482:777} rx={wide?790:410} ry={wide?401:564} fill={C.pale} opacity=".11"/>
     {both?<>
-      <Host x={121} y={611} scale={.85} t={t} speaker="M" activeSpeaker={shot.speaker} voicing={voicing} pose={pan.pose} gaze={pan.gaze}/>
-      <Host x={558} y={611} scale={.85} t={t} speaker="F" activeSpeaker={shot.speaker} voicing={voicing} pose={chili.pose} gaze={chili.gaze}/>
-    </>:<Host x={286} y={346} scale={1.37} t={t} speaker={shot.speaker} activeSpeaker={shot.speaker} voicing={voicing} pose={solo.pose} gaze="viewer"/>}
-    <R x={0} y={1023} w={1080} h={studioHeight-1023} r={0} c={C.ink}/>
-    <path d="M0 1023H1080" stroke={C.gold} strokeWidth="7"/>
+      <Host x={pair.pan} y={pair.y} scale={pair.scale} t={t} speaker="M" activeSpeaker={shot.speaker} voicing={voicing} pose={pan.pose} gaze={pan.gaze}/>
+      <Host x={pair.chili} y={pair.y} scale={pair.scale} t={t} speaker="F" activeSpeaker={shot.speaker} voicing={voicing} pose={chili.pose} gaze={chili.gaze}/>
+    </>:<Host {...close} scale={1.37} t={t} speaker={shot.speaker} activeSpeaker={shot.speaker} voicing={voicing} pose={solo.pose} gaze="viewer"/>}
+    <R x={0} y={desk} w={width} h={height-desk} r={0} c={C.ink}/>
+    <path d={`M0 ${desk}H${width}`} stroke={C.gold} strokeWidth="7"/>
   </>;
   break;
  }
  default:throw new Error(`Scene kind '${shot.kind}' has no renderer. Design and implement this scene in Film.tsx before export.`);
  }
- const portrait={height:brand.format.height,captionTop:brand.layout.caption_top,captionBottom:brand.layout.caption_bottom,captionWidth:brand.layout.caption_width,
-   clock:{frame:f,fps:episode.fps,fullSeconds:brand.layout.opening_full_seconds,fadeSeconds:brand.layout.footer_fade_seconds},
-   openingCaption:{top:brand.layout.opening_caption_top,bottom:brand.layout.opening_caption_bottom},
-   pictureHeight:brand.layout.picture_height,footerBrand:brand.body_overlays.footer_brand,
-   coverBrand:{top:brand.cover_header.avatar_top,size:brand.cover_header.avatar_size,nameY:brand.cover_header.name_baseline,ink:openingColors.ink},
-   nativeArt:['hook','intro','duo','outro'].includes(shot.kind)};
- return <><EpisodeFonts/><Stage portrait={portrait} title={episode.title} brand={episode.brand} account={episode.account??brand.account} cover={shot.kind==='hook'} caption={cap?.text||''}>{art}</Stage>{episode.audio&&<Audio src={staticFile(episode.audio)}/>}</>;
+ const nativeArt=studio||shot.kind==='hook';
+ if(wide&&!nativeArt){
+   // Only the library object uses its local coordinates. Place it across from the speaker.
+   const panLeft=shot.speaker==='M';
+   const host=panLeft?pan:chili;
+   art=<>
+     <rect width={brand.format.width} height={brand.format.height} fill={C.bg}/>
+     <g transform={`translate(${panLeft?795:74} -265) scale(.9)`}>{art}</g>
+     <Host x={panLeft?216:1250} y={236} scale={1.19} t={t} speaker={shot.speaker}
+       activeSpeaker={shot.speaker} voicing={voicing} pose={host.pose} gaze="subject"/>
+     <path d={panLeft?'M120 835H746':'M1154 835H1780'} stroke={C.gold} strokeWidth="7"/>
+   </>;
+ }
+ return <><EpisodeFonts/>
+   <EpisodeStage profile={brand} frame={f} fps={episode.fps} ink={openingColors.ink}
+     title={episode.title} account={episode.account??brand.account} cover={shot.kind==='hook'}
+     caption={cap?.text||''} nativeArt={nativeArt}>{art}</EpisodeStage>
+   {episode.audio&&<Audio src={staticFile(episode.audio)}/>}
+ </>;
 };

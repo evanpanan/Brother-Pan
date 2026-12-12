@@ -10,7 +10,7 @@
 | [Remotion 官方制作 skill](https://github.com/remotion-dev/remotion/blob/main/packages/skills/skills/remotion-markup/SKILL.md) 与[字幕 skill](https://github.com/remotion-dev/remotion/tree/main/packages/skills/skills/remotion-captions) | 把镜头时序和带时间的字幕作为可以单独调整的材料 | 先定一次动作的发生点，再对齐到实际声音；镜头改长短时保留完整轮次和已核对的字幕 |
 | [YouTube 官方留存报告说明](https://support.google.com/youtube/answer/9314415?hl=zh-Hans) | 单片曲线可定位重复观看和跳过的时间。回看可能因有趣，也可能因没讲清 | 回到那个时间点看具体台词和画面，再用下一条的一个改动验证猜测 |
 
-前两项依据作者公开标题、介绍及相关作品入口。这里没有据此推断他们的具体接话秒数、逐镜节奏、全平台播放排名或创作配方。除下方明确列出的许可代码适配外，外部主持人音色、原视频和插画均未打包。做长片时可以学习题材如何展开，竖屏前几秒仍用本账号自己的作品检验。
+前两项依据作者公开标题、介绍及相关作品入口。这里没有据此推断他们的具体接话秒数、逐镜节奏、全平台播放排名或创作配方。除下方明确列出的许可代码适配外，外部主持人音色、原视频和插画均未打包。做长片时可以学习题材如何展开，开头几秒仍用本账号自己的作品检验。
 
 
 ## huashu-art-motion 的选择性吸纳

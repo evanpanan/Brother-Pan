@@ -48,6 +48,16 @@ function FilmStrip({t,pan,chili,speaker,voicing}:ShotProps){
   </>;
 }
 export function Opening(props:ShotProps){
+  if(brand.format.orientation==='landscape'){
+    const H=brand.cover_header;
+    return <>
+      <rect width={brand.format.width} height={brand.format.height} fill={openingColors.background}/>
+      <path d="M0 778L1920 16V243L0 1005ZM374 1080L1920 466V854L1351 1080Z" fill="#293865"/>
+      <CoverHeading x={H.center_x} top={H.name_baseline+H.title_gap} width={680}
+        lines={lines} fill={openingColors.ink} accent={openingColors.accent} maxSize={108}/>
+      <g transform="translate(866 174) scale(1.05)"><FilmStrip {...props}/></g>
+    </>;
+  }
   return <>
     <rect width={1080} height={brand.format.height} fill={openingColors.background}/>
     <path d="M0 290L1080 880V1375L0 491ZM0 1658L1080 1090V1745L0 1920Z" fill="#293865"/>

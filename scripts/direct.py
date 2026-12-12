@@ -114,8 +114,8 @@ def check_boxes(beat, start, end, scene, brand, fps):
         begin,stop = coords[4:] or (start,end)
         if not start <= begin < stop <= end:
             raise ValueError(f'{key} 可见帧段超出本镜')
-        if not (0 <= x < r <= layout['important_right'] and
-                layout['douyin_top_safe_y'] <= y < b <= layout['picture_height']-32):
+        if not (layout.get('important_left', 0) <= x < r <= layout['important_right'] and
+                layout['douyin_top_safe_y'] <= y < b <= layout.get('important_bottom', layout['picture_height']-32)):
             raise ValueError(f'{key} 超出关键区或侵入平台 UI')
         areas.append((key, x,y,r,b,begin,stop))
     # Caption geometry follows the same cover selector as the default stage.
@@ -134,8 +134,8 @@ def check_boxes(beat, start, end, scene, brand, fps):
             areas.append(('字幕',left,top,left+layout['caption_width'],bottom,a,z))
     if cover:
         header = brand['cover_header']
-        areas.append(('头像账号',layout['center_x']-100,header['avatar_top'],
-                      layout['center_x']+100,header['name_baseline']+5,start,end))
+        cx = header.get('center_x', layout['center_x'])
+        areas.append(('头像账号',cx-100,header['avatar_top'],cx+100,header['name_baseline']+8,start,end))
         if 'title' not in boxes or len(boxes['title'])!=4 or boxes['title'][1] < header['name_baseline']+header['title_gap']-8:
             raise ValueError('首屏标出 title 并为账号名下方留出约80像素')
     for i,(a,x,y,r,b,t,u) in enumerate(areas):
@@ -229,7 +229,10 @@ def compile_plan(root):
 
 def write_plan(root):
     data,plan,cues,notes=compile_plan(root)
-    lines = ['# '+data['title'], '', '由 direction.json 与最终时序生成。改源后重新运行 plan。', '']
+    fmt=read(root/'brand.json')['format']
+    canvas='横屏' if fmt['width'] > fmt['height'] else '竖屏'
+    lines = ['# '+data['title'], '', f"{canvas} {fmt['width']}×{fmt['height']} · {fmt['fps']} fps",
+             '由 direction.json 与最终时序生成。改源后重新运行 plan。', '']
     if not data.get('audio'):
         lines += ['**无声排练**　'+plan['silentReason'], '']
     lines += ['下列镜头与落点用全片帧，关键区附加时段用本轮局部帧，结束帧不含在内。', '']

@@ -5,15 +5,16 @@
   "female_host": "小辣",
   "updated": "2026-12-13",
   "format": {
-    "width": 1080,
-    "height": 1920,
+    "width": 1920,
+    "height": 1080,
     "fps": 30,
     "duration": "按内容自然展开 不强制固定时长",
     "platforms": [
       "抖音",
       "YouTube",
       "视频号"
-    ]
+    ],
+    "orientation": "landscape"
   },
   "palette": {
     "background": "#f3ede1",
@@ -23,22 +24,26 @@
     "gold": "#d4a45c"
   },
   "layout": {
-    "center_x": 540,
-    "caption_x": 170,
-    "caption_width": 740,
-    "caption_top": 1066,
-    "caption_bottom": 1170,
-    "subject_bottom": 1050,
-    "ui_note": "开头铺满全屏 后按时间渐显交界品牌和黑区 右侧按实机留空间",
-    "douyin_top_safe_y": 320,
-    "picture_height": 1580,
+    "center_x": 960,
+    "caption_x": 320,
+    "caption_width": 1280,
+    "caption_top": 890,
+    "caption_bottom": 990,
+    "subject_bottom": 850,
+    "ui_note": "全幅背景 关键内容留边 下方字幕与左下小标分区 另按播放器与手机实际遮挡复核",
+    "douyin_top_safe_y": 60,
+    "picture_height": 1080,
     "host_framing": "按事件价值决定人物景别与位置 真实对象或证据可先入画",
     "opening_full_seconds": 3,
     "footer_fade_seconds": 0.5,
-    "opening_caption_top": 1326,
-    "opening_caption_bottom": 1430,
-    "important_right": 930,
-    "protected_gap": 12
+    "opening_caption_top": 890,
+    "opening_caption_bottom": 990,
+    "important_right": 1824,
+    "protected_gap": 12,
+    "important_left": 96,
+    "important_bottom": 850,
+    "footer_x": 96,
+    "footer_y": 916
   },
   "voices": {
     "male": {
@@ -99,13 +104,14 @@
   },
   "repository": "git@github.com:evanpanan/Brother-Pan.git",
   "cover_header": {
-    "layout": "居中潘哥头像在上 账号名称在下 1080像素宽的首帧参考账号名字形下沿到主标题字形上沿约80像素留白 以抖音首页缩略图能清楚分开为准 横竖封按各自画幅核对 顶部仅用头像和账号名 主体人物事件和大标题保留",
+    "layout": "横屏首帧圆形头像与账号名在同一轴上 标题另留净距 主体用独立空间 画面跟随当期事件设计",
     "avatar": "assets/characters/pan-avatar.png",
-    "avatar_top": 320,
-    "avatar_size": 101,
-    "name_baseline": 470,
+    "avatar_top": 75,
+    "avatar_size": 94,
+    "name_baseline": 220,
     "account": "华尔街潘哥",
-    "title_gap": 80
+    "title_gap": 80,
+    "center_x": 440
   },
   "cover_typography": {
     "style": "清晰粗字短标题＋有代表性的原创情境插画或人物近景＋必要补充信息",
@@ -116,7 +122,7 @@
   "body_overlays": {
     "top_brand_line": false,
     "persistent_footer_note": false,
-    "scope": "正文画面与黑区交界居中显示品牌牌 顶部固定署名及底部常驻核对说明不显示 封面头像账号名和片尾关注保留 必要示例标识素材署名按场景显示",
+    "scope": "横屏全幅无留黑 左下小标按全片时钟渐显 不加固定顶栏或底部小字",
     "footer_brand": true
   },
   "market_colors": {
@@ -203,5 +209,48 @@
     "cta": "关注华尔街潘哥",
     "follow_with_payoff": true,
     "delivery": "先交代答案 再关注 接一句回应本期的完整话 动作和声音一起收住"
+  },
+  "portrait": {
+    "layout": {
+      "center_x": 540,
+      "caption_x": 170,
+      "caption_width": 740,
+      "caption_top": 1066,
+      "caption_bottom": 1170,
+      "subject_bottom": 1050,
+      "ui_note": "开头铺满全屏 后按时间渐显交界品牌和黑区 右侧按实机留空间",
+      "douyin_top_safe_y": 320,
+      "picture_height": 1580,
+      "host_framing": "按事件价值决定人物景别与位置 真实对象或证据可先入画",
+      "opening_full_seconds": 3,
+      "footer_fade_seconds": 0.5,
+      "opening_caption_top": 1326,
+      "opening_caption_bottom": 1430,
+      "important_right": 930,
+      "protected_gap": 12,
+      "important_left": 0,
+      "important_bottom": 1548
+    },
+    "cover_header": {
+      "layout": "居中潘哥头像在上 账号名称在下 1080像素宽的首帧参考账号名字形下沿到主标题字形上沿约80像素留白 以抖音首页缩略图能清楚分开为准 横竖封按各自画幅核对 顶部仅用头像和账号名 主体人物事件和大标题保留",
+      "avatar": "assets/characters/pan-avatar.png",
+      "avatar_top": 320,
+      "avatar_size": 101,
+      "name_baseline": 470,
+      "account": "华尔街潘哥",
+      "title_gap": 80,
+      "center_x": 540
+    },
+    "body_overlays": {
+      "top_brand_line": false,
+      "persistent_footer_note": false,
+      "scope": "正文画面与黑区交界居中显示品牌牌 顶部固定署名及底部常驻核对说明不显示 封面头像账号名和片尾关注保留 必要示例标识素材署名按场景显示",
+      "footer_brand": true
+    },
+    "format": {
+      "orientation": "portrait",
+      "width": 1080,
+      "height": 1920
+    }
   }
 }

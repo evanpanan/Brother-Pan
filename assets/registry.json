@@ -410,11 +410,12 @@
         "横版",
         "16比9",
         "字幕",
-        "YouTube"
+        "YouTube",
+        "横屏"
       ],
       "origin": "original-code",
-      "description": "1920×1080横版舞台 封面品牌正文标题及底部字幕独立 正文固定署名与旧note均不显示 children需原生横版坐标",
-      "sha256": "3a307ab7af304584789072c8cefc1fbbbfeee656a0dd5fc286dab218105895a5"
+      "description": "1920×1080全幅舞台 首帧圆形账号标识 标题由本期单独构图 左下品牌渐入 字幕居中 可按工程切回竖屏",
+      "sha256": "5f9d6867003b87b968d209c059844f6fb8b76c780a4ad57edeeb8a5d2912a8fc"
     },
     {
       "id": "rebound-path",

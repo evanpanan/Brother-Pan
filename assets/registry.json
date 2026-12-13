@@ -1194,6 +1194,45 @@
       "origin": "original-code",
       "description": "原创 SVG 精装书围绕书脊展开。opening 从 0 到 1，cover、inside、page 分别传入封面、内封和右页，单页局部坐标 400 × 530。默认以书脊上端为原点，预留 x±430 和 y−60 到 580 的翻转与投影空间。按本期内容另画封面内页及结果，折页完成后再读字。",
       "sha256": "1ae28a89b6153d9660d0d5af98e788471368c6394a66deed365b5c6cfd73a543"
+    },
+    {
+      "id": "wall-street-avenue",
+      "path": "assets/backgrounds/wall-street-avenue.png",
+      "kind": "background",
+      "tags": [
+        "landscape",
+        "finance",
+        "avenue"
+      ],
+      "origin": "original-generated",
+      "description": "AI 原创场景示意图，华尔街暖色日景，非史料照片。",
+      "sha256": "9108662f4831fc1fa66204a0b96aa6b064240fe0f7806cd436e26a17430c1b62"
+    },
+    {
+      "id": "wall-street-floor",
+      "path": "assets/backgrounds/wall-street-floor.png",
+      "kind": "background",
+      "tags": [
+        "landscape",
+        "finance",
+        "floor"
+      ],
+      "origin": "original-generated",
+      "description": "AI 原创场景示意图，交易大厅夜景，非史料照片。",
+      "sha256": "7077bae118c41d8e1bc69bc62d0e828debcb973d312db2ef4e17eb1c0ee5fa48"
+    },
+    {
+      "id": "wall-street-archive",
+      "path": "assets/backgrounds/wall-street-archive.png",
+      "kind": "background",
+      "tags": [
+        "landscape",
+        "finance",
+        "archive"
+      ],
+      "origin": "original-generated",
+      "description": "AI 原创场景示意图，金融档案室台灯与书架，非史料照片。",
+      "sha256": "cb553b1ca3184e244f2d045e414a87b131a874131563137ec17235df35b4f079"
     }
   ]
 }

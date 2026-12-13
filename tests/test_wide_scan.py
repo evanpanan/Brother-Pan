@@ -75,5 +75,9 @@ class WideScan(unittest.TestCase):
         self.assertEqual(scan(project,video,[])['errors'], [])
         result = json.loads((project/'outputs/scan.json').read_text())
         self.assertEqual(result['landscape']['decoded_frames'], 264)
+        crop = result['first_frame_crop']
+        self.assertEqual(crop['rect'], [240, 0, 1680, 1080])
+        data = (project/'outputs'/crop['file']).read_bytes()
+        self.assertEqual(data[16:24], (1440).to_bytes(4,'big') + (1080).to_bytes(4,'big'))
         self.assertEqual(result['static']['picture_rows'], [60,850])
         self.assertIn('hold', {row['id'].split('-')[0] for row in result['review_queue']})

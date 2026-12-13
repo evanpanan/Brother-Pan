@@ -107,6 +107,7 @@
   },
   "repository": "git@github.com:evanpanan/Brother-Pan.git",
   "cover_header": {
+    "first_frame_crop": [240, 0, 1680, 1080],
     "layout": "横屏首帧圆形头像与账号名在同一轴上 标题另留净距 主体用独立空间 画面跟随当期事件设计",
     "avatar": "assets/characters/pan-avatar.png",
     "avatar_top": 75,

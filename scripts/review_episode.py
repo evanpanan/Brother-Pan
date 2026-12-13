@@ -82,6 +82,18 @@ def scan(root, video, compare):
     report[orientation]=bounds
     out=root/'outputs'
     out.mkdir(exist_ok=True)
+    rect=brand.get('cover_header',{}).get('first_frame_crop')
+    if wide and correct_size and rect:
+        x,y,right,bottom=rect
+        w,h=right-x,bottom-y
+        if not (0 <= x < right <= fmt['width'] and 0 <= y < bottom <= fmt['height']
+                and 3*w == 4*h and x+right == fmt['width'] and y+bottom == fmt['height']):
+            raise ValueError('横屏首帧须使用画幅内居中的 4:3 裁切')
+        shot=out/'first-frame-4x3.png'
+        subprocess.run(['ffmpeg','-nostdin','-v','error','-y','-i',str(video),
+                        '-vf',f'crop={w}:{h}:{x}:{y}','-frames:v','1',str(shot)],check=True)
+        report['first_frame_crop']=dict(file=shot.name,rect=rect)
+        notes.append('查看 first-frame-4x3.png 的缩略图，复核账号、标题、人物与证物完整可读。')
     save(out/'scan.json',report)
     return dict(errors=errors,review_points=len(queue),video_sha256=video_hash,
                 next='对照 outputs/scan.json 填 visual-review.json。重导后必须重新扫描和核对版本')

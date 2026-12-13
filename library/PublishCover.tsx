@@ -57,3 +57,18 @@ export function PublishCover({layout,title,context,kicker,mode='night',colors,ac
       fontSize={fitType(context,width-120,52,34)} fill={ink}>{context}</text>}
   </svg>;
 }
+
+/** A native, edge-to-edge setting behind the masthead. Compose each aspect separately. */
+export function SceneCover({layout,title,colors,account,children}:Pick<CoverProps,'layout'|'title'|'colors'|'account'|'children'>){
+  const {width,height}=publishCoverSize[layout];
+  const tall=layout==='portrait';
+  const {background,ink,accent}=colors??{background:'#fff',ink:'#122135',accent:'#a63725'};
+  const name=tall?237:194;
+  return <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={title.join(' ')}>
+    <rect width={width} height={height} fill={background}/>
+    <g data-role="full-scene">{children}</g>
+    <CoverBrand account={account} x={width/2} top={name-138} size={93} nameY={name} ink={ink}/>
+    <CoverHeading lines={title} x={width/2} top={name+80} width={tall?924:830}
+      maxSize={tall?125:112} fill={ink} accent={accent}/>
+  </svg>;
+}

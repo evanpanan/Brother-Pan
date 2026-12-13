@@ -28,6 +28,22 @@ class Captions(unittest.TestCase):
         self.assertIn('00:00:01,200 --> 00:00:03,400', cleaned)
         self.assertIn('车价29990美元月费呢？', cleaned)
 
+    def test_jargon_corrected_in_voice_only(self):
+        config=json.loads((ROOT/'config/brand.json').read_text())
+        self.assertEqual(pronunciation_text('行话叫订单流付款。', config),'航话叫订单流付款。')
+        self.assertEqual(pronunciation_text('行走和行权',config),'行走和行权')
+        words=[dict(text='航话',startMs=10,endMs=520)]
+        self.assertEqual(pages(words,'行话。',spoken_source='航话。')[0]['text'],'行话')
+
+    def test_new_films_use_full_scene_covers(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for layout, axis in [('landscape',960),('portrait',540)]:
+                out=create(Path(folder)/layout, topic='新片', orientation=layout)
+                brand=json.loads((out/'brand.json').read_text())
+                self.assertEqual(brand['cover_header']['center_x'],axis)
+                self.assertIn('<SceneCover ',(out/'src/Root.tsx').read_text())
+                self.assertIn('data-role="full-scene"',(out/'src/library/PublishCover.tsx').read_text())
+
     def test_narration_not_cleaned(self):
         data={'scenes':[{'text':'等等，真的吗？','caps':[{'text':'等等，真的吗？'}]}]}
         clean_timeline(data)

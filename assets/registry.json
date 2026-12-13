@@ -689,8 +689,8 @@
         "毛笔字"
       ],
       "origin": "original-code",
-      "description": "按3:4与4:3独立排版 隔离900方形主视觉与品牌标题区",
-      "sha256": "75aeddc9bbc890f1776dc95c5b89416b52aea1c113f70f1a52d5c9d2abec4338"
+      "description": "SceneCover 供新片按原生画幅绘制满幅场景，保留旧版 PublishCover 兼容历史工程。",
+      "sha256": "1627d53a595e1ce96f8f1f7edebdbdcfd12b17cd416e365143fa3be7cee9ca08"
     },
     {
       "id": "newspaper-bicycle",
@@ -1233,6 +1233,20 @@
       "origin": "original-generated",
       "description": "AI 原创场景示意图，金融档案室台灯与书架，非史料照片。",
       "sha256": "cb553b1ca3184e244f2d045e414a87b131a874131563137ec17235df35b4f079"
+    },
+    {
+      "id": "exchange-morning",
+      "path": "library/scenes/ExchangeMorning.tsx",
+      "kind": "component",
+      "tags": [
+        "纽约",
+        "出租车",
+        "交易所",
+        "街景"
+      ],
+      "origin": "original-code",
+      "description": "纽约金融区晨间街口，可独立重排的城市层次、移动黄车、旗帜和灯号。仅在主题需要时使用。",
+      "sha256": "fa2a8c3c8429c5670060ad896d5b46b457e05bdcfdf4618fac5037711d411191"
     }
   ]
 }

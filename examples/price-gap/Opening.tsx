@@ -190,6 +190,7 @@ export function Art({beat,frame}:Frame){
      beat.id==='sell/1'?<><Backdrop blue/><Sell t={t}/></>:<Settle t={t}/>}
   </g>;
 }
-export function CoverArt(_props:{layout:"portrait"|"landscape"}){
-  return <g transform="translate(-60 -554)" textAnchor="middle" fontFamily="Head"><Buy t={60} still/></g>;
+export function CoverArt({layout}:{layout:"portrait"|"landscape"}){
+  const tall=layout==="portrait";
+  return <g transform={tall?"translate(54 99) scale(.9)":"translate(396 132) scale(.6)"} textAnchor="middle" fontFamily="Head"><Buy t={60} still/></g>;
 }

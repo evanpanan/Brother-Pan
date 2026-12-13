@@ -2,13 +2,13 @@ import {Composition, Still} from 'remotion';
 import {Film, episode, lines} from './Film';
 import {CoverArt, colors} from './Opening';
 import {EpisodeFonts} from './EpisodeFonts';
-import {PublishCover,publishCoverSize} from './library/PublishCover';
+import {SceneCover,publishCoverSize} from './library/PublishCover';
 import brand from '../brand.json';
 
 const cover=(layout:keyof typeof publishCoverSize)=>()=> <><EpisodeFonts/>
-  <PublishCover layout={layout} title={lines} colors={colors} account={episode.account}>
+  <SceneCover layout={layout} title={lines} colors={colors} account={episode.account}>
     <CoverArt layout={layout}/>
-  </PublishCover></>;
+  </SceneCover></>;
 const Portrait=cover('portrait'), Landscape=cover('landscape');
 export const Root=()=> <>
   <Composition id="BrotherPan" component={Film} width={brand.format.width} height={brand.format.height}

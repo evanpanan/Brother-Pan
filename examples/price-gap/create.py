@@ -16,6 +16,10 @@ def build(out, orientation='landscape'):
     wide = orientation == 'landscape'
     timeline = direct.read(out/'src/episode.json')
     if wide:
+        # This rehearsal uses an offset apparatus. Keep its own masthead with the question.
+        profile = direct.read(out/'brand.json')
+        profile['cover_header']['center_x'] = 440
+        direct.save(out/'brand.json', profile)
         timeline['coverLines'] = ['零佣金', '还亏钱？']
     if timeline['fps'] != 30:
         raise ValueError('This rehearsal uses 30 fps')

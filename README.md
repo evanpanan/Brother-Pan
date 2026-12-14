@@ -4,6 +4,8 @@
 
 > 用 `$brother-pan-video` 做《美元存款赚了利息，换回人民币怎么还亏了？》的 30 秒预览。
 
+**默认参考《Introducing GPT-6.3 Astra》的连续叙事。** 用观众的一个操作带出过程和结果，再回到改变后的选择。潘哥、小辣与黄柴的高清表演跟随剧情，详见[场面设计](references/visuals.md#从操作走进故事)。
+
 **新片和预览默认只做 16:9 横屏。** 说“这期做竖屏”即可单次切换到 9:16。只给题目也可以。写稿前先按[抖音精选内容特征](references/topic-standards.md)评题。题目薄弱时会主动说明原因并建议更好的切口。制作智能体负责查资料、写对白、设计场面、实现动画和复查导出。指定预览时长就只做预览，已认可的文案或配音可以保留。
 
 [开始制作](references/directing.md) · [看能跑的例子](examples/price-gap/create.py) · [看验证记录](docs/validation.md) · [查素材授权](ASSETS.md) · [查看更新](CHANGELOG.md)

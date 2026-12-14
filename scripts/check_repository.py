@@ -37,7 +37,7 @@ def check(root=ROOT):
     count = brand['production'].get('series_lookback')
     if type(count) is not int or count < 1:
         errors.append('series_lookback must be a positive number of local comparisons')
-    for field in ('male_master','female_master','side_sheet','front_sheet'):
+    for field in ('male_master','female_master','side_sheet','front_sheet','male_desk_sheet','female_desk_sheet','shiba_master'):
         if brand['characters'][field] not in paths:
             errors.append(f'unregistered host reference: {field}')
     for name, config, w, h, picture in [('landscape', brand, 1920, 1080, 1080),

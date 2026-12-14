@@ -38,7 +38,7 @@ def create(out, asset_ids=(), root=ROOT, *, topic=None, orientation=None):
     index = {r['id']: r for r in registry}
     # Pin this project's approved cast. Later library updates do not migrate old projects.
     cast = {}
-    for key in ('hosts-side', 'hosts-front', 'pan-avatar', 'pan-master', 'chili-master', 'pan-desk-poses'):
+    for key in ('hosts-side', 'hosts-front', 'pan-avatar', 'pan-master', 'chili-master', 'pan-desk-poses', 'chili-desk-poses', 'shiba-rest'):
         row = index[key]
         source = root / row['path']
         shutil.copy2(source, out / 'public' / source.name)

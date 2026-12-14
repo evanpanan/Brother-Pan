@@ -1262,6 +1262,23 @@
       "origin": "original-code",
       "description": "把按时间递增的成交点列逐步画出，再横向压成开高低收蜡烛。仅用已核对的路径或明确说明的模拟数据，无法从日线反推先后顺序。",
       "sha256": "cc72bf12343b0452d6d888a9959528d87b4f29961f30fe55bb0306df15dd131a"
+    },
+    {
+      "id": "studio-cast",
+      "path": "library/hosts/Studio.tsx",
+      "kind": "component",
+      "tags": [
+        "潘哥",
+        "小辣",
+        "柴犬",
+        "高清",
+        "矢量",
+        "关节",
+        "手势"
+      ],
+      "origin": "original-code",
+      "description": "母版轮廓的近景矢量表演，独立眉眼口型和手腕，黄柴抬头眨眼摆尾。需要本期按动作指定参数。",
+      "sha256": "53b0957335b308545facae856e3b20a9f2387525e67c07cd0ce4738a662465c7"
     }
   ]
 }

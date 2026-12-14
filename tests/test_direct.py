@@ -20,6 +20,21 @@ rehearse = runpy.run_path(str(ROOT/'examples/price-gap/create.py'))['build']
 
 
 class Timing(unittest.TestCase):
+    def test_production_cast_and_story_reference(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = Path(tmp) / "new"
+            create(workspace, topic="独立表演检查")
+            brand = read(workspace / "brand.json")
+            self.assertEqual(brand["automatic_art_direction"]["reference"], "Introducing GPT-6.3 Astra")
+            cast = brand["characters"]
+            self.assertIn("黑色眉眼", cast["male_hair"])
+            for key in ("male_master", "female_master", "shiba_master", "male_desk_sheet", "female_desk_sheet"):
+                src = ROOT / cast[key]
+                self.assertEqual(digest(src), digest(workspace / "public" / src.name))
+                self.assertEqual(cast["asset_sha256"][src.name], digest(src))
+            studio = Path("library/hosts/Studio.tsx")
+            self.assertEqual(digest(ROOT / studio), digest(workspace / "src" / studio))
+
     def test_cli_portrait_is_opt_in_and_does_not_change_next_episode(self):
         with tempfile.TemporaryDirectory() as tmp:
             def scaffold(name, *opts):

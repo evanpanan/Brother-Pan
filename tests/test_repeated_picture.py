@@ -8,7 +8,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
-from check_repeated_picture import SIZE, WIDTH, matches, scan_video
+from check_repeated_picture import SIZE, WIDTH, matches, scan_video, sustained_layouts, shared_layouts
 
 
 def picture(x, y=8, shade=0):
@@ -24,6 +24,19 @@ def inside(sequence):
 
 
 class RepeatedPicture(unittest.TestCase):
+    def test_shared_composition_changed_lighting_and_small_object(self):
+        def props(x,shade):
+            pic=bytearray(picture(x,shade=shade))
+            for y in range(8,26):
+                pic[y*WIDTH+10:y*WIDTH+22]=bytes([225-shade])*12
+            return bytes(pic)
+        current=sustained_layouts([props(3,0)]*18,6,True)
+        previous=sustained_layouts([bytes(SIZE)]*12+[props(26,20)]*18,6,True)
+        [row]=list(shared_layouts(current,previous,6))
+        self.assertEqual((row['start_seconds'],row['match_start_seconds']),(0,2))
+        self.assertFalse(sustained_layouts([bytes(SIZE)]*12,6,True))
+        self.assertFalse(sustained_layouts([props(3,0)]*3,6,True))
+
     def test_one_loop_not_every_harmonic(self):
         cycle = [picture(4 * x) for x in range(6)]
         for repetitions in (2, 6):

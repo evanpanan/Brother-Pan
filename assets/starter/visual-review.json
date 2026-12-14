@@ -1,6 +1,19 @@
 {
   "version": 2,
   "video_sha256": null,
+  "editorial": {
+    "proof_beat": "",
+    "contribution": "",
+    "title_scope": "",
+    "nearest_ref": null,
+    "reference_sha256": "",
+    "opening_difference": "",
+    "body_difference": "",
+    "ending_difference": "",
+    "repeat_staging": null,
+    "ai_use": null,
+    "native_labels": null
+  },
   "review": {
     "opening": {
       "status": "not_performed",

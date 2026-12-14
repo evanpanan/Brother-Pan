@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
 """Compile editorial decisions and word cues into renderable shot timings. No network."""
 import argparse
-import hashlib
 import json
 import math
 import re
-import unicodedata
 from pathlib import Path
 
 from audit_episode import audit
 from caption_rules import clean_caption
+from series_review import digest, key as plain, planning
 
 BRIEF = {
     'promise': '观众的疑问、看完能做的判断与结论边界', 'evidence': '原件位置、日期或算例假设',
@@ -29,14 +28,6 @@ def read(path):
 
 def save(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
-
-
-def digest(path):
-    h = hashlib.sha256()
-    with path.open('rb') as stream:
-        for block in iter(lambda: stream.read(1048576), b''):
-            h.update(block)
-    return h.hexdigest()
 
 
 def inputs(root, data):
@@ -59,10 +50,6 @@ def init(root):
             dict(at=0, cue='', **dict.fromkeys(FIELDS, ''), boxes={'subject': []})]
     save(source, result)
     return {'file': source.name, 'turns': len(result['turns']), 'next': '填方案与运动范围后运行 plan'}
-
-
-def plain(text):
-    return ''.join(c for c in unicodedata.normalize('NFKC', text).casefold() if c.isalnum())
 
 
 def cue_frame(beat, scene, fps):
@@ -229,12 +216,17 @@ def compile_plan(root):
 
 def write_plan(root):
     data,plan,cues,notes=compile_plan(root)
-    fmt=read(root/'brand.json')['format']
+    brand=read(root/'brand.json')
+    fmt=brand['format']
     canvas='横屏' if fmt['width'] > fmt['height'] else '竖屏'
     lines = ['# '+data['title'], '', f"{canvas} {fmt['width']}×{fmt['height']} · {fmt['fps']} fps",
              '由 direction.json 与最终时序生成。改源后重新运行 plan。', '']
     if not data.get('audio'):
         lines += ['**无声排练**　'+plan['silentReason'], '']
+    elif brand['production'].get('series_lookback'):
+        nearby=planning(root, data['scenes'], data['account'], brand['production'])
+        notes.extend(nearby)
+        lines += ['', '## 近作对照', '', *['- '+hint for hint in nearby], '']
     lines += ['下列镜头与落点用全片帧，关键区附加时段用本轮局部帧，结束帧不含在内。', '']
     lines += [f'- {label}　{plan["brief"][key]}' for key,label in BRIEF.items()]
     lines += ['', '精选创作自检　获得感、惊喜感、表达力、感染力中，本集最突出哪一点？复看成片时在 payoff 记下兑现它的具体台词或动作及时间。']

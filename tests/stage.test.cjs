@@ -63,7 +63,9 @@ const episode=(frame,cover=false,config=profile,caption='行情，跌了−1.5%�
 const wide=episode(0,true);
 assert.match(wide,/viewBox="0 0 1920 1080"/);
 assert.match(wide,/clip-path="url\(#cover-avatar-/);
-assert.match(wide,/data-account-name="true" x="440" y="220"/);
+const header=profile.cover_header;
+assert.equal(header.center_x,profile.format.width/2,'keep the account centered in the 4:3 crop');
+assert.match(wide,new RegExp(`data-account-name="true" x="${header.center_x}" y="${header.name_baseline}"`));
 assert.match(wide,/data-caption-region="true" x="960" y="940"[^>]*>行情跌了−1.5%？</);
 assert.equal(wide.match(/只由分镜绘制/g).length,1);
 assert.doesNotMatch(wide,/platform-reserve|footer-brand|scale\(/);

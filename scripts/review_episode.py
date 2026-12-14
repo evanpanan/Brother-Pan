@@ -12,6 +12,7 @@ from check_repeated_picture import scan_video as repeats
 from audit_episode import audit
 from direct import compile_plan, read, save, digest, filled
 from verify_export import verify
+from series_review import references, comparison_sheet, check_handoff, key as normalized
 
 
 def stamp(ms):
@@ -63,12 +64,25 @@ def scan(root, video, compare):
     static=holds(video,top,bottom,min(30,fps),P['hold_seconds'],.008)
     # A portrait has action below the caption band. Landscape puts all action above it.
     active=dict(picture_top=top,picture_bottom=bottom) if wide else {}
+    series=None
+    if data.get('audio') and P.get('series_lookback'):
+        compare,series=references(root,data,P,compare,digest,video_hash)
+        series['synthetic_voice']=data.get('syntheticVoice',
+            data.get('sound')=='narration-generated' and any(not s.get('audioFile') for s in data['scenes']))
+        for ref in series['references']:
+            notes.extend(f"对照 {ref['reference_index']} 《{ref['title']}》　{msg}" for msg in ref['signals'])
+        if not compare:
+            notes.append('本次未比对独立近作，无法核对跨期画面。可用 --compare 补充。')
+        notes.extend(series['gaps'])
+        if series['synthetic_voice']:
+            notes.append('包含合成配音。交付时提示抖音投稿须按实际添加「内容由AI生成」声明。')
     matched=repeats(video,compare,sample_rate=P['scan_fps'],beats=beats,fps=fps,**active)
     queue=[]
     for kind,items in [('flash',bounds['picture_flash_candidate_examples']),
                        ('short',bounds['short_shot_candidate_examples']),
                        ('hold',static['static_picture_candidates']),
                        ('layout',matched['layout_candidates']),
+                       ('shared',matched['shared_layout_candidates']),
                        ('motion',matched['repeated_picture_candidates'])]:
         for item in items:
             t=item['approx_seconds'] if kind=='flash' else item['start_seconds']
@@ -82,6 +96,20 @@ def scan(root, video, compare):
     report[orientation]=bounds
     out=root/'outputs'
     out.mkdir(exist_ok=True)
+    if series is not None:
+        report['series']=series
+        if compare:
+            try:
+                times=comparison_sheet([video,*compare],out/'series.png',P['review_opening_seconds'])
+            except (ImportError, OSError, ValueError, IndexError, KeyError, subprocess.CalledProcessError):
+                series['gaps'].append('近作抽帧页未生成，检查 Pillow 和参考视频，按编号打开原片复看')
+                notes.append(series['gaps'][-1])
+            else:
+                series.update(sheet='series.png',sample_seconds=times)
+                notes.append('并排复看 outputs/series.png，0 为本片，其他行按 series.references 顺序。')
+        if video_hash!=digest(video) or any(digest(p)!=ref['video_sha256']
+                for p,ref in zip(compare,series['references'])):
+            raise ValueError('生成对照时文件已变化，重跑 scan')
     rect=brand.get('cover_header',{}).get('first_frame_crop')
     if wide and correct_size and rect:
         x,y,right,bottom=rect
@@ -95,7 +123,7 @@ def scan(root, video, compare):
         report['first_frame_crop']=dict(file=shot.name,rect=rect)
         notes.append('查看 first-frame-4x3.png 的缩略图，复核账号、标题、人物与证物完整可读。')
     save(out/'scan.json',report)
-    return dict(errors=errors,review_points=len(queue),video_sha256=video_hash,
+    return dict(errors=errors,review_points=len(queue),video_sha256=video_hash,reminders=notes,
                 next='对照 outputs/scan.json 填 visual-review.json。重导后必须重新扫描和核对版本')
 
 
@@ -146,6 +174,47 @@ def check_score(log, duration, valid, config):
     return errors
 
 
+def candidate_errors(queue, candidates):
+    """Tie each disputed hold to a visible change inside that interval."""
+    errors=[]
+    if not isinstance(candidates, dict):
+        return ['candidates 应按本次扫描的候选编号逐项填写']
+    seen={}
+    for item in queue:
+        code=item['id']
+        row=candidates.get(code,{})
+        if (not isinstance(row,dict) or row.get('decision')!='keep' or not filled(row.get('reason'))
+                or not normalized(row['reason'])):
+            errors.append(f"{code} {item['time']}s 待复查或返修")
+            continue
+        if code.startswith('shared-') or item.get('kind')=='previous':
+            if row.get('reference_index')!=item['reference_index'] or type(row.get('reference_index'))!=int:
+                errors.append(f'{code} 缺实际对照的近作编号')
+            old,new=row.get('previous_action'),row.get('current_action')
+            if not all(filled(t) and normalized(t) for t in (old,new)) or normalized(old)==normalized(new):
+                errors.append(f'{code} 逐项对照两片的可见动作和结果，仍在重演请改镜')
+            continue
+        if not code.startswith('hold-'):
+            continue
+        times=row.get('observed_seconds')
+        if not (isinstance(times,list) and len(times)==2 and all(type(t) in (int,float) for t in times)
+                and item['start_seconds'] <= times[0] < times[1] < item['end_seconds']):
+            errors.append(f'{code} 需本区间内两处实际观察时间')
+        states=(row.get('before'),row.get('after'))
+        if not all(filled(s) and normalized(s) for s in states) or normalized(states[0])==normalized(states[1]):
+            errors.append(f'{code} 需可见的主体变化，实际停滞请返修')
+        else:
+            pair=tuple(map(normalized,states))
+            if pair in seen:
+                errors.append(f'{code} 与 {seen[pair]} 复用相同前后状态，须检查原片')
+            seen[pair]=code
+        reason=normalized(row['reason'])
+        if reason in seen:
+            errors.append(f'{code} 与 {seen[reason]} 复用保留理由，须逐段复核')
+        seen[reason]=code
+    return errors
+
+
 def release(root,video):
     """Fail on unexamined work. A limited review is never reported as complete."""
     report=read(root/'outputs/scan.json')
@@ -165,9 +234,18 @@ def release(root,video):
         return (isinstance(pair,list) and len(pair)==2
                 and all(type(t) in (float,int) for t in pair)
                 and 0<=pair[0]<pair[1]<=duration+.001)
-    if data.get('audio'):
-        errors.extend(check_score(log,duration,valid,read(root/'brand.json')))
     limitations=list(log.get('unverified',[]))
+    publication=None
+    brand=read(root/'brand.json')
+    if data.get('audio'):
+        errors.extend(check_score(log,duration,valid,brand))
+        if brand['production'].get('series_lookback'):
+            gaps,limits=check_handoff(report,log,beats,filled)
+            errors.extend(gaps)
+            limitations.extend(limits)
+            if not gaps:
+                publication=dict(native_labels=log['editorial']['native_labels'],
+                                 note='交付时提示用户按实际勾选，未在平台操作或核实')
     for key in ('opening','hardest','payoff','caption_hidden','identity','text_ui','voice_sync','comparison'):
         entry=log.get('review',{}).get(key,{})
         status=entry.get('status')
@@ -179,6 +257,9 @@ def release(root,video):
                 errors.append(key+' 缺实际方法或有效检查区间')
             elif key=='opening' and entry['seconds'][0]!=0:
                 errors.append('开头检查须从首帧开始')
+            elif (key=='opening' and data.get('audio') and brand['production'].get('series_lookback')
+                  and entry['seconds'][1] < min(duration,brand['production']['review_opening_seconds'])-.001):
+                errors.append('开头复核范围未覆盖设定窗口或短片全长')
             elif key=='payoff' and entry['seconds'][1]<duration-.1:
                 errors.append('结尾检查须包含最后一帧')
         if status!='checked':
@@ -190,14 +271,11 @@ def release(root,video):
     elif not any(valid(s.get('seconds')) and s.get('audio_heard') is True and filled(s.get('method'))
                  for s in log.get('viewing_sessions',[])):
         limitations.append('没有实际听音记录')
-    for item in report['review_queue']:
-        row=log.get('candidates',{}).get(item['id'],{})
-        if row.get('decision')!='keep' or not filled(row.get('reason')):
-            errors.append(f"{item['id']} {item['time']}s 待复查或返修")
+    errors.extend(candidate_errors(report['review_queue'],log.get('candidates',{})))
     if log.get('open_issues'):
         errors.append('仍有待修问题')
     return dict(errors=errors, status='revise' if errors else 'limited' if limitations else 'recorded',
-                limitations=limitations, viewing_sessions=log.get('viewing_sessions',[]),
+                limitations=limitations, viewing_sessions=log.get('viewing_sessions',[]), publication=publication,
                 note='只核对记录与当前版本，不能据此声称全片原速听看、平台过审或审美达标')
 
 

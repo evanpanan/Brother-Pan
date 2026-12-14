@@ -22,12 +22,19 @@
 ### 核对命令与记录
 
 - `npm run plan` 核对原稿版本、时序、按词落点、重复动作描述、关键区和字幕交叉。`npm run render` 在正式渲染前还查场景清单和类型。plan 检查申报信息，不能确认最终构图。
-- `npm run scan -- --video outputs/video.mp4 --compare 旧作.mp4` 核对流、尺寸、帧率、完整解码、实际帧数、字幕与底稿、竖屏黑区、短闪、近静止和重复候选。有混音则指定最终混音文件。未取到旧作省略 --compare。查看 `outputs/scan.json` 的 errors、reminders 和 review_queue。抽样和低亮度检测有漏检、误报；极暗场景和有意重复对照要看实际语义。另看 layout 候选的 shot_times。扫描在不同镜头中段及尾段对比中心明暗轮廓，三个或更多镜头近似时列一组。把这些时点并排看，再回看前因与结果。仅仅换字换色或三张卡重复进场要改回实际动作。合理连续镜头可记明各自的结果。脚本不能证明未命中的镜头都不同。扫描只列一部分闪镜示例，若异常密集，先修源工程再查。
+- `npm run scan -- --video outputs/video.mp4 --compare 旧作.mp4` 核对流、尺寸、帧率、完整解码、实际帧数、字幕与底稿、竖屏黑区、短闪、近静止和重复候选。有混音则指定最终混音文件。有声工程会自动选择本地近作，可省略 --compare 或用它补充。查看 `outputs/scan.json` 的 errors、reminders 和 review_queue。抽样和低亮度检测有漏检、误报；极暗场景和有意重复对照要看实际语义。另看 layout 候选的 shot_times。扫描在不同镜头中段及尾段对比中心明暗轮廓，三个或更多镜头近似时列一组。把这些时点并排看，再回看前因与结果。仅仅换字换色或三张卡重复进场要改回实际动作。合理连续镜头可记明各自的结果。脚本不能证明未命中的镜头都不同。扫描只列一部分闪镜示例，若异常密集，先修源工程再查。
 - `python3 tools/proof_sheet.py outputs/video.mp4` 生成 `proof/opening.png` 逐秒整屏、`beats-*.png` 每镜起点、落点、末帧的遮字幕版及 `proof.json`。遮盖无法还原被挡部分。旧工程可用 `scripts/contact_sheet.py`，或用 `scripts/check_repeated_picture.py 成片.mp4 --compare 旧片.mp4` 独立抽查。正式审查检查原片完整构图。
 - 在 `visual-review.json` 绑定 scan 的 video_sha256。review 每项填实际情况，例 `{"status":"partial","seconds":[0,3],"method":"首秒逐帧与后两秒抽帧","note":"核对标题与人物间距 尚未听音"}`。秒数最多到成片实际时长。状态可用 checked（仅指记录范围）、partial、unavailable、not_applicable。不可得或不适用必须给具体原因。另在 viewing_sessions 仅记录实际播放，如 `{"seconds":[0,3],"method":"人看原速","audio_heard":true}`。抽帧、转写、编译和完整解码都不构成播放或听音。不可用时不要编造。
 - 有声片在同一记录填写 [score 配乐选择与试听](sound-effects.md#配乐的取舍)。有配乐时核对原声与混音的同一段，并检查最后一句之后的余音。
 - 候选按当前 id 记入 candidates，例如 `{"motion-1":{"decision":"keep","reason":"原速复看两次的账户余额不同，核对片段与上一笔连续"}}`，用实际 id 和实际观察替换。待修记 open_issues，修后记 fixes，复看前后，重新导出与扫描。未验证项记 unverified。不同导出不能照搬旧结论。
 - `npm run release -- --video outputs/video.mp4` 在本地核对版本和记录。revise 表示有缺项或待修，优先修复后重验。limited 必须列明限制，recorded 只表示记录齐备。没有能力完成某种验证时，交付已完成的部分、指出具体未验项，不要宣称全片通过。只有实际完整原速听看才可写“全片原速听看”。
+
+### 跨期与发布复核
+
+1. **实看近作。** 新有声工程按 `production.series_lookback` 取同级目录最近扫描过的同栏目有声导出，默认至多五个不同标题，同名选导出时间最近的版本。优先用 `--compare` 补入已确认发布的作品。指纹去重，缺失或冲突如实记。以当次 scan.json 的 `series` 为准，有 `sheet` 才读该页。图中 0 为本片，其他编号对应 `references`。同画幅还会抽查持续近似的明暗轮廓。遇 shared 或跨片 previous 候选，按 reference_index 与两边时间回看，每项另填 reference_index、previous_action、current_action，具体写出两段动作和结果。异画幅只对照整屏与动作，不强行比较轮廓。抽样看开头、中间、末段，另看片中不同位置的关键证据和结果。对照发布片单，工程顺序不能当作发布时间。数字均为内部工作量选择。
+2. **看变化本身。** 每个保留的 hold 项另填 `observed_seconds`（本区间两处实际时间，含起不含止）、`before`、`after` 和该处为何需要保留的 `reason`。如仪表指针转动面积小，记下两次读数及其意义。动作发生在区间外、只有字幕或装饰变化、卡片留屏等口播，均须回到原镜调整。连续命中要合起来看整段。改写复核理由不能替代修片。
+3. **有声工程填写 visual-review.json 的 editorial。** `proof_beat` 用实际 beats 的 id，`contribution` 写该处独立核算、演示或采访带来的新发现，`title_scope` 说明标题、封面和发布语的主张由什么支持、限制在哪里。有参照时用 `nearest_ref` 选择最接近的一部的整数编号，reference_sha256 取该条 video_sha256，`opening_difference` 写开场事件差异，`body_difference` 写论据和行动差异，ending_difference 写最后画面留下的不同结果。确认未以换景换字重复相同表演才填 repeat_staging 为 false，否则先改镜。若对照后发现仍可替换名词复用，或整期只有同一批知识卡，记入 open_issues 并重做。仅换动线、配色或台词措辞不足以证明新价值。无可取近作保留 limited。
+4. **核实投稿信息。** `ai_use` 填实际生成合成的部分，如 `["配音","插画"]`，`native_labels` 填投稿应选声明，如 `["内容由AI生成"]`。明确无适用项才写空数组。合成配音会触发提示，导入录音、图片和文稿等另核实。交付前按[投稿自查](douyin-review.md#作品审核通知)告知发布人。release 只核对本地记录，无法确认发布状态、内容价值或平台选择。
 
 ## 交付
 

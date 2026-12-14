@@ -3,7 +3,7 @@
   "account": "华尔街潘哥",
   "male_host": "潘哥",
   "female_host": "小辣",
-  "updated": "2026-12-13",
+  "updated": "2026-12-14",
   "format": {
     "width": 1920,
     "height": 1080,
@@ -205,6 +205,7 @@
     "default_mode": "episode",
     "opening": "事件先到 机位与出场人选取决于当期问题 可让双人 物件 证据或第一视角带入",
     "review_opening_seconds": 12,
+    "series_lookback": 5,
     "hold_seconds": 1,
     "remind_seconds": 4,
     "scan_fps": 6,

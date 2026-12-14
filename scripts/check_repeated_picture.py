@@ -125,6 +125,48 @@ def matches(current, reference, rate, same):
         yield row
 
 
+def silhouette(frame, wide):
+    """Polarity and location of contrast, excluding the title strip and caption band."""
+    field = frame[4*WIDTH:(HEIGHT if wide else 21)*WIDTH]
+    mean = sum(field)/len(field)
+    energy = sum((x-mean)**2 for x in field)
+    if energy < 18**2*len(field):
+        return None
+    threshold = max(17, .55*(energy/len(field))**.5)
+    mask = sum(1 << (i*2+(v>mean)) for i,v in enumerate(field) if abs(v-mean)>threshold)
+    size = mask.bit_count()
+    return (mask, size) if size >= 45 else None
+
+
+def sustained_layouts(frames, rate, wide):
+    """Sample stable one-second compositions even if the layers move at different rates."""
+    step = max(1,rate//2)
+    marks = [(i,silhouette(frames[i], wide)) for i in range(0,len(frames),step)]
+    found = []
+    for (i,a), (_,b), (j,c) in zip(marks,marks[1:],marks[2:]):
+        if not a or not b or not c:
+            continue
+        mask,n = b
+        def aligns(item):
+            return 2*(item[0]&mask).bit_count() >= .90*(n+item[1])
+        if aligns(a) and aligns(c) and not any(aligns(old) for old in found):
+            found.append((mask,n,i,j+1))
+    return found
+
+
+def shared_layouts(current, previous, rate):
+    """One nearest matching interval per distinct composition and reference."""
+    for mask,n,start,end in current:
+        if not previous:
+            return
+        score,match_start,match_end = max(
+            (2*(mask&old).bit_count()/(m+n),i,j) for old,m,i,j in previous)
+        if score >= .90:
+            yield dict(kind='shared_layout', start_seconds=round(start/rate,3),
+                       end_seconds=round(end/rate,3),match_start_seconds=round(match_start/rate,3),
+                       match_end_seconds=round(match_end/rate,3))
+
+
 def recurring_layouts(frames, rate, beats, fps, *, wide=False):
     """Compare silhouettes in separate beats, including still layouts and different tempos.
     The portrait crop extends below subtitles. The landscape crop ends above them.
@@ -138,17 +180,10 @@ def recurring_layouts(frames, rate, beats, fps, *, wide=False):
             at = round((beat['start']+(beat['end']-beat['start'])*phase)*rate/fps-.5)
             if not 0 <= at < len(frames):
                 continue
-            field = frames[at][4*WIDTH:(HEIGHT if wide else 21)*WIDTH]
-            mean = sum(field)/len(field)
-            energy = sum((x-mean)**2 for x in field)
-            if energy < 18**2*len(field):
+            shape = silhouette(frames[at], wide)
+            if not shape:
                 continue
-            # Binary foreground and reverse contrast, excluding uncertain boundary pixels.
-            threshold = max(17, .55*(energy/len(field))**.5)
-            mask = sum(1 << (i*2+(v>mean)) for i,v in enumerate(field) if abs(v-mean)>threshold)
-            size = mask.bit_count()
-            if size < 45:
-                continue
+            mask,size = shape
             for old,n,shots in groups:
                 if 2*(old&mask).bit_count() >= .90*(n+size):
                     shots.setdefault(beat['id'], round((at+.5)/rate,3))
@@ -180,7 +215,8 @@ def scan_video(path, compare=(), picture_top=None, picture_bottom=None, sample_r
         picture_bottom = defaults[1]
     caption = WIDE_CAPTION if wide else CAPTION
     current = samples(path, picture_top, picture_bottom, sample_rate, caption)
-    candidates, references = [], []
+    candidates, references, shared = [], [], []
+    layouts = sustained_layouts(current, sample_rate, wide) if len(videos)>1 else []
     for video in videos:
         same = video == path
         other = current
@@ -194,6 +230,10 @@ def scan_video(path, compare=(), picture_top=None, picture_bottom=None, sample_r
             references.append(dict(name=video.name, sampled_frames=len(other)))
             if ref_wide != wide:
                 references[-1].update(picture_fractions=[top, bottom], cross_orientation=True)
+            elif layouts:
+                prior = sustained_layouts(other, sample_rate, wide)
+                for row in shared_layouts(layouts, prior, sample_rate):
+                    shared.append(dict(row,match_video=video.name,reference_index=len(references)))
         for row in matches(current, other, sample_rate, same):
             candidates.append(dict(row, match_video=video.name, reference_index=len(references)))
     return dict(video=path.name, sampled_frames=len(current), sample_rate=sample_rate,
@@ -202,6 +242,7 @@ def scan_video(path, compare=(), picture_top=None, picture_bottom=None, sample_r
                 advisory_only=True, note='仅供原速复看，0 为本片，旧作按参数顺序从 1 编号。'
                 '低频灰度抽样可能漏掉变速、重构图、微动和短镜头，不能判定创意或平台审核结果。',
                 layout_candidates=list(recurring_layouts(current, sample_rate, beats, fps, wide=wide)),
+                shared_layout_candidates=sorted(shared,key=lambda row: row['start_seconds']),
                 repeated_picture_candidates=sorted(candidates, key=lambda row: row['start_seconds']))
 
 

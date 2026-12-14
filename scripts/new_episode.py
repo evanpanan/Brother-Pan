@@ -6,7 +6,7 @@ import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-QUALITY_TOOLS = ('proof_sheet.py', 'direct.py', 'review_episode.py', 'audit_episode.py', 'caption_rules.py',
+QUALITY_TOOLS = ('proof_sheet.py', 'direct.py', 'review_episode.py', 'series_review.py', 'audit_episode.py', 'caption_rules.py',
                  'check_repeated_picture.py', 'check_portrait_stability.py', 'check_static_picture.py', 'verify_export.py')
 AUDIO_TOOLS = ('episode_sound.py', 'sound_cues.py', 'mix_sound_cues.py')
 
@@ -82,6 +82,7 @@ def create(out, asset_ids=(), root=ROOT, *, topic=None, orientation=None):
         write('src/beats.json', [])
         package=json.loads((out/'package.json').read_text())
         package['scripts'].update({'plan':'python3 tools/direct.py plan',
+                                   'series':'python3 tools/series_review.py',
                                    'prerender':'npm run plan && python3 tools/audit_episode.py . && npm run check',
                                    'scan':'python3 tools/review_episode.py scan',
                                    'release':'python3 tools/review_episode.py release'})

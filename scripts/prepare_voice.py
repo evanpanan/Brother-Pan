@@ -297,7 +297,8 @@ async def build(project, cache, model, voices, align_model):
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i',
                         str(listing_path), '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', '-ar',
                         '48000', str(stage/'narration.wav')], check=True)
-        episode.update(scenes=scenes, audio='narration.wav', sound='narration-generated')
+        episode.update(scenes=scenes, audio='narration.wav', sound='narration-generated',
+                       syntheticVoice=any(not row.get('audioFile') for row in rows))
         (stage/'episode.json').write_text(json.dumps(episode, ensure_ascii=False, indent=2) + '\n')
         (stage/'captions.srt').write_text('\n'.join(srt))
         (project/'outputs').mkdir(exist_ok=True)

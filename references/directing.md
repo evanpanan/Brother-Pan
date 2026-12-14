@@ -16,8 +16,9 @@ npm ci
 默认横屏。仅用户明确要求竖屏时，在创建命令加 `--orientation portrait`。仓库 `config/brand.json` 顶层是横屏参数，`portrait` 保存竖屏差异。工程 `brand.json` 仅写入选中的一套，以 `format.orientation` 和尺寸为准。勿把独立发布封面的 portrait / landscape 名称当作正片方向。先按[构图指南](visuals.md#布局)决定空间关系。
 
 1. `script.json` 写完整对白轮次数组，例如 `[{"sceneId":"take","kind":"hook","speaker":"F","text":"零佣金，怎么还少了钱？"}]`。M 潘哥，F 小辣。每轮唯一 ID。实际题材的 kind 自行命名，分镜阶段可以先不实现。首屏默认用 hook。不得把演示的台词、舞台或配色填回来。
-2. 在 `src/episode.json` 设标题、可选一两行短版 `coverLines`、原件 `sources`（每项有 id、标题、链接或原件位置、核对日、可证明的范围）。具体事实轮在 script 标 `factual:true` 和 `sourceIds`，示例注明假设。给素材登记来源与使用范围。终稿后按[配音指引](voice-setup.md)生成或导入获准的声轨。原配音没改就沿用，别重录。
-3. 执行以下命令。脚本为每轮搭一镜空表，不代写创意。需要多个镜头时在该轮数组中增加记录。查时间用 `src/episode.json` 的 `wordTimings`。保留 `inputs`，若改配音或原稿，先另存旧方案，重新 init，迁移未受影响的决定并重对时点。不要直接改指纹。
+2. 执行 `npm run series`，先查 outputs/previous.json，若有 sheet 就打开 outputs/previous.png。拿掉片名看第一件事怎么发生、第一镜怎么切到证据、最后留下了什么画面。另查起句和相同长句。检查近作里已回答了什么，写下本期新增证据与不同走法，合入原有 brief.comparison 和 brief.signature。相同称呼只需核对，必要的栏目署名不计正文。用“原题换几个名词就能套用吗”检查整段。
+3. 在 `src/episode.json` 设标题、可选一两行短版 `coverLines`、原件 `sources`（每项有 id、标题、链接或原件位置、核对日、可证明的范围）。具体事实轮在 script 标 `factual:true` 和 `sourceIds`，示例注明假设。给素材登记来源与使用范围。终稿后按[配音指引](voice-setup.md)生成或导入获准的声轨。原配音没改就沿用，别重录。
+4. 执行以下命令。脚本为每轮搭一镜空表，不代写创意。需要多个镜头时在该轮数组中增加记录。查时间用 `src/episode.json` 的 `wordTimings`。保留 `inputs`，若改配音或原稿，先另存旧方案，重新 init，迁移未受影响的决定并重对时点。不要直接改指纹。
 
 ```bash
 uv run --python 3.12 --with-requirements "$SKILL/requirements-voice.txt" python "$SKILL/scripts/prepare_voice.py" --project .

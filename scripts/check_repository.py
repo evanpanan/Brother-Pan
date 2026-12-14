@@ -34,6 +34,9 @@ def check(root=ROOT):
         if not rules or any(not item.get(key) or not item.get('rule') for item in rules) or len({r.get(key) for r in rules}) != len(rules):
             errors.append(f'missing or duplicate rule field: {key}')
     brand = json.loads((root / 'config/brand.json').read_text())
+    count = brand['production'].get('series_lookback')
+    if type(count) is not int or count < 1:
+        errors.append('series_lookback must be a positive number of local comparisons')
     for field in ('male_master','female_master','side_sheet','front_sheet'):
         if brand['characters'][field] not in paths:
             errors.append(f'unregistered host reference: {field}')

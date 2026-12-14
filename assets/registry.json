@@ -1247,6 +1247,21 @@
       "origin": "original-code",
       "description": "纽约金融区晨间街口，可独立重排的城市层次、移动黄车、旗帜和灯号。仅在主题需要时使用。",
       "sha256": "fa2a8c3c8429c5670060ad896d5b46b457e05bdcfdf4618fac5037711d411191"
+    },
+    {
+      "id": "intraday-fold",
+      "path": "library/scenes/IntradayFold.tsx",
+      "kind": "component",
+      "tags": [
+        "分时",
+        "日线",
+        "K线",
+        "成交顺序",
+        "蜡烛图"
+      ],
+      "origin": "original-code",
+      "description": "把按时间递增的成交点列逐步画出，再横向压成开高低收蜡烛。仅用已核对的路径或明确说明的模拟数据，无法从日线反推先后顺序。",
+      "sha256": "cc72bf12343b0452d6d888a9959528d87b4f29961f30fe55bb0306df15dd131a"
     }
   ]
 }

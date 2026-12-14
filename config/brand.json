@@ -3,7 +3,7 @@
   "account": "华尔街潘哥",
   "male_host": "潘哥",
   "female_host": "小辣",
-  "updated": "2026-12-14",
+  "updated": "2026-12-15",
   "format": {
     "width": 1920,
     "height": 1080,
@@ -89,7 +89,7 @@
     "male_desk_sheet": "assets/characters/pan-desk-poses.png",
     "female_desk_sheet": "assets/characters/chili-desk-poses.png",
     "shiba_master": "assets/characters/shiba-rest.png",
-    "performance": "长镜优先分层矢量表演。眉眼手势与爪步按动作分开驱动，近景不放大低分图格。",
+    "performance": "优先使用整套高清原画。手、袖口和道具保持原有的接触关系。新动作先验证完整姿势，近景不放大低分图格。",
     "male_master": "assets/characters/pan-master.png",
     "female_master": "assets/characters/chili-master.png"
   },

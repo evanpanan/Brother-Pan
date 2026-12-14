@@ -34,6 +34,14 @@ class Timing(unittest.TestCase):
                 self.assertEqual(cast["asset_sha256"][src.name], digest(src))
             studio = Path("library/hosts/Studio.tsx")
             self.assertEqual(digest(ROOT / studio), digest(workspace / "src" / studio))
+            component = (workspace / "src" / studio).read_text(encoding="utf-8")
+            for source in ("-master.png", "-desk-poses.png", "shiba-rest.png"):
+                self.assertIn(source, component)
+            for pose in ("portrait", "desk0", "desk1", "desk2", "desk3"):
+                self.assertIn(pose, component)
+            self.assertIn("useArt(file, 1254, 1254)", component)
+            self.assertNotIn("const palm =", component)
+            self.assertIn("整套高清原画", cast["performance"])
 
     def test_cli_portrait_is_opt_in_and_does_not_change_next_episode(self):
         with tempfile.TemporaryDirectory() as tmp:

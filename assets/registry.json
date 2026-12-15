@@ -1298,6 +1298,23 @@
       "origin": "original-code",
       "description": "HangingCoat 与 PropertyKey 是独立 SVG 道具，可分别演示买衣服和租店面。颜色与安全区见 ASSETS.md。",
       "sha256": "c24010e9ea9d95a3f9311db6824c2cf1b7af0fa633775c2206e5adbf2869ee2b"
+    },
+    {
+      "id": "office-chair",
+      "path": "library/vector/OfficeChair.tsx",
+      "kind": "component",
+      "tags": [
+        "办公椅",
+        "转椅",
+        "办公室",
+        "固定资产",
+        "家具",
+        "配送",
+        "脚轮"
+      ],
+      "origin": "original-code",
+      "description": "侧视办公椅，脚轮随路程转动，椅背在 0 到 12 度内后仰。用于配送、办公及资产盘点。地面中心为原点，四周预留宽 424 高 396。仅依赖 JSX。",
+      "sha256": "df2bbb3e6d1f20d2fb149bb26929ae9a1f34ea2742cd08a9a90a948a07f780a6"
     }
   ]
 }

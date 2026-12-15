@@ -1280,6 +1280,24 @@
       "origin": "original-code",
       "description": "从原画选取完整的持物、核账和对话姿势。口型跟随发声，黄柴使用原卧姿。所需角色原画随新工程提供，桌前姿态每格 627 像素。",
       "sha256": "844d9c489bdb1ad327ec6fb89bdce664ca2b6041d38479fd0f90859cbd3094d5"
+    },
+    {
+      "id": "shop-props",
+      "path": "library/vector/ShopProps.tsx",
+      "kind": "component",
+      "tags": [
+        "物业",
+        "钥匙",
+        "店铺",
+        "租金",
+        "衣架",
+        "外套",
+        "服装",
+        "房东"
+      ],
+      "origin": "original-code",
+      "description": "HangingCoat 与 PropertyKey 是独立 SVG 道具，可分别演示买衣服和租店面。颜色与安全区见 ASSETS.md。",
+      "sha256": "c24010e9ea9d95a3f9311db6824c2cf1b7af0fa633775c2206e5adbf2869ee2b"
     }
   ]
 }

@@ -4,6 +4,7 @@ import argparse
 import json
 import math
 import re
+from statistics import median
 from pathlib import Path
 
 from audit_episode import audit
@@ -45,6 +46,8 @@ def init(root):
     if source.exists():
         raise ValueError('direction.json 已有方案，不覆盖。改稿后按指南重新对齐')
     result = dict(version=2, inputs=inputs(root, data), brief=dict.fromkeys(BRIEF, ''), turns={})
+    if read(root/'brand.json')['production'].get('audience'):
+        result['audience'] = {'reward': '', 'first_beat': ''}
     for scene in data['scenes']:
         result['turns'][scene['sceneId']] = [
             dict(at=0, cue='', **dict.fromkeys(FIELDS, ''), boxes={'subject': []})]
@@ -138,6 +141,48 @@ def check_boxes(beat, start, end, scene, brand, fps, notice_ranges=()):
                 raise ValueError(f'第{scene["start"]+max(t,T)}帧 {a} 与 {c} 重叠或间距小于{gap}px')
 
 
+# Look for spoken amounts and rates rather than every digit in a date or a name.
+QUANTITY = re.compile(
+    r'百分之[零〇一二两三四五六七八九十百点\d]+|'
+    r'(?:\d+(?:,\d{3})*(?:\.\d+)?|[零〇一二两三四五六七八九十百千万亿]+(?:点[零一二三四五六七八九]+)?)'
+    r'\s*(?:[万亿]?(?:美元|港元|元|股|块)|[美欧]分|万亿|[万亿倍成%％])')
+
+
+def audience_notes(data, plan, cues, production):
+    """Validate the editor's choice and locate places to listen. No platform score."""
+    cfg = production.get('audience')
+    if not cfg:  # Existing projects with an earlier brand snapshot.
+        return []
+    choice = plan.get('audience')
+    if not isinstance(choice, dict) or choice.get('reward') not in cfg['rewards']:
+        raise ValueError('请为 audience.reward 选择主要收获之一 ' + '、'.join(cfg['rewards']))
+    beat = next((c for c in cues if c['id'] == choice.get('first_beat')), None)
+    if beat is None:
+        raise ValueError('audience.first_beat 要指向第一条发现所在的镜头，例如 sell/1')
+    fps = data['fps']
+    when = beat['hit'] / fps
+    notes = [f"主要收获「{choice['reward']}」。首个发现 {beat['id']} 计划落点 {when:.2f} 秒，核对「{beat['cue']}」与{beat['result']}"]
+    if when > cfg['first_result_seconds']:
+        notes.append('试把能独立成立的发现提前，听听前面的铺垫是否必要。')
+    scenes = data['scenes']
+    gaps = []
+    for left, right in zip(scenes, scenes[1:]):
+        if left['speaker'] == right['speaker'] or not left.get('voicedMs') or not right.get('voicedMs'):
+            continue
+        gap = ((right['start'] - left['start']) * 1000 / fps
+               + right['voicedMs'][0][0] - left['voicedMs'][-1][1])
+        gaps.append(gap)
+        if gap >= cfg['gap_review_ms']:
+            notes.append(f"{left['sceneId']} → {right['sceneId']} 换人约 {gap:.0f} 毫秒，试听是否需要留白。")
+    if gaps:
+        notes.append(f'据人声活动区间估算，{len(gaps)} 次换人接话中位间隔 {median(gaps):.0f} 毫秒。')
+    for scene in scenes:
+        amounts = QUANTITY.findall(scene['text'])
+        if len(amounts) >= cfg['number_review_count']:
+            notes.append(f"{scene['sceneId']} 数字密集（{'、'.join(amounts)}），试着先说结果，检查有无心算负担。")
+    return notes
+
+
 def compile_plan(root):
     data = read(root/'src/episode.json')
     plan = read(root/'direction.json')
@@ -221,6 +266,7 @@ def compile_plan(root):
                 errors.append(f'{code} {exc}')
     if errors:
         raise ValueError('\n'.join(errors))
+    notes.extend(audience_notes(data, plan, cues, brand['production']))
     return data,plan,cues,notes
 
 
@@ -231,6 +277,8 @@ def write_plan(root):
     canvas='横屏' if fmt['width'] > fmt['height'] else '竖屏'
     lines = ['# '+data['title'], '', f"{canvas} {fmt['width']}×{fmt['height']} · {fmt['fps']} fps",
              '由 direction.json 与最终时序生成。改源后重新运行 plan。', '']
+    if notes:
+        lines += ['## 节奏复核', '', *['- '+hint for hint in notes], '']
     if not data.get('audio'):
         lines += ['**无声排练**　'+plan['silentReason'], '']
     elif brand['production'].get('series_lookback'):

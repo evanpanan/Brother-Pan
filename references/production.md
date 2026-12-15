@@ -64,7 +64,7 @@ python3 tools/verify_export.py outputs/video.mp4
 
 ## 双人配音
 
-潘哥用云健（+5%、-2 Hz），小辣用晓晓（+7%、+2 Hz）。按完整对话轮次合成，保留标点、句内语调和自然尾音。字幕根据实录单独分页。
+潘哥用云健（+10%、-2 Hz），小辣用晓晓（+11%、+2 Hz）。按完整对话轮次合成，保留标点、句内语调和自然尾音。字幕根据实录单独分页。
 
 项目默认的 Edge 接口提供语速、音高和音量，`edge-tts` 仅能发送基础语音参数，自定义表演样式和单独的笑声均没有可控参数。Azure Speech 为这两种声线都列出了 `cheerful`（开朗）说话风格，公开列表里没有独立的轻笑样式。 [Edge 接口说明](https://github.com/rany2/edge-tts#custom-ssml) · [微软音色与风格表](https://learn.microsoft.com/zh-cn/azure/ai-services/speech-service/language-support?tabs=tts)
 

@@ -164,6 +164,18 @@ class Episode(unittest.TestCase):
         for term in ('获得感','惊喜感','表达力','感染力','payoff'):
             self.assertIn(term,plan)
         self.assertNotIn('精选创作自检',(self.root/'src/beats.json').read_text())
+        self.assertIn('首个发现 sell/1 计划落点 3.87 秒', plan)
+        self.assertNotIn('换人接话中位', plan)
+        self.assertNotIn('首个发现', (self.root/'src/beats.json').read_text())
+
+    def test_reward_and_first_discovery_have_to_be_real(self):
+        for field, bad in [('reward', '求流量'), ('first_beat', 'unknown/1')]:
+            self.plan['audience'][field] = bad
+            with self.assertRaisesRegex(ValueError, field):
+                self.compile()
+            self.plan['audience'][field] = {'reward':'解决问题', 'first_beat':'sell/1'}[field]
+        self.plan['audience']['first_beat'] = 'buy/1'
+        self.assertTrue(self.compile())
 
     def compile(self):
         save(self.path,self.plan)

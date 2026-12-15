@@ -34,6 +34,16 @@ def check(root=ROOT):
         if not rules or any(not item.get(key) or not item.get('rule') for item in rules) or len({r.get(key) for r in rules}) != len(rules):
             errors.append(f'missing or duplicate rule field: {key}')
     brand = json.loads((root / 'config/brand.json').read_text())
+    audience = brand['production'].get('audience', {})
+    if set(audience.get('rewards', [])) != {'学到新知识', '解决问题', '提供情绪价值'}:
+        errors.append('audience.rewards must cover all three audience benefits')
+    for key in ('first_result_seconds', 'gap_review_ms', 'number_review_count'):
+        if type(audience.get(key)) is not int or audience[key] <= 0:
+            errors.append(f'invalid audience review threshold: {key}')
+    pacing = brand['voices'].get('dialogue', {})
+    for key in ('same_ms', 'switch_ms', 'question_ms', 'tail_ms'):
+        if type(pacing.get(key)) is not int or pacing[key] < 0:
+            errors.append(f'invalid dialogue timing: {key}')
     count = brand['production'].get('series_lookback')
     if type(count) is not int or count < 1:
         errors.append('series_lookback must be a positive number of local comparisons')

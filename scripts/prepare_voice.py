@@ -154,15 +154,30 @@ def activity(wav, fps=None):
     return active, duration, envelope
 
 
-def reaction_gap(row, following):
+def reaction_gap(row, following, pacing=None):
     if 'gapAfterMs' in row:
         gap = float(row['gapAfterMs'])
         if not math.isfinite(gap) or gap < 0:
             raise ValueError('gapAfterMs 必须是非负毫秒数')
         return gap
-    if following and following['speaker'] != row['speaker']:
-        return 750 if row['text'].rstrip().endswith(('？', '?')) else 580
-    return 320
+    if not following:
+        return 320
+    pacing = pacing or {}
+    if following['speaker'] != row['speaker']:
+        if row['text'].rstrip().endswith(('？', '?')):
+            return pacing.get('question_ms', 750)
+        return pacing.get('switch_ms', 580)
+    return pacing.get('same_ms', 320)
+
+
+def turn_frames(row, following, pacing, duration_ms, voiced_end, aligned_end, fps):
+    """Shorten only surplus synthetic silence. Never cut a cue or a recorded take."""
+    gap = reaction_gap(row, following, pacing)
+    keep = duration_ms
+    if (following and pacing and 'tail_ms' in pacing
+            and not row.get('audioFile') and 'captionCues' not in row):
+        keep = min(keep, max(voiced_end, aligned_end) + max(100, pacing['tail_ms']))
+    return math.ceil(max(keep, voiced_end + gap) * fps / 1000)
 
 
 @contextmanager
@@ -268,10 +283,10 @@ async def build(project, cache, model, voices, align_model):
                 except ValueError as exc:
                     raise ValueError(f"第 {i+1} 轮自动时间码或文字不完整。"
                                      "请试听该轮并填写 captionCues 后重试。") from exc
-            gap = reaction_gap(row, rows[i+1] if i+1 < len(rows) else None)
-            # gapAfterMs is the audible reaction gap. Keep natural decay and
-            # account for silence the synthesizer already put at the end.
-            frames = math.ceil(max(duration_ms, voiced[-1][1] + gap) * fps / 1000)
+            aligned_end = max(item['endMs'] for item in caps + (timings or []))
+            frames = turn_frames(row, rows[i+1] if i+1 < len(rows) else None,
+                                 config['voices'].get('dialogue'), duration_ms,
+                                 voiced[-1][1], aligned_end, fps)
             part = stage / f'part-{i:04d}.wav'
             subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(raw), '-af', 'apad',
                             '-t', str(frames/fps), str(part)], check=True)
@@ -289,7 +304,7 @@ async def build(project, cache, model, voices, align_model):
             ]
             scenes.append(dict(row, sceneId=row.get('sceneId', f'scene-{i:03}'), start=cursor,
                                frames=frames, caps=caps, voicedMs=voiced, wordTimings=word_timings,
-                               mouthOpen=mouth+[0]*(frames-len(mouth))))
+                               mouthOpen=mouth[:frames]+[0]*(frames-len(mouth))))
             cursor += frames
             print(f'Voice {i+1}/{len(rows)}', flush=True)
         listing_path = stage/'concat.txt'

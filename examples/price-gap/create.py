@@ -85,6 +85,7 @@ def build(out, orientation='landscape'):
     shutil.copy2(HERE/'Opening.tsx', out/'src/Opening.tsx')
     direct.init(out)
     plan = direct.read(out/'direction.json')
+    plan['audience'] = dict(reward='解决问题', first_beat='sell/1')
     plan.update(silentReason='离线无声校准样片，按示意字幕帧排练，不替代实录对词或正式交付', turns=turns, brief=dict(
         promise='零佣金的即时往返为何还有买卖价差？',
         evidence='假设两侧报价和深度足够，买入100股每股100.20美元，随即卖出每股99.80美元，忽略税费。机械设备为示意。',

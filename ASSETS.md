@@ -20,6 +20,8 @@
 
 [双面回执](library/scenes/SubscriptionTicket.tsx)是可以翻转、盖章的原创 SVG 组件。将它放在 SVG 舞台内，传入 `title`、`amount` 和 `detail` 三行短文字，用 `reverseTitle`、`reverseAmount` 和 `reverseDetail` 设置背面。`flip` 从 0 走到 1 时翻面，`stamp` 从 0 走到 1 时盖下 `stampText`。印章落下前给金额留出读完的时间。票面以中心为原点，放大或旋转前给阴影和章边预留空间。
 
+[商店道具](library/vector/ShopProps.tsx)是本栏目原创的两个独立 SVG 组件，依赖项目的 JSX 运行时。用外层分组分别控制衣物和物业的去向。`HangingCoat` 的 `fabric` 可改布料色，未旋转时留出 x 从 −184 到 184、y 从 −122 到 290 的空间。`PropertyKey` 的 `metal` 可改金属色，留出 x 从 −126 到 216、y 从 −90 到 80 的空间。转动时按实际外沿给金额、人名和字幕留位。钥匙仅表示场景中的物业关系。
+
 ## 常用音效
 
 [音效库与混音](references/sound-effects.md)列出短笑、滑纸、卡扣、开关和揭晓音效的逐条来源与使用方法。选中后按资产 ID 复制到当期工程。

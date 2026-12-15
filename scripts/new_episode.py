@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Create a portable isolated episode from the reusable library."""
 import argparse
+import hashlib
 import json
 import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-QUALITY_TOOLS = ('proof_sheet.py', 'direct.py', 'review_episode.py', 'series_review.py', 'audit_episode.py', 'caption_rules.py',
+QUALITY_TOOLS = ('footage.py', 'proof_sheet.py', 'direct.py', 'review_episode.py', 'series_review.py', 'audit_episode.py', 'caption_rules.py',
                  'check_repeated_picture.py', 'check_portrait_stability.py', 'check_static_picture.py', 'verify_export.py')
 AUDIO_TOOLS = ('episode_sound.py', 'sound_cues.py', 'mix_sound_cues.py')
 
@@ -41,8 +42,12 @@ def create(out, asset_ids=(), root=ROOT, *, topic=None, orientation=None):
     for key in ('hosts-side', 'hosts-front', 'pan-avatar', 'pan-master', 'chili-master', 'pan-desk-poses', 'chili-desk-poses', 'shiba-rest'):
         row = index[key]
         source = root / row['path']
+        local = root / '.local/pan-avatar.png'
+        override = key == 'pan-avatar' and local.is_file() and not local.is_symlink()
+        if override:
+            source = local
         shutil.copy2(source, out / 'public' / source.name)
-        cast[source.name] = row['sha256']
+        cast[source.name] = hashlib.sha256(source.read_bytes()).hexdigest() if override else row['sha256']
     brand['characters']['asset_sha256'] = cast
     for name in ('head.woff', 'OFL-NotoSansSC.txt', 'MaShanZheng-Regular.ttf', 'OFL-MaShanZheng.txt'):
         shutil.copy2(root / 'assets/fonts' / name, out / 'public' / name)
@@ -76,14 +81,19 @@ def create(out, asset_ids=(), root=ROOT, *, topic=None, orientation=None):
         def write(name,data):
             (out/name).write_text(json.dumps(data, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
         write('script.json', [])
-        write('src/episode.json',dict(title=topic, account=brand['account'], fps=brand['format']['fps'],
+        write('real-media.json', {'clips': []})
+        review = json.loads((out/'visual-review.json').read_text())
+        review.update(media_review={}, presentation=dict(cover='', sequence='', risk=''))
+        write('visual-review.json', review)
+        write('src/episode.json',dict(title=topic, finance=True, account=brand['account'], fps=brand['format']['fps'],
                                       sources=[], scenes=[]))
         write('src/scene-kinds.json', [])
         write('src/beats.json', [])
         package=json.loads((out/'package.json').read_text())
         package['scripts'].update({'plan':'python3 tools/direct.py plan',
                                    'series':'python3 tools/series_review.py',
-                                   'prerender':'npm run plan && python3 tools/audit_episode.py . && npm run check',
+                                   'media':'python3 tools/footage.py',
+                                   'prerender':'npm run plan && npm run media && python3 tools/audit_episode.py . && npm run check',
                                    'scan':'python3 tools/review_episode.py scan',
                                    'release':'python3 tools/review_episode.py release'})
         write('package.json', package)

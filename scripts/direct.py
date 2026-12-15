@@ -86,7 +86,7 @@ def filled(value):
     return isinstance(value, str) and value.strip().lower() not in {'', '...', '…', 'todo', '待填', '待定', '同上', '-'}
 
 
-def check_boxes(beat, start, end, scene, brand, fps):
+def check_boxes(beat, start, end, scene, brand, fps, notice_ranges=()):
     """Boxes are post-camera swept extents of critical features, not asset canvases."""
     boxes = beat['boxes']
     if not isinstance(boxes, dict) or 'subject' not in boxes:
@@ -119,6 +119,11 @@ def check_boxes(beat, start, end, scene, brand, fps):
         if z > a:
             left = layout['caption_x']
             areas.append(('字幕',left,top,left+layout['caption_width'],bottom,a,z))
+    for first, last in notice_ranges:
+        a = max(start, first - scene['start'])
+        z = min(end, last - scene['start'])
+        if a < z:
+            areas.append(('风险提示', *layout['notice_box'], a, z))
     if cover:
         header = brand['cover_header']
         cx = header.get('center_x', layout['center_x'])
@@ -158,6 +163,11 @@ def compile_plan(root):
     if not data.get('audio') and not filled(plan.get('silentReason')):
         errors.append('正式节目缺配音，仅明确授权的无声样片可填 silentReason')
     errors.extend(audit(root,check_renderers=False)['errors'])
+    notice_ranges = ()
+    if data.get('finance', True) and brand.get('editorial_media') and data['scenes']:
+        total = max(s['start'] + s['frames'] for s in data['scenes'])
+        length = round(brand['editorial_media']['notice_seconds'] * fps)
+        notice_ranges = ((0, length), (total-length, total))
     fingerprints = {}
     for s in data['scenes']:
         sid = s['sceneId']
@@ -200,7 +210,7 @@ def compile_plan(root):
                     notes.append(code+' 长段检查是否有中间结果和反应，勿循环等词')
                 if cues and cues[-1]['camera']==beat['camera'] and cues[-1]['stage']==beat['stage']:
                     notes.append(code+' 同场同构图，核对动作接续和新信息')
-                check_boxes(beat,a,z,s,brand,fps)
+                check_boxes(beat,a,z,s,brand,fps,notice_ranges)
                 sound = beat.get('sound')
                 if 'sound' in beat and (not isinstance(sound, dict) or not filled(sound.get('scene'))
                         or not filled(sound.get('label')) or 'endFrame' in sound):

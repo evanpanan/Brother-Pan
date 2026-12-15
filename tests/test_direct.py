@@ -90,7 +90,11 @@ class Timing(unittest.TestCase):
             self.assertNotIn('audio', read(root/'src/episode.json'))
             for name in ('pan-master.png','chili-master.png','pan-avatar.png',
                          'host-poses.png','front-poses.png','pan-desk-poses.png'):
-                self.assertEqual(digest(root/'public'/name),digest(ROOT/'assets/characters'/name))
+                source = ROOT/'assets/characters'/name
+                local = ROOT/'.local/pan-avatar.png'
+                if name == 'pan-avatar.png' and local.is_file() and not local.is_symlink():
+                    source = local
+                self.assertEqual(digest(root/'public'/name), digest(source))
             self.assertIn('prerender',read(root/'package.json')['scripts'])
             with self.assertRaisesRegex(ValueError,'时序'):
                 direct.init(root)

@@ -12,6 +12,7 @@ from check_repeated_picture import scan_video as repeats
 from audit_episode import audit
 from direct import compile_plan, read, save, digest, filled
 from verify_export import verify
+from footage import check_media, snapshot
 from series_review import references, comparison_sheet, check_handoff, key as normalized
 
 
@@ -93,6 +94,10 @@ def scan(root, video, compare):
                 duration=beats[-1]['end']/fps,video=video.name,errors=errors,
                 technical=technical,orientation=orientation,static=static,comparison=matched,reminders=notes,
                 review_queue=sorted(queue,key=lambda x:x['time']),automatic_verdict=False)
+    if data.get('audio') and 'editorial_media' in brand:
+        errors.extend(check_media(root, data, brand))
+        if not errors:
+            report['media_sha256'] = snapshot(root)
     report[orientation]=bounds
     out=root/'outputs'
     out.mkdir(exist_ok=True)
@@ -238,6 +243,11 @@ def release(root,video):
     publication=None
     brand=read(root/'brand.json')
     if data.get('audio'):
+        if 'editorial_media' in brand:
+            issues = check_media(root, data, brand, log)
+            errors.extend(issues)
+            if not issues and report.get('media_sha256') != snapshot(root):
+                errors.append('实拍原件或清单与扫描版本不符，核实取景并重扫')
         errors.extend(check_score(log,duration,valid,brand))
         if brand['production'].get('series_lookback'):
             gaps,limits=check_handoff(report,log,beats,filled)

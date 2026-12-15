@@ -1,4 +1,4 @@
-import {useCurrentFrame, staticFile} from 'remotion';
+import {useCurrentFrame, useVideoConfig, staticFile} from 'remotion';
 import {Audio} from '@remotion/media';
 import {CoverHeading} from './library/CoverBrand';
 import type {HostProps} from './library/hosts/Host';
@@ -17,11 +17,16 @@ type Acting=Pick<HostProps,'t'|'voicing'|'activeSpeaker'|'mouthOpen'>;
 export type Frame = {frame:number;beat:Beat;voicing:boolean;acting:Acting};
 const beats=timings as unknown as Beat[];
 export const episode=data as unknown as {title:string;account:string;coverLines?:string[];
-  fps:number;audio?:string;scenes:Turn[]};
+  fps:number;audio?:string;finance?:boolean;scenes:Turn[]};
 export const lines=episode.coverLines??[episode.title];
 
 export function Film(){
   const f=useCurrentFrame(), fps=episode.fps;
+  const {durationInFrames}=useVideoConfig();
+  const {finance_notice,notice_seconds}=brand.editorial_media;
+  const [left,top,right,bottom]=brand.layout.notice_box;
+  const noticeFrames=Math.round(notice_seconds*fps);
+  const risk=episode.finance!==false && (f<noticeFrames || f>=durationInFrames-noticeFrames);
   const b=beats.find(k=>f>=k.start&&f<k.end);
   const s=episode.scenes.find(t=>f>=t.start&&f<t.start+t.frames);
   if(!s || !b) throw new Error('Missing shot at frame '+f+' — run npm run plan');
@@ -37,6 +42,11 @@ export function Film(){
       {b.cover && <CoverHeading lines={lines} x={(title[0]+title[2])/2} top={title[1]}
         width={title[2]-title[0]} maxSize={Math.min(125,Math.floor((title[3]-title[1])/(1.17*lines.length)))}
         fill={colors.ink} accent={colors.accent}/>}
+      {risk&&<g data-role="finance-notice">
+        <rect x={left} y={top} width={right-left} height={bottom-top} rx={11} fill="#101e31" opacity={.94}/>
+        <text x={(left+right)/2} y={(top+bottom)/2} textAnchor="middle" dominantBaseline="central"
+          fontFamily="Head" fontSize={34} fill="#fff9ee">{finance_notice}</text>
+      </g>}
     </EpisodeStage>
     {episode.audio&&<Audio src={staticFile(episode.audio)}/>}
   </>;

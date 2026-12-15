@@ -10,6 +10,8 @@
 
 [开始制作](references/directing.md) · [看能跑的例子](examples/price-gap/create.py) · [看验证记录](docs/validation.md) · [查素材授权](ASSETS.md) · [查看更新](CHANGELOG.md)
 
+正式节目包含与讲解直接相关的高清真实照片。实拍视频按相同清晰度验收，另查运动和剪接。财经节目首尾显示风险提示。见[实拍素材与导出复核](references/footage.md)。
+
 ## 先认识两位主持人
 
 | [潘哥](assets/characters/pan-master.png) | [小辣](assets/characters/chili-master.png) |

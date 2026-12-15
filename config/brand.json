@@ -16,6 +16,13 @@
     ],
     "orientation": "landscape"
   },
+  "editorial_media": {
+    "min_photos": 1,
+    "min_long_edge": 1920,
+    "min_short_edge": 1080,
+    "finance_notice": "投资有风险，本内容仅为科普讨论，不构成投资建议",
+    "notice_seconds": 4
+  },
   "palette": {
     "background": "#f3ede1",
     "ink": "#183e2d",
@@ -24,6 +31,7 @@
     "gold": "#d4a45c"
   },
   "layout": {
+    "notice_box": [460, 1002, 1460, 1056],
     "center_x": 960,
     "caption_x": 320,
     "caption_width": 1280,
@@ -223,6 +231,7 @@
   },
   "portrait": {
     "layout": {
+      "notice_box": [78, 1444, 912, 1514],
       "center_x": 540,
       "caption_x": 170,
       "caption_width": 740,

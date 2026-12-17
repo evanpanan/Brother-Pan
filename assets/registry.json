@@ -1362,6 +1362,21 @@
       "origin": "original-generated",
       "description": "原创 Blender 建模渲染的蓝釉金边英镑符号筹码，透明 756×756，用于讲解外汇交易、英镑计价和风险传递。无面额，无人物，不能用作英国流通硬币实拍或历史成交证明。",
       "sha256": "2995e9636edb14775428b5081b5f77dc99088aecd0706322a509ef5d5322d01a"
+    },
+    {
+      "id": "film-projector",
+      "path": "assets/illustrations/film-projector.png",
+      "kind": "illustration",
+      "tags": [
+        "放映机",
+        "胶片",
+        "倒带",
+        "历史复盘",
+        "投影"
+      ],
+      "origin": "original-generated",
+      "description": "双卷放映机。本地 Blender 原创建模与无背景渲染，单张 1280×960 RGBA，无文字。建议等比缩放，右侧为放映光束预留净空，放在资料回放的切入点。不可把单帧反复平移作为整段演示。",
+      "sha256": "c1f6e7fb4052e23139721ec727e5ef2d39cf38a6d77795d10bec789c457890a7"
     }
   ]
 }

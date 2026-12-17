@@ -58,17 +58,28 @@ export function PublishCover({layout,title,context,kicker,mode='night',colors,ac
   </svg>;
 }
 
-/** A native, edge-to-edge setting behind the masthead. Compose each aspect separately. */
-export function SceneCover({layout,title,colors,account,children}:Pick<CoverProps,'layout'|'title'|'colors'|'account'|'children'>){
+export type CoverPlacement = {brandX:number;nameY:number;title:[number,number,number,number]};
+
+/** A native, edge-to-edge setting. Each still can use its own negative space. */
+export function SceneCover({layout,title,colors,account,children,placement}:
+  Pick<CoverProps,'layout'|'title'|'colors'|'account'|'children'> & {placement?:CoverPlacement}){
   const {width,height}=publishCoverSize[layout];
   const tall=layout==='portrait';
   const {background,ink,accent}=colors??{background:'#fff',ink:'#122135',accent:'#a63725'};
-  const name=tall?237:194;
+  const name=placement?.nameY??(tall?237:194);
+  const x=placement?.brandX??width/2;
+  const max=tall?125:112, half=tall?462:415;
+  const [l,t,r,b]=placement?.title??[width/2-half,name+80,width/2+half,name+80+Math.ceil(max*1.17*title.length)];
+  if(!(x>=100 && x<=width-100 && name>=138 && name+8<=height &&
+     l>=0 && l<r && r<=width && t>=0 && t<b && b<=height))
+    throw new RangeError('Keep the account and heading inside the cover');
+  if(l<x+112 && r>x-112 && t<name+80 && b>name-138-12)
+    throw new RangeError('Leave room between the account and heading');
   return <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={title.join(' ')}>
     <rect width={width} height={height} fill={background}/>
     <g data-role="full-scene">{children}</g>
-    <CoverBrand account={account} x={width/2} top={name-138} size={93} nameY={name} ink={ink}/>
-    <CoverHeading lines={title} x={width/2} top={name+80} width={tall?924:830}
-      maxSize={tall?125:112} fill={ink} accent={accent}/>
+    <CoverBrand account={account} x={x} top={name-138} size={93} nameY={name} ink={ink}/>
+    <CoverHeading lines={title} x={(l+r)/2} top={t} width={r-l}
+      maxSize={Math.min(max,Math.floor((b-t)/(1.17*title.length)))} fill={ink} accent={accent}/>
   </svg>;
 }

@@ -1,6 +1,7 @@
 import {useCurrentFrame, useVideoConfig, staticFile} from 'remotion';
 import {Audio} from '@remotion/media';
 import {CoverHeading} from './library/CoverBrand';
+import type {CoverPlacement} from './library/PublishCover';
 import type {HostProps} from './library/hosts/Host';
 import {EpisodeStage} from './library/WideStage';
 import {EpisodeFonts} from './EpisodeFonts';
@@ -11,12 +12,13 @@ import timings from './beats.json';
 
 type Turn = {start:number;frames:number;voicedMs?:[number,number][];mouthOpen?:number[];
   caps:{startMs:number;endMs:number;text:string}[]};
-export type Beat = {id:string;start:number;hit:number;end:number;cover:boolean;
+export type Beat = {id:string;start:number;takeStart?:number;hit:number;end:number;cover:boolean;
   speaker:'M'|'F';cue:string; boxes:Record<string,number[]>};
 type Acting=Pick<HostProps,'t'|'voicing'|'activeSpeaker'|'mouthOpen'>;
-export type Frame = {frame:number;beat:Beat;voicing:boolean;acting:Acting};
+export type Frame = {frame:number;takeFrame:number;beat:Beat;voicing:boolean;acting:Acting};
 const beats=timings as unknown as Beat[];
 export const episode=data as unknown as {title:string;account:string;coverLines?:string[];
+  coverLayouts?:Partial<Record<'portrait'|'landscape',CoverPlacement>>;
   fps:number;audio?:string;finance?:boolean;scenes:Turn[]};
 export const lines=episode.coverLines??[episode.title];
 
@@ -38,7 +40,7 @@ export function Film(){
   return <><EpisodeFonts/>
     <EpisodeStage profile={brand} frame={f} fps={fps} ink={colors.ink}
       title={episode.title} account={episode.account} cover={b.cover} caption={caption}>
-      <Art frame={f} beat={b} voicing={voicing} acting={acting}/>
+      <Art frame={f} takeFrame={f-(b.takeStart??b.start)} beat={b} voicing={voicing} acting={acting}/>
       {b.cover && <CoverHeading lines={lines} x={(title[0]+title[2])/2} top={title[1]}
         width={title[2]-title[0]} maxSize={Math.min(125,Math.floor((title[3]-title[1])/(1.17*lines.length)))}
         fill={colors.ink} accent={colors.accent}/>}

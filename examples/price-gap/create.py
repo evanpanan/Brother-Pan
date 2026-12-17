@@ -18,7 +18,7 @@ def build(out, orientation='landscape'):
     if wide:
         # This rehearsal uses an offset apparatus. Keep its own masthead with the question.
         profile = direct.read(out/'brand.json')
-        profile['cover_header']['center_x'] = 440
+        profile['cover_header']['center_x'] = 530
         direct.save(out/'brand.json', profile)
         timeline['coverLines'] = ['零佣金', '还亏钱？']
     if timeline['fps'] != 30:
@@ -49,8 +49,8 @@ def build(out, orientation='landscape'):
          camera='左侧问句，右侧中近景，进钞轮从左卷入钞票，凭条向下弹出' if wide else '正面低角度，中近景，镀铬手柄在右，左进下出',
          light='麦黄色斜射光勾出珐琅红机壳与金属转轴',
          bridge='跟着凭条的双排孔切进另一条轨道',
-         boxes=dict(title=[110, 310, 770, 620], subject=[830, 175, 1818, 628],
-                    ticket=[1130, 641, 1620, 850]) if wide else
+         boxes=dict(title=[260, 310, 800, 620], subject=[820, 227, 1658, 575],
+                    ticket=[1052, 588, 1486, 830]) if wide else
                dict(title=[161, 555, 919, 703], subject=[90, 728, 920, 1120],
                     ticket=[284, 1136, 755, 1306]))
     turn('sell', 'reverse', 'M', 78, [(0, '立刻卖出'), (26, '每股卖99.80美元')], 26, '99.80',
@@ -89,7 +89,6 @@ def build(out, orientation='landscape'):
     plan.update(silentReason='离线无声校准样片，按示意字幕帧排练，不替代实录对词或正式交付', turns=turns, brief=dict(
         promise='零佣金的即时往返为何还有买卖价差？',
         evidence='假设两侧报价和深度足够，买入100股每股100.20美元，随即卖出每股99.80美元，忽略税费。机械设备为示意。',
-        alternative='舍弃先讲价差定义的开场，让买入凭条先出现，再看卖出换回多少钱',
         signature='同一张100股凭条被另一侧滚轮吃掉，最后核出40美元差额',
         look='复古机械出票机的珐琅、滚花铜轮与纸张，按资金方向换观察角度',
         comparison='独立离线示例无账号近期成片，参照库内一拆二排练，改用票据换现金与热敏纸压印'))

@@ -64,7 +64,7 @@ export function EpisodeStage(props:Props){
   const portrait={height:format.height,captionTop:L.caption_top,captionBottom:L.caption_bottom,
     captionWidth:L.caption_width,openingCaption:{top:L.opening_caption_top,bottom:L.opening_caption_bottom},
     pictureHeight:L.picture_height,clock:clock(props),footerBrand:profile.body_overlays.footer_brand,
-    nativeArt,coverBrand:{top:H.avatar_top,size:H.avatar_size,nameY:H.name_baseline,ink}};
+    nativeArt,coverBrand:{x:H.center_x,top:H.avatar_top,size:H.avatar_size,nameY:H.name_baseline,ink}};
   return <Stage portrait={portrait} title={title} account={account} cover={cover} caption={caption}>
     {children}
   </Stage>;

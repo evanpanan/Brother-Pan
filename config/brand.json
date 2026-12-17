@@ -3,7 +3,7 @@
   "account": "华尔街潘哥",
   "male_host": "潘哥",
   "female_host": "小辣",
-  "updated": "2026-12-17",
+  "updated": "2026-12-18",
   "format": {
     "width": 1920,
     "height": 1080,
@@ -127,7 +127,7 @@
   "repository": "git@github.com:evanpanan/Brother-Pan.git",
   "cover_header": {
     "first_frame_crop": [240, 0, 1680, 1080],
-    "layout": "横屏首帧为当期独有的满幅动态场景 头像账号与标题默认居中 天空或自然留白容纳标题 主动作避开文字",
+    "layout": "横屏首帧为当期独有的满幅动态场景 按场面留白安排头像账号和标题 可以上下排或左右分开 兼顾居中4:3裁切 主动作避开文字",
     "avatar": "assets/characters/pan-avatar.png",
     "avatar_top": 75,
     "avatar_size": 94,
@@ -178,7 +178,7 @@
       "height": 1080,
       "aspect": "4:3"
     },
-    "layout": "横竖封使用同一事件的满幅场景 各自重排透视和前中远景 头像账号居中与标题分离 不套人物加票据或方形主图"
+    "layout": "横竖封使用同一事件的满幅场景 各自重排透视和前中远景 头像账号与标题各自选位 不套人物加票据或方形主图"
   },
   "palette_scope": "palette 仅用于账号标识 必要品牌点缀和未设计时的工程预览回退 不能把回退色直接作为正式全片方案 每景颜色按地点 时间 材质 情绪和信息重点设计 不随机换色 主体层次 数值语义与文字对比度优先",
   "npr_visual_language": {
@@ -192,7 +192,7 @@
   "automatic_art_direction": {
     "default": "用户只需提供主题 时长和特殊要求 制作代理在文稿定稿后自主设计事件 分镜 美术与内部制作提示词 不增加逐镜用户审批",
     "reference": "Introducing GPT-6.3 Astra",
-    "continuity": "一次操作进入真实后果，同一物件或数字穿过媒介，声音先行或延续，回到改变了的选择。构图和媒介随题材重想。",
+    "continuity": "参考空间、声音和动作的衔接精度。结构由题材决定。可以追踪一个动作、对照两份记录，也可以停在人物发现真相的瞬间。",
     "fixed": "已认可的完整人物母版及脸发头身比例 服装特征 声线 账号标识 不固定全栏目画法 配色或舞台",
     "visual_forms": [
       "人物剧情",
@@ -204,7 +204,7 @@
       "写实拆解"
     ],
     "style_selection": "按当前信息与叙事需要选择或组合视觉形式 不设固定比例或必须全部出现 整期协调线条 材质 光照与转场 风格切换须解释它如何服务证据 机制或情绪",
-    "designed_per_episode": "每段先写人物意图 阻碍 证据或动作与结果 再设计空间 构图 景别 镜头 对象状态 光色与衔接 不编造历史人物行动",
+    "designed_per_episode": "先明确观众会发现什么 人物戏看意图与阻碍 讲机制看前后状态 讲史实看证据关系 再定镜头与美术 不编造历史人物行动",
     "planning_deliverable": "新制作工程用 direction.json 记录判断依据和逐镜动作 按词时序生成 visual-direction.md 与 src/beats.json 详见 references/directing.md",
     "review_gate": "内部先试开头 核心难镜和结果镜 成片扫描后按实际范围填写 visual-review.json 复核候选和未验证项 记录绑定当前导出",
     "user_input": "仅在题材范围 人物身份 素材访问或特殊要求有实质歧义时询问 日常美术与镜头自主决定 不以逐镜审批替代制作"
@@ -234,6 +234,7 @@
     },
     "series_lookback": 5,
     "hold_seconds": 1,
+    "hold_review": "仅提示复核 可为证据阅读和情绪留白 具体核对见 references/quality.md",
     "remind_seconds": 4,
     "scan_fps": 6,
     "fallback": "优先保留事件与证据 改换可验证的表现手段 缺少原人物母版或声线不得自造替身"
@@ -266,7 +267,7 @@
       "important_bottom": 1548
     },
     "cover_header": {
-      "layout": "当期满幅动态场景开篇 依据竖屏纵深重排前景与远景 居中潘哥头像在上 账号名称在下 1080像素宽的首帧参考账号名字形下沿到主标题字形上沿约80像素留白 以抖音首页缩略图能清楚分开为准 横竖封按各自画幅核对 顶部仅用头像和账号名 主体人物事件和大标题保留",
+      "layout": "当期满幅动态场景开篇 依据竖屏纵深重排前景与远景 潘哥头像下保留账号名 位置按本期构图调整 标题可并排 同列时留约80像素 以抖音首页缩略图能清楚分开为准 横竖封按各自画幅核对 顶部仅用头像和账号名 主体人物事件和大标题保留",
       "avatar": "assets/characters/pan-avatar.png",
       "avatar_top": 320,
       "avatar_size": 101,

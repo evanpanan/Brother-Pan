@@ -13,7 +13,7 @@ from series_review import digest, key as plain, planning
 
 BRIEF = {
     'promise': '观众的疑问、看完能做的判断与结论边界', 'evidence': '原件位置、日期或算例假设',
-    'alternative': '舍弃的另一种开场及原因', 'signature': '本期独有的一幕与收尾回报',
+    'signature': '本期独有的一幕与收尾回报',
     'look': '媒介、材质、用光与切换依据', 'comparison': '对照的近期作品及改法或不可取得的原因',
 }
 FIELDS = {
@@ -21,6 +21,7 @@ FIELDS = {
     'result': '动作留下的可见结果', 'camera': '景别、构图与机位', 'light': '光色理由',
     'bridge': '接下来的视听交接或收束', 'tool': '实现方式',
 }
+TAKE_FIELDS = ('stage', 'camera', 'light', 'tool')
 
 
 def read(path):
@@ -130,9 +131,21 @@ def check_boxes(beat, start, end, scene, brand, fps, notice_ranges=()):
     if cover:
         header = brand['cover_header']
         cx = header.get('center_x', layout['center_x'])
+        if not (layout.get('important_left', 0) <= cx-100 and cx+100 <= layout['important_right']
+                and layout['douyin_top_safe_y'] <= header['avatar_top']
+                and header['name_baseline']+8 <= layout.get('important_bottom',layout['picture_height']-32)):
+            raise ValueError('头像账号超出关键区或侵入平台 UI')
         areas.append(('头像账号',cx-100,header['avatar_top'],cx+100,header['name_baseline']+8,start,end))
-        if 'title' not in boxes or len(boxes['title'])!=4 or boxes['title'][1] < header['name_baseline']+header['title_gap']-8:
-            raise ValueError('首屏标出 title 并为账号名下方留出约80像素')
+        if 'title' not in boxes or len(boxes['title'])!=4:
+            raise ValueError('首屏需标出全程可见的 title')
+        left, top, right, _ = boxes['title']
+        beside = right+gap <= cx-100 or cx+100+gap <= left
+        if not beside and top < header['name_baseline']+header['title_gap']-8:
+            raise ValueError('标题与头像账号须横向错开或在账号下方留出标题间距')
+        if scene['start']+start == 0 and header.get('first_frame_crop'):
+            x0, _, x1, _ = header['first_frame_crop']
+            if min(cx-100,left) < x0 or max(cx+100,right) > x1:
+                raise ValueError('首帧标题与头像账号须在横屏居中4:3裁切范围内')
     for i,(a,x,y,r,b,t,u) in enumerate(areas):
         for c,X,Y,R,B,T,U in areas[:i]:
             if a==c or min(u,U)<=max(t,T):
@@ -226,6 +239,17 @@ def compile_plan(root):
         for i,beat in enumerate(beats):
             code = f'{sid}/{i+1}'
             try:
+                continuing = beat.get('continueShot', False)
+                if type(continuing) is not bool:
+                    raise ValueError('continueShot 应是布尔值')
+                if continuing:
+                    if not cues or cues[-1]['end'] != s['start']+beat['at']:
+                        raise ValueError('续镜必须紧接上一段')
+                    previous = cues[-1]
+                    beat = beat.copy()
+                    for field in TAKE_FIELDS:
+                        if field not in beat or beat[field] == '':
+                            beat[field] = previous[field]
                 missing = [k for k in FIELDS if not filled(beat.get(k))]
                 if missing:
                     raise ValueError('缺少 '+','.join(missing))
@@ -253,7 +277,7 @@ def compile_plan(root):
                         raise ValueError('无声排练的 cue 必须在 hit 帧的字幕里可见')
                 if (z-a)/fps > brand['production']['remind_seconds']:
                     notes.append(code+' 长段检查是否有中间结果和反应，勿循环等词')
-                if cues and cues[-1]['camera']==beat['camera'] and cues[-1]['stage']==beat['stage']:
+                if not continuing and cues and cues[-1]['camera']==beat['camera'] and cues[-1]['stage']==beat['stage']:
                     notes.append(code+' 同场同构图，核对动作接续和新信息')
                 check_boxes(beat,a,z,s,brand,fps,notice_ranges)
                 sound = beat.get('sound')
@@ -262,6 +286,8 @@ def compile_plan(root):
                     raise ValueError('动作音效须写 scene 与 label，段落音乐另设')
                 cues.append(dict(id=code,**({'sound': sound} if sound else {}),start=s['start']+a,hit=s['start']+hit,end=s['start']+z,
                                  speaker=s['speaker'],line=s['text'],cover=beat.get('cover',s['kind']=='hook'),**{k:beat[k] for k in (*FIELDS,'cue','boxes')}))
+                if continuing:
+                    cues[-1]['takeStart'] = previous.get('takeStart', previous['start'])
             except (KeyError,ValueError,TypeError) as exc:
                 errors.append(f'{code} {exc}')
     if errors:
@@ -287,9 +313,12 @@ def write_plan(root):
         lines += ['', '## 近作对照', '', *['- '+hint for hint in nearby], '']
     lines += ['下列镜头与落点用全片帧，关键区附加时段用本轮局部帧，结束帧不含在内。', '']
     lines += [f'- {label}　{plan["brief"][key]}' for key,label in BRIEF.items()]
+    if filled(plan['brief'].get('alternative')):
+        lines.append('- 备选开场与取舍　'+plan['brief']['alternative'])
     lines += ['', '精选创作自检　获得感、惊喜感、表达力、感染力中，本集最突出哪一点？复看成片时在 payoff 记下兑现它的具体台词或动作及时间。']
     for c in cues:
-        lines += ['', f'## {c["id"]}　[{c["start"]}, {c["end"]})　{c["tool"]}', '',
+        take = f"　接续第 {c['takeStart']} 帧开始的长镜头" if 'takeStart' in c else ''
+        lines += ['', f'## {c["id"]}　[{c["start"]}, {c["end"]})　{c["tool"]}{take}', '',
                   f'{c["speaker"]}　{c["line"]}', '',
                   f'在第 {c["hit"]} 帧对准「{c["cue"]}」。{c["goal"]}', '',
                   f'制作指令　{c["stage"]}。{c["camera"]}。{c["light"]}。{c["action"]}。{c["result"]}。{c["bridge"]}。',

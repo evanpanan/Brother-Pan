@@ -6,7 +6,8 @@ import {SceneCover,publishCoverSize} from './library/PublishCover';
 import brand from '../brand.json';
 
 const cover=(layout:keyof typeof publishCoverSize)=>()=> <><EpisodeFonts/>
-  <SceneCover layout={layout} title={lines} colors={colors} account={episode.account}>
+  <SceneCover layout={layout} title={lines} colors={colors} account={episode.account}
+    placement={episode.coverLayouts?.[layout]}>
     <CoverArt layout={layout}/>
   </SceneCover></>;
 const Portrait=cover('portrait'), Landscape=cover('landscape');

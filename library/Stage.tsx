@@ -8,7 +8,7 @@ export type OpeningClock={frame:number;fps:number;fullSeconds?:number;fadeSecond
 type PortraitFrame = {
   height:number; captionTop:number; captionBottom:number; captionWidth:number; nativeArt?:boolean;
   footerBrand?:boolean; pictureHeight?:number; clock?:OpeningClock;
-  coverBrand?:{top:number;size:number;nameY:number;ink?:string};
+  coverBrand?:{x?:number;top:number;size:number;nameY:number;ink?:string};
   openingCaption?:{top:number;bottom:number};
 };
 type Props = {

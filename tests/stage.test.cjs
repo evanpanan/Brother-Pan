@@ -16,7 +16,7 @@ function load(name) {
   return mod.exports;
 }
 const {Stage,footerOpacity}=load('Stage');
-const {PublishCover}=load('PublishCover');
+const {PublishCover,SceneCover}=load('PublishCover');
 const {CoverHeading,fitType}=load('CoverBrand');
 const {EpisodeStage}=load('WideStage');
 const profile=require('../config/brand.json');
@@ -76,8 +76,18 @@ assert.doesNotMatch(episode(200),/platform-reserve|cover-brand/);
 assert.doesNotMatch(episode(200,false,{...profile,body_overlays:{footer_brand:false}}),/footer-brand/);
 assert.throws(()=>episode(250,false,profile,'内容太长'.repeat(9)),/repaginate/);
 assert.match(episode(0,true,profile.portrait),/viewBox="0 0 1080 1920"/);
+const portraitLeft={...profile.portrait,cover_header:{...profile.portrait.cover_header,center_x:180}};
+assert.match(episode(0,true,portraitLeft),/data-account-name="true" x="180"/);
 assert.match(episode(105,false,profile.portrait),/data-role="platform-reserve"[^>]*y="1580"[^>]*height="340"/);
 for(const layout of ['portrait','landscape']){
+  const draw=placement=>render(SceneCover,{layout,title:['谁收钱？'],placement});
+  assert.match(draw(),/data-role="cover-title"/);
+  const side={brandX:170,nameY:220,title:[330,90,990,248]};
+  assert.match(draw(side),/data-account-name="true" x="170"/);
+  assert.match(draw(side),/data-role="cover-title"[^>]*><text x="660"/);
+  assert.throws(()=>draw({...side,brandX:400}),/room/);
+  assert.throws(()=>draw({...side,brandX:30}),/inside/);
+  assert.throws(()=>draw({...side,title:[330,90,990,129]}),/repaginate/);
   const output=render(PublishCover,{layout,title:['赚了利息','还亏钱？'],context:'美元存款',kicker:'算清汇率差'});
   assert.match(output,/data-role="cover-brand"/);
   assert.match(output,/data-role="cover-title"/);

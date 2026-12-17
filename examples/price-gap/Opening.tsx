@@ -186,7 +186,7 @@ export function Art({beat,frame}:Frame){
   const t=frame-beat.hit;
   if(!['buy/1','sell/1','gap/1'].includes(beat.id))throw new Error('Unknown rehearsal shot '+beat.id);
   return <g textAnchor="middle" fontFamily="Head">
-    {beat.id==='buy/1'?<><Backdrop/><g transform={wide?'translate(748 -650) scale(1.15)':undefined}><Buy t={t}/></g></>:
+    {beat.id==='buy/1'?<><Backdrop/><g transform={wide?'translate(724 -493)':undefined}><Buy t={t}/></g></>:
      beat.id==='sell/1'?<><Backdrop blue/><Sell t={t}/></>:<Settle t={t}/>}
   </g>;
 }

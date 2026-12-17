@@ -82,6 +82,23 @@ class Timing(unittest.TestCase):
                     first['boxes']['label'] = bounds
                     direct.check_boxes(first,0,90,data['scenes'][0],read(root/'brand.json'),30)
 
+    def test_title_can_sit_beside_brand_within_thumbnail_crop(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = rehearse(Path(tmp)/'wide')
+            data, _, beats, _ = direct.compile_plan(root)
+            brand = read(root/'brand.json')
+            def place(title):
+                beat = dict(beats[0], boxes=dict(title=title,subject=[320,340,1340,680]))
+                direct.check_boxes(beat,0,90,data['scenes'][0],brand,30)
+            place([660,80,1560,250])
+            with self.assertRaisesRegex(ValueError,'头像账号'):
+                place([635,80,1560,250])
+            with self.assertRaisesRegex(ValueError,'4:3'):
+                place([660,80,1730,250])
+            brand['cover_header']['center_x']=50
+            with self.assertRaisesRegex(ValueError,'平台 UI'):
+                place([660,80,1560,250])
+
     def test_clean_topic_preserves_masters_without_demo_or_speech(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = create(Path(tmp)/'clean', topic='测试本期')
@@ -180,6 +197,44 @@ class Episode(unittest.TestCase):
     def compile(self):
         save(self.path,self.plan)
         return direct.compile_plan(self.root)[2]
+
+    def test_no_compulsory_rejected_pitch_but_existing_notes_survive(self):
+        self.assertNotIn('alternative',direct.BRIEF)
+        self.plan['brief'].pop('alternative',None)
+        self.assertTrue(self.compile())
+        self.plan['brief']['alternative']='试过从结算纸的背面开始'
+        save(self.path,self.plan)
+        direct.write_plan(self.root)
+        self.assertIn('试过从结算纸的背面开始',(self.root/'visual-direction.md').read_text())
+        del self.plan['brief']['evidence']
+        with self.assertRaisesRegex(ValueError,'原件'):
+            self.compile()
+
+    def test_continuous_take_survives_speaker_change_without_reusing_actions(self):
+        for sid in ('sell','gap'):
+            row = self.plan['turns'][sid][0]
+            row['continueShot'] = True
+            for field in direct.TAKE_FIELDS:
+                row.pop(field)
+        sale = self.plan['turns']['sell'][0]
+        sale.update(light='',camera='顺着传送带跟到出钞口')
+        first,second,last = self.compile()
+        self.assertNotIn('takeStart',first)
+        self.assertEqual([second['takeStart'], last['takeStart']],[0,0])
+        self.assertEqual(last['stage'],first['stage'])
+        self.assertEqual(last['light'],first['light'])
+        self.assertEqual(last['camera'],sale['camera'])
+        self.assertEqual([second['speaker'],second['hit'],second['cover']],['M',116,False])
+        self.assertNotIn('stage',sale)
+        sale.pop('action')
+        with self.assertRaisesRegex(ValueError,'缺少 action'):
+            self.compile()
+
+    def test_continuation_needs_previous_shot_and_explicit_boolean(self):
+        for value,error in [(True,'紧接上一段'),('yes','布尔值')]:
+            self.first['continueShot']=value
+            with self.assertRaisesRegex(ValueError,error):
+                self.compile()
 
     def test_storyboard_precedes_actual_art(self):
         save(self.root/'src/scene-kinds.json',[])

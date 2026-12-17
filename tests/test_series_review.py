@@ -72,6 +72,16 @@ class Review(unittest.TestCase):
         self.assertFalse(row['same_script'])
         self.assertTrue(compare_scripts(self.rows,past)[0]['same_script'])
 
+    def test_deliberate_pause_needs_a_focus_and_a_way_out(self):
+        queue=[dict(id='hold-1',time=5,start_seconds=5,end_seconds=7)]
+        row=dict(decision='keep',reason='让人读完限制条件再看误读的后果',
+                 observed_seconds=[5.1,6.85],focus='公告脚注的起息日')
+        self.assertTrue(candidate_errors(queue,{'hold-1':row}))
+        row.update(resume='切回日历核对到账日')
+        self.assertFalse(candidate_errors(queue,{'hold-1':row}))
+        row.update(resume=row['focus'])
+        self.assertTrue(candidate_errors(queue,{'hold-1':row}))
+
     def test_bulk_keep_is_not_evidence(self):
         queue=[dict(id='hold-'+str(i),time=i,start_seconds=i,end_seconds=i+1.2) for i in (1,3)]
         rows={item['id']:dict(decision='keep',reason='等读数') for item in queue}

@@ -315,7 +315,7 @@
       ],
       "origin": "original-code",
       "description": "用全片时钟渐显下方留黑和品牌牌 片头与正文字幕分区",
-      "sha256": "420c71eb1251c560c863dfaa6784751b187ca9ed91bb1628249aff36101d85ce"
+      "sha256": "d4252836d2ba34deebfeb53b55c60e1f91f49b360879feaab636d5000a68b698"
     },
     {
       "id": "caption-policy",
@@ -423,7 +423,7 @@
       ],
       "origin": "original-code",
       "description": "1920×1080全幅舞台 首帧圆形账号标识 标题由本期单独构图 左下品牌渐入 字幕居中 可按工程切回竖屏",
-      "sha256": "5f9d6867003b87b968d209c059844f6fb8b76c780a4ad57edeeb8a5d2912a8fc"
+      "sha256": "aef3685bcb099e9c7db8a2efe37a8856940b33aba09baca9dcb59061882bd4d4"
     },
     {
       "id": "rebound-path",
@@ -690,7 +690,7 @@
       ],
       "origin": "original-code",
       "description": "SceneCover 供新片按原生画幅绘制满幅场景，保留旧版 PublishCover 兼容历史工程。",
-      "sha256": "1627d53a595e1ce96f8f1f7edebdbdcfd12b17cd416e365143fa3be7cee9ca08"
+      "sha256": "4b7f8d0bd27c9e4155226e4c9c9d0cb84c2f44d69623a69d6202348ab980f715"
     },
     {
       "id": "newspaper-bicycle",

@@ -180,7 +180,7 @@ def check_score(log, duration, valid, config):
 
 
 def candidate_errors(queue, candidates):
-    """Tie each disputed hold to a visible change inside that interval."""
+    """Review subtle action or a deliberate reading/reaction pause, interval by interval."""
     errors=[]
     if not isinstance(candidates, dict):
         return ['candidates 应按本次扫描的候选编号逐项填写']
@@ -205,13 +205,15 @@ def candidate_errors(queue, candidates):
         if not (isinstance(times,list) and len(times)==2 and all(type(t) in (int,float) for t in times)
                 and item['start_seconds'] <= times[0] < times[1] < item['end_seconds']):
             errors.append(f'{code} 需本区间内两处实际观察时间')
-        states=(row.get('before'),row.get('after'))
+        pause = 'focus' in row or 'resume' in row
+        states = (row.get('focus'),row.get('resume')) if pause else (row.get('before'),row.get('after'))
         if not all(filled(s) and normalized(s) for s in states) or normalized(states[0])==normalized(states[1]):
-            errors.append(f'{code} 需可见的主体变化，实际停滞请返修')
+            errors.append(f'{code} 需写清停留时具体看什么及接下来如何推进' if pause
+                          else f'{code} 需可见的主体变化，实际停滞请返修')
         else:
             pair=tuple(map(normalized,states))
             if pair in seen:
-                errors.append(f'{code} 与 {seen[pair]} 复用相同前后状态，须检查原片')
+                errors.append(f'{code} 与 {seen[pair]} 复用相同观察记录，须检查原片')
             seen[pair]=code
         reason=normalized(row['reason'])
         if reason in seen:

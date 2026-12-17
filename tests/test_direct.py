@@ -247,14 +247,29 @@ class Episode(unittest.TestCase):
         self.timeline['audio']='test.wav'
         take=self.root/'public/test.wav'
         take.write_bytes(b'test input')
+        self.timeline['narrationSha256']=digest(take)
         for s in self.timeline['scenes']:
+            s['voiceProvider']='edge-tts'
+            s['voiceId']={'M':'zh-CN-YunjianNeural','F':'zh-CN-XiaoxiaoNeural'}[s['speaker']]
             s['wordTimings']=[dict(text=self.plan['turns'][s['sceneId']][0]['cue'],startMs=500)]
         save(self.root/'src/episode.json',self.timeline)
         self.plan['inputs']=direct.inputs(self.root,self.timeline)
         self.assertEqual([b['hit'] for b in self.compile()],[15,105,183])
         self.assertIn('00:00:03,867',expected_srt(self.timeline))
+        turn = self.timeline['scenes'][0]
+        original = turn.pop('voiceId')
+        for changed in [None, 'zm_yunjian', 'zh-CN-XiaoxiaoNeural' if turn['speaker']=='M' else 'zh-CN-YunjianNeural']:
+            if changed:
+                turn['voiceId'] = changed
+            save(self.root/'src/episode.json',self.timeline)
+            self.assertTrue(any('声线记录' in x for x in audit(self.root)['errors']))
+        turn['voiceId'] = original
+        save(self.root/'src/episode.json',self.timeline)
         take.write_bytes(b'new take')
         with self.assertRaisesRegex(ValueError,'已变化'):
+            self.compile()
+        self.plan['inputs']=direct.inputs(self.root,self.timeline)
+        with self.assertRaisesRegex(ValueError, '配音干声'):
             self.compile()
 
     def test_release_requires_review_and_rejects_stale_video(self):

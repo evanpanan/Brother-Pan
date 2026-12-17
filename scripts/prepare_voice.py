@@ -12,7 +12,7 @@ import unicodedata
 import tempfile
 from contextlib import contextmanager
 from pathlib import Path
-from local_narration import LocalNarrator
+from voice_identity import voice_choice, track_hash
 from caption_rules import clean_caption
 
 
@@ -84,14 +84,6 @@ def manual_caps(cues, source, duration):
     return result
 
 
-def voice_choice(row, config):
-    choice = config['voices']['male' if row['speaker'] == 'M' else 'female']
-    provider = choice.get('provider', 'edge-tts')
-    if provider not in {'kokoro', 'edge-tts'}:
-        raise ValueError(f"不支持的配音服务 {provider}（{choice['id']}）")
-    return provider, choice
-
-
 async def edge_take(text, choice, rate, mp3, meta):
     import edge_tts
     for attempt in range(2):
@@ -112,7 +104,7 @@ async def edge_take(text, choice, rate, mp3, meta):
             return
         except Exception as exc:
             if attempt:
-                raise RuntimeError(f"无法生成 Edge 声线 {choice['id']}。检查网络或使用已授权的 audioFile。") from exc
+                raise RuntimeError(f"无法生成 Edge 声线 {choice['id']}。保留已合成轮次，核对网络和授权后仅重试原声线，禁止替配。") from exc
             await asyncio.sleep(1)
 
 
@@ -200,15 +192,15 @@ def project_lock(path):
         yield
 
 
-async def produce(project, model=None, voices=None, align_model='small'):
+async def produce(project):
     project = Path(project).resolve()
     cache = project / 'voice-cache'
     cache.mkdir(exist_ok=True)
     with project_lock(cache/'writer.lock'):
-        await build(project, cache, model, voices, align_model)
+        await build(project, cache)
 
 
-async def build(project, cache, model, voices, align_model):
+async def build(project, cache):
     narration = project / 'public/narration.wav'
     config = json.loads((project / 'brand.json').read_text())
     rows = json.loads((project / 'script.json').read_text())
@@ -223,49 +215,22 @@ async def build(project, cache, model, voices, align_model):
         raise ValueError(problem)
     fps = episode.get('fps', 30)
     cursor, scenes, listing, srt = 0, [], [], []
-    local = None
+    # Validate both speakers before contacting the service for any turn.
+    cast = [voice_choice(row, config) for row in rows]
     with tempfile.TemporaryDirectory(dir=cache) as temp:
         stage = Path(temp)
         for i, row in enumerate(rows):
-            provider, choice = voice_choice(row, config)
+            provider, choice = cast[i]
             display = row['text']
             text = pronunciation_text(row.get('ttsText', display), config)
-            timings = None
-            if row.get('audioFile'):
-                take = (project / row['audioFile']).resolve()
-                if take == narration.resolve():
-                    raise ValueError('public/narration.wav 是合成输出。请先复制原始录音到 recordings/ 再作为 audioFile 使用。')
-                if not take.is_relative_to(project) or not take.is_file():
-                    raise ValueError('audioFile 必须是本期工程中的录音')
-                if 'captionCues' not in row:
-                    raise ValueError('导入录音请同时提供已核对的 captionCues')
-            elif provider == 'kokoro':
-                if local is None:
-                    local = LocalNarrator(model, voices, align_model)
-                speed = float(row.get('speed', choice['speed']))
-                key = voice_key(text, choice['id'], speed, ['kokoro-v1', local.model_key])
-                take = cache / f'{key}.wav'
-                if not take.is_file():
-                    local.speak(text, choice, speed, stage/'new.wav')
-                    (stage/'new.wav').replace(take)
-                if 'captionCues' not in row:
-                    align_key = voice_key(key, display, str(align_model), 'acoustic-align-v1')
-                    meta = cache / f'{align_key}.json'
-                    if not meta.exists():
-                        timings = local.align(take, display)
-                        (stage/'new.json').write_text(json.dumps(timings, ensure_ascii=False))
-                        (stage/'new.json').replace(meta)
-                    else:
-                        timings = json.loads(meta.read_text())
-            else:
-                rate = row.get('rate', config['voices']['hook_rate'] if row.get('kind') == 'hook' and row['speaker']=='M' else choice['rate'])
-                key = voice_key(text, choice['id'], rate, choice['pitch'])
-                take, meta = cache / f'{key}.mp3', cache / f'{key}.json'
-                if not (take.exists() and take.stat().st_size and meta.exists()):
-                    await edge_take(text, choice, rate, stage/'new.mp3', stage/'new.json')
-                    (stage/'new.mp3').replace(take)
-                    (stage/'new.json').replace(meta)
-                timings = json.loads(meta.read_text())
+            rate = row.get('rate', config['voices']['hook_rate'] if row.get('kind') == 'hook' and row['speaker']=='M' else choice['rate'])
+            key = voice_key(text, choice['id'], rate, choice['pitch'])
+            take, meta = cache / f'{key}.mp3', cache / f'{key}.json'
+            if not (take.exists() and take.stat().st_size and meta.exists()):
+                await edge_take(text, choice, rate, stage/'new.mp3', stage/'new.json')
+                (stage/'new.mp3').replace(take)
+                (stage/'new.json').replace(meta)
+            timings = json.loads(meta.read_text())
 
             raw = stage/'turn.wav'
             subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(take), '-ar', '48000',
@@ -274,7 +239,7 @@ async def build(project, cache, model, voices, align_model):
             if 'captionCues' in row:
                 caps = manual_caps(row['captionCues'], display, duration_ms)
             else:
-                spoken = display if provider == 'kokoro' else text
+                spoken = text
                 if len(normalized(spoken)) != len(normalized(display)):
                     raise ValueError('变长 Edge 读音覆盖请提供 captionCues，保留正确的屏显原文')
                 caps = pages(timings, display, config['captions']['max_chars'], spoken_source=spoken)
@@ -302,7 +267,8 @@ async def build(project, cache, model, voices, align_model):
                 if word['text'].strip()
                 and 0 <= word['startMs'] < min(duration_ms, word['endMs'])
             ]
-            scenes.append(dict(row, sceneId=row.get('sceneId', f'scene-{i:03}'), start=cursor,
+            scenes.append(dict(row, voiceProvider=provider, voiceId=choice['id'],
+                               sceneId=row.get('sceneId', f'scene-{i:03}'), start=cursor,
                                frames=frames, caps=caps, voicedMs=voiced, wordTimings=word_timings,
                                mouthOpen=mouth[:frames]+[0]*(frames-len(mouth))))
             cursor += frames
@@ -313,7 +279,7 @@ async def build(project, cache, model, voices, align_model):
                         str(listing_path), '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', '-ar',
                         '48000', str(stage/'narration.wav')], check=True)
         episode.update(scenes=scenes, audio='narration.wav', sound='narration-generated',
-                       syntheticVoice=any(not row.get('audioFile') for row in rows))
+                       syntheticVoice=True, narrationSha256=track_hash(stage/'narration.wav'))
         (stage/'episode.json').write_text(json.dumps(episode, ensure_ascii=False, indent=2) + '\n')
         (stage/'captions.srt').write_text('\n'.join(srt))
         (project/'outputs').mkdir(exist_ok=True)
@@ -326,8 +292,5 @@ async def build(project, cache, model, voices, align_model):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--project', type=Path, required=True)
-    parser.add_argument('--kokoro-model', default=os.environ.get('KOKORO_MODEL'))
-    parser.add_argument('--kokoro-voices', default=os.environ.get('KOKORO_VOICES'))
-    parser.add_argument('--align-model', default=os.environ.get('WHISPER_ALIGN_MODEL', 'small'))
     args = parser.parse_args()
-    asyncio.run(produce(args.project, args.kokoro_model, args.kokoro_voices, args.align_model))
+    asyncio.run(produce(args.project))

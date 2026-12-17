@@ -5,6 +5,7 @@ import hashlib
 import json
 import re
 from pathlib import Path
+from voice_identity import CAST, voice_choice
 
 ROOT = Path(__file__).resolve().parents[1]
 SKIP = {'.git', 'node_modules', '__pycache__', '.venv', 'outputs', 'rendered', '.generated', 'voice-cache', '.local'}
@@ -40,6 +41,13 @@ def check(root=ROOT):
     for key in ('first_result_seconds', 'gap_review_ms', 'number_review_count'):
         if type(audience.get(key)) is not int or audience[key] <= 0:
             errors.append(f'invalid audience review threshold: {key}')
+    if brand['voices'].get('allow_fallback') is not False:
+        errors.append('voices.allow_fallback must be false')
+    for speaker in CAST:
+        try:
+            voice_choice({'speaker': speaker}, brand)
+        except ValueError as exc:
+            errors.append(str(exc))
     pacing = brand['voices'].get('dialogue', {})
     for key in ('same_ms', 'switch_ms', 'question_ms', 'tail_ms'):
         if type(pacing.get(key)) is not int or pacing[key] < 0:

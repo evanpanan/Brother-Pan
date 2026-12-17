@@ -3,7 +3,7 @@
   "account": "华尔街潘哥",
   "male_host": "潘哥",
   "female_host": "小辣",
-  "updated": "2026-12-16",
+  "updated": "2026-12-17",
   "format": {
     "width": 1920,
     "height": 1080,
@@ -65,6 +65,7 @@
       "pacing_note": "用完整问答试听 检查重音 语尾和接话"
     },
     "female": {
+      "name": "晓晓",
       "id": "zh-CN-XiaoxiaoNeural",
       "rate": "+11%",
       "pitch": "+2Hz",
@@ -77,7 +78,8 @@
       "question_ms": 185,
       "tail_ms": 120
     },
-    "availability": "云健和晓晓都通过 Edge 在线生成 也可导入各自已授权录音"
+    "allow_fallback": false,
+    "availability": "仅微软云健和晓晓 同一台词与参数可复用对应的微软原声缓存 服务或授权不可用时保留工程并报告 禁止本地替配"
   },
   "captions": {
     "remove_sentence_punctuation": true,

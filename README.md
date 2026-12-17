@@ -100,14 +100,14 @@ python3 scripts/new_episode.py --topic "美元存款赚了利息，换回人民�
 
 ### 2. 让画面跟着实际对白走
 
-先按[配音指南](references/voice-setup.md)核对声音和授权。默认在线合成会把对应台词发送给微软语音服务。也可逐轮导入已获授权的录音和校对过的字幕时间码。已有合适的录音和时序时直接沿用。
+先按[配音指南](references/voice-setup.md)核对声音和授权。仅将获准的口播台词交给微软语音服务。潘哥只用云健，小辣只用晓晓。原声缓存按台词和声线参数复用。缺少授权或服务不可用时保留进度并报告，禁止改用本地语音。
 
 ```bash
 uv run --python 3.12 --with edge-tts==7.3.1 python "$SKILL/scripts/prepare_voice.py" --project .
 python3 tools/direct.py init
 ```
 
-配音生成 `public/narration.wav`、`outputs/captions.srt`，并更新 `src/episode.json`。口播稿保留自然标点，显示字幕和 SRT 去句读，保留问号、小数点、正负号和百分号等数值含义。
+配音生成 `public/narration.wav`、`outputs/captions.srt`，并在 `src/episode.json` 记录逐轮声线和干声文件校验值。口播稿保留自然标点，显示字幕和 SRT 去句读，保留问号、小数点、正负号和百分号等数值含义。
 
 填好 `direction.json` 再执行 `npm run plan`。每轮对白可拆多镜，每镜写明谁做了什么、发生了什么变化、观众要看到哪条证据、哪一个词对应哪个动作。还要标出构图、光色、衔接、工具和关键部位的运动范围。
 

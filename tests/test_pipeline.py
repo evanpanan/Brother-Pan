@@ -4,6 +4,7 @@ import json
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -66,12 +67,38 @@ class Captions(unittest.TestCase):
         with self.assertRaises(ValueError):
             pronunciation_text('行情', {'pronunciation':{'same_length_substitutions':{'行情':'háng qíng'}}})
 
-    def test_kokoro_is_not_sent_to_edge_or_silently_substituted(self):
-        config={'voices':{'male':{'provider':'kokoro','id':'zm_yunxi'}}}
-        provider, male = voice_choice({'speaker':'M'},config)
-        self.assertEqual((provider,male['id']), ('kokoro','zm_yunxi'))
-        legacy = {'voices':{'male':{'id':'legacy-edge'}}}
-        self.assertEqual(voice_choice({'speaker':'M'}, legacy)[0], 'edge-tts')
+    def test_only_microsoft_host_pair_is_accepted(self):
+        config = json.loads((ROOT/'config/brand.json').read_text())
+        for speaker, expected in [('M', 'zh-CN-YunjianNeural'), ('F', 'zh-CN-XiaoxiaoNeural')]:
+            provider, voice = voice_choice({'speaker':speaker}, config)
+            self.assertEqual((provider, voice['id']), ('edge-tts', expected))
+        for provider, voice in [('kokoro','zm_yunjian'), ('kokoro','zh-CN-YunjianNeural'),
+                                ('edge-tts','zh-CN-XiaoxiaoNeural'), ('edge-tts','zm_yunjian'),
+                                (None, 'zh-CN-YunjianNeural')]:
+            with self.subTest(provider=provider, voice=voice), self.assertRaisesRegex(ValueError,'仅允许微软'):
+                voice_choice({'speaker':'M'}, {'voices':{'male':{'provider':provider,'id':voice}}})
+        with self.assertRaisesRegex(ValueError,'audioFile'):
+            voice_choice(dict(speaker='F',audioFile='recordings/dub.wav'),config)
+
+    def test_check_all_turns_before_sending_any_and_leave_original_on_failure(self):
+        from prepare_voice import produce
+        with tempfile.TemporaryDirectory() as tmp:
+            project = create(Path(tmp) / 'work', topic='双人配音')
+            voice = project/'public/narration.wav'
+            voice.write_bytes(b'unchanged')
+            script = project/'script.json'
+            rows = [dict(speaker='M', text='谁卖了？'), dict(speaker='F', text='我来查。')]
+            script.write_text(json.dumps([rows[0], dict(rows[1],audioFile='recordings/dub.wav')]))
+            with patch('prepare_voice.edge_take',side_effect=RuntimeError('offline')) as invoke:
+                with self.assertRaisesRegex(ValueError,'audioFile'):
+                    asyncio.run(produce(project))
+                invoke.assert_not_called()
+                script.write_text(json.dumps(rows))
+                with self.assertRaisesRegex(RuntimeError,'offline'):
+                    asyncio.run(produce(project))
+                self.assertEqual(invoke.call_count, 1)
+            self.assertEqual(voice.read_bytes(), b'unchanged')
+            self.assertFalse((project/'outputs/captions.srt').exists())
 
     def test_reaction_and_caption_overrides(self):
         a = {'text':'真的吗？','speaker':'F'}

@@ -6,6 +6,7 @@ import json
 import math
 from pathlib import Path
 from caption_rules import clean_caption
+from voice_identity import voice_errors
 
 
 def closing_issue(scenes, config, override=None):
@@ -46,6 +47,7 @@ def audit(project, *, check_renderers=True):
         if (Path(name).name != name or not path.is_file() or
                 hashlib.sha256(path.read_bytes()).hexdigest() != expected):
             errors.append(f'人物素材缺失或与本期定妆不符，请恢复 public/{name}，新姿势另存文件')
+    errors.extend(voice_errors(project, brand, data))
     if brand and data.get('audio'):
         problem = closing_issue(scenes, brand, data.get('endingOverride'))
         if problem:

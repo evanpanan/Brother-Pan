@@ -7,7 +7,7 @@ import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-QUALITY_TOOLS = ('footage.py', 'proof_sheet.py', 'direct.py', 'review_episode.py', 'series_review.py', 'audit_episode.py', 'caption_rules.py',
+QUALITY_TOOLS = ('voice_identity.py', 'footage.py', 'proof_sheet.py', 'direct.py', 'review_episode.py', 'series_review.py', 'audit_episode.py', 'caption_rules.py',
                  'check_repeated_picture.py', 'check_portrait_stability.py', 'check_static_picture.py', 'verify_export.py')
 AUDIO_TOOLS = ('episode_sound.py', 'sound_cues.py', 'mix_sound_cues.py')
 

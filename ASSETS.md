@@ -32,3 +32,5 @@
 `library/motion/` 为选择性改编的文字/镜头/遮罩组件，含花叔 huashu-art-motion 的 MIT 代码适配；来源与保留的完整许可见 [NOTICE](library/motion/NOTICE.md)。未引入上游示范角色、视频、声音、字体或原图。该部分不得标成无上游来源的原创。
 
 [分时走势折叠成日线](library/scenes/IntradayFold.tsx)是原创 React SVG 组件，依赖项目已有的 JSX 运行时。给 `points` 传入按时间严格递增的时间与价格数对，`min` 与 `max` 须覆盖整段行情。将 `until` 从 0 推进到 1，再用 `fold` 从 0 到 1 把走过的路径压成一根普通蜡烛。比较两条路径时固定纵轴和时窗。图形从左上角起算，`width` 与 `height` 外另留至少两倍 `weight` 的游标空间，价格标签、标题和字幕单独留位。原始分时须有来源，假设路径须明示模拟。已有日线数据可用 CandleReplay，不能把它当作分时来源。
+
+[英镑筹码](assets/illustrations/sterling-token.png)由本栏目用 Blender 建模与渲染，透明画布 756 × 756。用于区分币种和展示换汇去向，数量无面额含义。用到真实历史价格时另标出处。

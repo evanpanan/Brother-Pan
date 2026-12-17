@@ -1345,6 +1345,23 @@
       "origin": "original-code",
       "description": "900×580 电子台秤。受力进度 0 至 1 驱动秤盘和物件一同下沉，物件以托盘中心为原点，建议宽度不超过 760，顶部另留物件高度。React useId 隔离多实例，字体 Head。读数最多七字，由使用者提供和核实。亮灯只代表稳定。",
       "sha256": "d483770876ff33bcfcd57364b1fc99d9b3e9628a401e45b9ad2248976e2e95d1"
+    },
+    {
+      "id": "sterling-token",
+      "path": "assets/illustrations/sterling-token.png",
+      "kind": "illustration",
+      "tags": [
+        "英镑",
+        "汇率",
+        "外汇",
+        "GBP",
+        "筹码",
+        "英伦",
+        "三维"
+      ],
+      "origin": "original-generated",
+      "description": "原创 Blender 建模渲染的蓝釉金边英镑符号筹码，透明 756×756，用于讲解外汇交易、英镑计价和风险传递。无面额，无人物，不能用作英国流通硬币实拍或历史成交证明。",
+      "sha256": "2995e9636edb14775428b5081b5f77dc99088aecd0706322a509ef5d5322d01a"
     }
   ]
 }

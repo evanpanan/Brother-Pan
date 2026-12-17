@@ -84,4 +84,23 @@ for(const layout of ['portrait','landscape']){
   assert.match(output,/data-role="cover-subject"[^>]*clip-path="url\(#subject-/);
   assert.doesNotMatch(output,/lengthAdjust=/);
 }
+{
+  const {WeighScale}=load('scenes/WeighScale');
+  const drawScale=props=>renderToStaticMarkup(React.createElement('svg',null,React.createElement(WeighScale,props)));
+  const empty=drawScale({});
+  assert.match(empty,/translate\(450 132\)/);
+  assert.match(empty,/>—<\/text>/);
+  const loaded=drawScale({load:1,readout:'实测克重',confirmed:true,
+    children:React.createElement('title',null,'物品')});
+  assert.match(loaded,/translate\(450 152\).*<title>物品<\/title><\/g>/);
+  assert.match(loaded,/>实测克重<\/text>/);
+  assert.match(loaded,/#6afbd4/);
+  assert.match(drawScale({load:.5}),/translate\(450 142\)/);
+  for(const load of [-.01,1.1,NaN,Infinity])assert.throws(()=>drawScale({load}),RangeError);
+  assert.throws(()=>drawScale({readout:'超过七个汉字长度'}),RangeError);
+  const pair=renderToStaticMarkup(React.createElement('svg',null,React.createElement(WeighScale),React.createElement(WeighScale)));
+  const ids=Array.from(pair.matchAll(/<linearGradient id="([^"]+)"/g),m=>m[1]);
+  assert.equal(new Set(ids).size,4);
+  for(const id of ids)assert.ok(pair.includes('url(#'+id+')'));
+}
 console.log('Landscape & portrait: global intro timing, footer fade, avatar mask, caption slots, readable typesize and isolated cover art passed.');

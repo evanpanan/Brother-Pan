@@ -1330,6 +1330,21 @@
       "origin": "original-code",
       "description": "中心定位的机械报价翻牌。按进度只翻出已给的两种结果，价格、股数和状态均可用。使用场景的 Head 字体，面板外留 18px，单行标签须实测。",
       "sha256": "a4c523b6adf324cdc0458517817b71cb157cd2a3e0adf5dadbcce931fd5c5197"
+    },
+    {
+      "id": "weigh-scale",
+      "path": "library/scenes/WeighScale.tsx",
+      "kind": "component",
+      "tags": [
+        "台秤",
+        "称重",
+        "称量",
+        "验货",
+        "实重"
+      ],
+      "origin": "original-code",
+      "description": "900×580 电子台秤。受力进度 0 至 1 驱动秤盘和物件一同下沉，物件以托盘中心为原点，建议宽度不超过 760，顶部另留物件高度。React useId 隔离多实例，字体 Head。读数最多七字，由使用者提供和核实。亮灯只代表稳定。",
+      "sha256": "d483770876ff33bcfcd57364b1fc99d9b3e9628a401e45b9ad2248976e2e95d1"
     }
   ]
 }

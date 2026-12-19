@@ -1393,6 +1393,39 @@
       "origin": "original-generated",
       "description": "铜金经线与蓝绿色海洋的桌面地球仪。Blender 原创建模与渲染，陆地轮廓据 Natural Earth 1:110m 公有领域数据 https://www.naturalearthdata.com/about/terms-of-use/ 。透明 984×984 PNG，含底座，无文字，等比放在画面侧边，另留标题空间。用于交代全球范围，弧线仅作造型，不表示真实航线或资金路径。单帧不可替代运动镜头。",
       "sha256": "9437a982b51ba5e46e2864bfa302dcdeb7349dbaacdbfdd5d50941f602a9d118"
+    },
+    {
+      "id": "marigold-metro",
+      "path": "assets/illustrations/marigold-metro.png",
+      "kind": "illustration",
+      "tags": [
+        "列车",
+        "轨道交通",
+        "电车",
+        "地铁",
+        "通勤",
+        "进站",
+        "城市"
+      ],
+      "origin": "original-generated",
+      "description": "原创 Blender 三维电车。橙黄色车身与青色车窗，车头朝右，车号 100 为虚构线路标识。透明 1024×1024，轮对完整。适合交代出行和路线的局部场景。保留前方空间，避免镜像数字或单图代替行驶。",
+      "sha256": "c756232195944a2e476256b051215fbf9dfeaa304614eb856de350afab633e90"
+    },
+    {
+      "id": "trade-switches",
+      "path": "assets/illustrations/trade-switches.png",
+      "kind": "illustration",
+      "tags": [
+        "买入",
+        "卖出",
+        "交易键盘",
+        "买卖",
+        "按键",
+        "下单"
+      ],
+      "origin": "original-generated",
+      "description": "原创 Blender 交易键盘双键。透明 1024×1024，左橙 SELL，右青 BUY。用于对照下单方向，不代表特定券商或证券涨跌配色。保留英文键面，空白处另排中文说明，动作段应另制按压行程。",
+      "sha256": "00fa04dcf81750e9c068f79cdf739051793c90ef12d9ffeb9c0f916f143c98b8"
     }
   ]
 }

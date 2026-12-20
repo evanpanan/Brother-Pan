@@ -1471,6 +1471,36 @@
       "origin": "original-generated",
       "description": "原创 Blender 黄铜双铃桌钟，透明 840×840。用于时间压力或期限叙事，指针方位仅为示意。保留双铃、底脚与完整轮廓，时间文字另排。",
       "sha256": "eaabdb84c57c960475eb70aab3aa9f43a4a6468b95f75d0dfc95caa80e5f522e"
+    },
+    {
+      "id": "chicane-racer",
+      "path": "assets/illustrations/chicane-racer.png",
+      "kind": "illustration",
+      "tags": [
+        "赛车",
+        "赛道",
+        "竞速",
+        "终点",
+        "预期"
+      ],
+      "origin": "original-generated",
+      "description": "原创 Blender 开轮式赛车，1080×1080 透明，车头朝画面右下。适合价格与预期的竞速示意。留出车头方向的制动空间，标签放在轮廓外面。",
+      "sha256": "653c9f405748d7effc7c46f05043aba4e9a07d01982cb111b7c179137c58877f"
+    },
+    {
+      "id": "gpu-exploded",
+      "path": "assets/illustrations/gpu-exploded.png",
+      "kind": "illustration",
+      "tags": [
+        "芯片",
+        "封装",
+        "拆解",
+        "结构",
+        "半导体"
+      ],
+      "origin": "original-generated",
+      "description": "原创 Blender 芯片封装分解示意，1080×1080 透明。上下留空展示分层关系，不代表特定型号或工程比例，标注放在侧边。",
+      "sha256": "ca8f90e0646211581d81567cc21ebc69ccc979b4b72249117723db9089ab5f4d"
     }
   ]
 }

@@ -1426,6 +1426,51 @@
       "origin": "original-generated",
       "description": "原创 Blender 交易键盘双键。透明 1024×1024，左橙 SELL，右青 BUY。用于对照下单方向，不代表特定券商或证券涨跌配色。保留英文键面，空白处另排中文说明，动作段应另制按压行程。",
       "sha256": "00fa04dcf81750e9c068f79cdf739051793c90ef12d9ffeb9c0f916f143c98b8"
+    },
+    {
+      "id": "mortgage-house",
+      "path": "assets/illustrations/mortgage-house.png",
+      "kind": "illustration",
+      "tags": [
+        "房贷",
+        "房屋",
+        "次贷",
+        "抵押贷款",
+        "证券分层"
+      ],
+      "origin": "original-generated",
+      "description": "原创 Blender 三维住宅微缩模型，红瓦和四层债权。透明 960×960，适合讲解房贷打包，不暗示真实分层数。给屋檐、树梢和底层两侧留白，说明文字放主体之外。",
+      "sha256": "8e137ae6218abf72036270c2a9929ee5a632ed8156113b5a9642b485d05ccf1d"
+    },
+    {
+      "id": "amber-inbox",
+      "path": "assets/illustrations/amber-inbox.png",
+      "kind": "illustration",
+      "tags": [
+        "电子邮件",
+        "收件箱",
+        "台式机",
+        "信封",
+        "键盘"
+      ],
+      "origin": "original-generated",
+      "description": "原创 Blender 复古办公电脑，琥珀信封与完整键盘。透明 832×832，适用于收信或寄信的情境示意，无界面截图与个人信息。为信封飞出预留上方空间。",
+      "sha256": "c3cd3aa83cfc6155af92a80db942ab1d6f7cf5cb4acd7b6ea5547a5bc6d80ba4"
+    },
+    {
+      "id": "brass-bell-clock",
+      "path": "assets/illustrations/brass-bell-clock.png",
+      "kind": "illustration",
+      "tags": [
+        "机械钟",
+        "闹钟",
+        "风险",
+        "时限",
+        "倒计时"
+      ],
+      "origin": "original-generated",
+      "description": "原创 Blender 黄铜双铃桌钟，透明 840×840。用于时间压力或期限叙事，指针方位仅为示意。保留双铃、底脚与完整轮廓，时间文字另排。",
+      "sha256": "eaabdb84c57c960475eb70aab3aa9f43a4a6468b95f75d0dfc95caa80e5f522e"
     }
   ]
 }

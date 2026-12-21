@@ -1501,6 +1501,51 @@
       "origin": "original-generated",
       "description": "原创 Blender 芯片封装分解示意，1080×1080 透明。上下留空展示分层关系，不代表特定型号或工程比例，标注放在侧边。",
       "sha256": "ca8f90e0646211581d81567cc21ebc69ccc979b4b72249117723db9089ab5f4d"
+    },
+    {
+      "id": "rotary-telephone",
+      "path": "assets/illustrations/rotary-telephone.png",
+      "kind": "illustration",
+      "tags": [
+        "老式电话",
+        "电话会",
+        "通信",
+        "转盘",
+        "听筒"
+      ],
+      "origin": "original-generated",
+      "description": "原创 Blender 朱红转盘电话，1040×1040 透明。听筒与支架分离。预留两侧听筒、左侧弹簧线和底脚空间，拨盘仅为示意。",
+      "sha256": "f64dc261e2cbffd211fff34ef13336d3cf4cdcd73ae40b39d97dfca16711eaeb"
+    },
+    {
+      "id": "broadcast-microphone",
+      "path": "assets/illustrations/broadcast-microphone.png",
+      "kind": "illustration",
+      "tags": [
+        "话筒",
+        "录音",
+        "财报电话会",
+        "电台",
+        "麦克风"
+      ],
+      "origin": "original-generated",
+      "description": "原创 Blender 立式话筒，960×960 透明。正面金属格栅，适合广播和信息披露段落。保留底座完整，在左右留白区标明录音或转述。",
+      "sha256": "d6d721ccc884f36c0c0b8507335089a7806700804204cdd0e30ae7a51efec58e"
+    },
+    {
+      "id": "server-trays",
+      "path": "assets/illustrations/server-trays.png",
+      "kind": "illustration",
+      "tags": [
+        "云计算",
+        "服务器",
+        "存储",
+        "机架",
+        "硬盘"
+      ],
+      "origin": "original-generated",
+      "description": "原创 Blender 服务器托盘，960×960 透明。下部两只托盘向画面左前抽出，侧面留出引线空间，适合云服务或存储示意，不对应具体产品。",
+      "sha256": "3c663c52db214ff5db660ac2a9bd63ca25f7838ecd8495fcc402a2987de936b6"
     }
   ]
 }

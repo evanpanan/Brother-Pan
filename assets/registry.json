@@ -1546,6 +1546,23 @@
       "origin": "original-generated",
       "description": "原创 Blender 服务器托盘，960×960 透明。下部两只托盘向画面左前抽出，侧面留出引线空间，适合云服务或存储示意，不对应具体产品。",
       "sha256": "3c663c52db214ff5db660ac2a9bd63ca25f7838ecd8495fcc402a2987de936b6"
+    },
+    {
+      "id": "coaster-rails",
+      "path": "library/motion/CoasterRails.tsx",
+      "kind": "code",
+      "tags": [
+        "过山车",
+        "灯带",
+        "轨道",
+        "曲线",
+        "桁架",
+        "切线",
+        "游乐园"
+      ],
+      "origin": "original-code",
+      "description": "自定义高度曲线生成钢轨、桁架和跑灯，railAngle 共用相同曲线求车辆倾角。使用连续缓弯和像素单位，轨道下至少留桁架深度加46像素，车辆及支撑柱另留空间。只依赖 React SVG，不含固定场面。",
+      "sha256": "75422ba5c806f045f4c77056e9182b2ea3d21a037c3afca0812c9648efdffa2b"
     }
   ]
 }

@@ -1563,6 +1563,43 @@
       "origin": "original-code",
       "description": "自定义高度曲线生成钢轨、桁架和跑灯，railAngle 共用相同曲线求车辆倾角。使用连续缓弯和像素单位，轨道下至少留桁架深度加46像素，车辆及支撑柱另留空间。只依赖 React SVG，不含固定场面。",
       "sha256": "75422ba5c806f045f4c77056e9182b2ea3d21a037c3afca0812c9648efdffa2b"
+    },
+    {
+      "id": "duet-original-acting",
+      "path": "library/hosts/Duet.tsx",
+      "kind": "component",
+      "tags": [
+        "潘哥",
+        "小辣",
+        "手势",
+        "肘腕",
+        "表演",
+        "原画",
+        "击掌"
+      ],
+      "origin": "original-code",
+      "description": "沿用原版头脸、衣领、标记的半身表演，双臂固定长度，手腕目标驱动手肘和袖口，目光与表情独立。依赖两张 1254 母版。适用原机位，见 ASSETS.md。",
+      "sha256": "eed0ae371b74fffd10a113af01b536a24171dd0f4ec188a7fe1768f4ee3c549f"
+    },
+    {
+      "id": "duet-gesture-book",
+      "path": "library/hosts/GestureBook.ts",
+      "kind": "component",
+      "tags": [
+        "潘哥",
+        "小辣",
+        "手势",
+        "动作",
+        "伸手",
+        "抢答",
+        "停手",
+        "追问",
+        "按压",
+        "击掌"
+      ],
+      "origin": "original-code",
+      "description": "20 段可重排的单臂轨迹，含支撑和收势。配合 Duet 使用，手形时点和配对接触限制见 ASSETS.md。",
+      "sha256": "6f8aa607c4e2fc5ff5826cc2e46a4051497fae3b6ed261147b40e83425769e0c"
     }
   ]
 }

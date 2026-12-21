@@ -34,3 +34,29 @@
 [分时走势折叠成日线](library/scenes/IntradayFold.tsx)是原创 React SVG 组件，依赖项目已有的 JSX 运行时。给 `points` 传入按时间严格递增的时间与价格数对，`min` 与 `max` 须覆盖整段行情。将 `until` 从 0 推进到 1，再用 `fold` 从 0 到 1 把走过的路径压成一根普通蜡烛。比较两条路径时固定纵轴和时窗。图形从左上角起算，`width` 与 `height` 外另留至少两倍 `weight` 的游标空间，价格标签、标题和字幕单独留位。原始分时须有来源，假设路径须明示模拟。已有日线数据可用 CandleReplay，不能把它当作分时来源。
 
 [英镑筹码](assets/illustrations/sterling-token.png)由本栏目用 Blender 建模与渲染，透明画布 756 × 756。用于区分币种和展示换汇去向，数量无面额含义。用到真实历史价格时另标出处。
+
+## 原版双人连续表演
+
+[DuetHost](library/hosts/Duet.tsx) 沿用工作副本里的 `pan-master.png` 和 `chili-master.png`（均为 1254 × 1254）。只用于原朝向的半身近景，两人面对面，肩和手在同一平面。头脸、衣领与标志取自母版，运动中的衣身、袖子和手按原画描线。保留完整母版作参照。先按事件挑动作，再设计目光、前倾、停顿和收势。其他机位、抱臂和抓握实物需要单独画接触姿势。
+
+在 SVG 内使用，以下为潘哥举指的独立示范。局部坐标原点在上方中央，向对方为正 x，向下为正 y，每人左右各先留约 760 单位，纵向 1254，按运动极值复核安全区。`ledge` 只裁躯干与发尾。按每秒 30 格写时点，60 fps 时每帧前进半格。
+
+```tsx
+import { DuetHost, actAt } from './library/hosts/Duet';
+import { phrase } from './library/hosts/GestureBook';
+
+const inside = actAt(phrase('signal'), frame * 30 / fps);
+const pan = <g transform="translate(461 48) scale(.74)">
+  <DuetHost who="M" ledge={1087} pose={{
+    lean: 0, head: 0, lift: 0, lookX: 0, lookY: 0,
+    blink: 0, brow: 0, smile: .25, inside,
+  }}/>
+</g>;
+```
+
+[手势与动作](library/hosts/GestureBook.ts) 中 `phrase(name, start, duration?)` 返回腕点、手掌朝向和手形。可改持续时间。相邻段共用同一姿势时仅保留一个交界关键帧。不同姿势间留过渡时间。到末帧停住，不自动循环。
+
+- 内侧手可选 signal、reachAndStop、askBack、offerPalm、meetLeft、approve 或 prepare、pushAndRelease、liftFist、realize、meetRight、reply。
+- 外侧手可选 brace、handToHeart、anchorLeft、relaxLeft 或 steady、cheer、anchorRight、relaxRight。带支撑的手也要跟着身体调整。
+- 双人接触示例适配 1920 × 1080。潘哥在 (461,48)，小辣在 (1459,48)，均缩放 .74。meetLeft 从第 123 格起，meetRight 从第 127 格起，153 至 155 格双掌相碰，身体朝内倾约 10 度。移位、改变比例或换时长后重新对掌。按压道具的位移应直接读取接触期腕点相对初触的变化量。
+- `armsFor(pose)` 按固定上臂 261、前臂 244 求肘点，约束弯曲方向。超出可达范围时改站位、道具或动作。逐帧检查肩肘腕、袖口、道具接触和转向，另看整段的节奏、轮廓及表情。仅通过长度测试不能证明动作自然。

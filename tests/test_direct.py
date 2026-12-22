@@ -310,6 +310,13 @@ class Episode(unittest.TestCase):
         save(self.root/'src/episode.json',self.timeline)
         self.plan['inputs']=direct.inputs(self.root,self.timeline)
         self.assertEqual([b['hit'] for b in self.compile()],[15,105,183])
+        reminders = direct.write_plan(self.root)['reminders']
+        self.assertTrue(any('videoPlan' in note for note in reminders))
+        decision = dict(mode='no_action', reason='先后两笔成交价要在同一张回执上对照')
+        save(self.root/'real-media.json',dict(videoPlan=decision,clips=[]))
+        direct.write_plan(self.root)
+        self.assertIn(decision['reason'],(self.root/'visual-direction.md').read_text())
+        self.assertNotIn(decision['reason'],(self.root/'src/beats.json').read_text())
         self.assertIn('00:00:03,867',expected_srt(self.timeline))
         turn = self.timeline['scenes'][0]
         original = turn.pop('voiceId')

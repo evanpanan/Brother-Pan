@@ -35,6 +35,10 @@ def check(root=ROOT):
         if not rules or any(not item.get(key) or not item.get('rule') for item in rules) or len({r.get(key) for r in rules}) != len(rules):
             errors.append(f'missing or duplicate rule field: {key}')
     brand = json.loads((root / 'config/brand.json').read_text())
+    media = brand.get('editorial_media', {})
+    if (media.get('prefer_live_action_for_process') is not True
+            or type(media.get('min_photos')) is not int or media['min_photos'] < 1):
+        errors.append('Keep the narrative photo and assess live action for real processes')
     audience = brand['production'].get('audience', {})
     if set(audience.get('rewards', [])) != {'学到新知识', '解决问题', '提供情绪价值'}:
         errors.append('audience.rewards must cover all three audience benefits')

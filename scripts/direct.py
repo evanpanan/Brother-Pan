@@ -53,7 +53,8 @@ def init(root):
         result['turns'][scene['sceneId']] = [
             dict(at=0, cue='', **dict.fromkeys(FIELDS, ''), boxes={'subject': []})]
     save(source, result)
-    return {'file': source.name, 'turns': len(result['turns']), 'next': '填方案与运动范围后运行 plan'}
+    return {'file': source.name, 'turns': len(result['turns']),
+            'next': '逐镜判断哪些过程值得看现场，优先找可用高清实拍。填方案与运动范围后运行 plan'}
 
 
 def cue_frame(beat, scene, fps):
@@ -313,6 +314,16 @@ def write_plan(root):
         lines += ['', '## 近作对照', '', *['- '+hint for hint in nearby], '']
     lines += ['下列镜头与落点用全片帧，关键区附加时段用本轮局部帧，结束帧不含在内。', '']
     lines += [f'- {label}　{plan["brief"][key]}' for key,label in BRIEF.items()]
+    if data.get('audio') and brand.get('editorial_media', {}).get('prefer_live_action_for_process'):
+        manifest = root / 'real-media.json'
+        media = read(manifest) if manifest.is_file() else {}
+        choice = media.get('videoPlan') if isinstance(media, dict) else None
+        if isinstance(choice, dict) and filled(choice.get('reason')):
+            lines.append('- 现场视频取舍　' + choice['reason'])
+        else:
+            hint = '逐镜检查动作、时序或现场反应能否提供新信息。优先找对应高清实拍，在 real-media.json 填 videoPlan。'
+            notes.append(hint)
+            lines.append('- ' + hint)
     if filled(plan['brief'].get('alternative')):
         lines.append('- 备选开场与取舍　'+plan['brief']['alternative'])
     lines += ['', '精选创作自检　获得感、惊喜感、表达力、感染力中，本集最突出哪一点？复看成片时在 payoff 记下兑现它的具体台词或动作及时间。']

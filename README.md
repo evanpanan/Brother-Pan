@@ -10,7 +10,7 @@
 
 [开始制作](references/directing.md) · [看能跑的例子](examples/price-gap/create.py) · [看验证记录](docs/validation.md) · [查素材授权](ASSETS.md) · [查看更新](CHANGELOG.md)
 
-正式节目包含与讲解直接相关的高清真实照片。实拍视频按相同清晰度验收，另查运动和剪接。财经节目首尾显示风险提示。见[实拍素材与导出复核](references/footage.md)。
+每期正式节目保留至少一张与讲解直接相关的高清真实照片。观众需要看清事情怎样发生时，主动找并优先剪入对应的高清现场视频，给关键动作留到结果，再用动画拆解原理。财经节目首尾显示风险提示。见[实拍选片、剪辑与复核](references/footage.md)。
 
 ## 先回答观众为什么愿意看
 
@@ -117,12 +117,13 @@ python3 tools/direct.py init
 
 ### 3. 实现画面并试拍
 
-`src/Opening.tsx` 是整期的画面入口。制作智能体在这里实现 `Art`、`CoverArt` 和 `colors`，把已实现的场景类型登记到 `src/scene-kinds.json`。缺少画面实现时工程会报错。先试拍开场到首个答案、最难动作和结尾，再决定是否整段渲染。
+`src/Opening.tsx` 是整期的画面入口。制作智能体在这里实现 `Art`、`CoverArt` 和 `colors`，把已实现的场景类型登记到 `src/scene-kinds.json`。正式片在 `real-media.json` 填现场视频取舍和片源清单，可用 [FieldVideo](library/FieldVideo.tsx) 跨对白连续播片。缺少画面实现时工程会报错。先试拍开场到首个答案、最难动作和结尾，再决定是否整段渲染。
 
 横屏按 **1920 × 1080、30 fps** 原生设计。例如，让买卖凭条穿过整个交易台，先看报价，再追到成交口，最后推近回执核对差额。全程满幅。横竖开场及双封按当期内容另画满幅场景，前景动作引出主题，圆形头像、账号名和标题用场景的自然留白，避免套用主持人和票据的组合，前 3 秒无底牌，随后用 0.5 秒渐显左下小标。缩到手机内嵌尺寸再查数字和表情。竖屏保留 **1080 × 1920、30 fps** 以及原有黑区、品牌和平台避让规则。详见[画幅与构图](references/visuals.md#布局)。
 
 ```bash
 npm run check
+npm run media
 npm run still
 npm run covers
 # 以下试拍前 90 帧，按本期实际镜头调整区间

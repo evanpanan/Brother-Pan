@@ -1614,6 +1614,21 @@
       "origin": "original-code",
       "description": "四角取景框，跟随被核对物的中心和范围，中央保持通透。边角自动适配小目标，无图片和时间线。",
       "sha256": "03ae1d89bf4b98c918757e854094dfe5bdb2fb1b148dec175ab730b012216bb2"
+    },
+    {
+      "id": "field-video",
+      "path": "library/FieldVideo.tsx",
+      "kind": "component",
+      "tags": [
+        "实拍",
+        "视频",
+        "现场",
+        "动作",
+        "口播对齐"
+      ],
+      "origin": "original-code",
+      "description": "按原片起点与成片帧段，在 SVG 场景中原速播放本集本地视频。默认静音，不循环，换人不重启。",
+      "sha256": "161b61cfd5108bc4a47c741503b53a5f1efb4973bc8800f99e3f496117b8e9af"
     }
   ]
 }

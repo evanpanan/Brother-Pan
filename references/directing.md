@@ -17,7 +17,7 @@ npm ci
 
 1. `script.json` 写完整对白轮次数组，例如 `[{"sceneId":"take","kind":"hook","speaker":"F","text":"零佣金，怎么还少了钱？"}]`。M 潘哥，F 小辣。每轮唯一 ID。实际题材的 kind 自行命名，分镜阶段可以先不实现。首屏默认用 hook。不得把演示的台词、舞台或配色填回来。
 2. 执行 `npm run series`，先查 outputs/previous.json，若有 sheet 就打开 outputs/previous.png。拿掉片名看第一件事怎么发生、第一镜怎么切到证据、最后留下了什么画面。另查起句和相同长句。检查近作里已回答了什么，写下本期新增证据与不同走法，合入原有 brief.comparison 和 brief.signature。相同称呼只需核对，必要的栏目署名不计正文。用“原题换几个名词就能套用吗”检查整段。
-3. 在 `src/episode.json` 设标题、可选一两行短版 `coverLines`、原件 `sources`（每项有 id、标题、链接或原件位置、核对日、可证明的范围）。具体事实轮在 script 标 `factual:true` 和 `sourceIds`，示例注明假设。给素材登记来源与使用范围。终稿后按[配音指引](voice-setup.md)生成微软云健和晓晓的声轨。原声已核实且台词没改时沿用。
+3. 在 `src/episode.json` 设标题、可选一两行短版 `coverLines`、原件 `sources`（每项有 id、标题、链接或原件位置、核对日、可证明的范围）。具体事实轮在 script 标 `factual:true` 和 `sourceIds`，示例注明假设。逐段看哪句话需要观众看见真实过程，先[找现场视频并记录取舍](footage.md)，从关键动作倒排对白和切点。填 `real-media.json` 的 `videoPlan`，把素材用途写进对应镜头的 `tool` 与 `action`。终稿后按[配音指引](voice-setup.md)生成微软云健和晓晓的声轨。原声已核实且台词没改时沿用。
 4. 执行以下命令。脚本为每轮留一个事件位置。每轮可拆分，多轮也能连续拍。查时间用 `src/episode.json` 的 `wordTimings`。保留 `inputs`，若改配音或原稿，先另存旧方案，重新 init，迁移未受影响的决定并重对时点。不要直接改指纹。
 
 ```bash
@@ -67,6 +67,7 @@ npm run plan
 
 ```bash
 npm run check
+npm run media
 npm run still
 npm run covers
 # 按实际镜头替换帧段，内部试拍首个答案、难镜和结尾

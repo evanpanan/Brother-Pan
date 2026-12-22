@@ -3,7 +3,7 @@
   "account": "华尔街潘哥",
   "male_host": "潘哥",
   "female_host": "小辣",
-  "updated": "2026-12-18",
+  "updated": "2026-12-23",
   "format": {
     "width": 1920,
     "height": 1080,
@@ -18,6 +18,7 @@
   },
   "editorial_media": {
     "min_photos": 1,
+    "prefer_live_action_for_process": true,
     "min_long_edge": 1920,
     "min_short_edge": 1080,
     "finance_notice": "投资有风险，本内容仅为科普讨论，不构成投资建议",
@@ -199,7 +200,8 @@
       "三渲二 / NPR",
       "微缩沙盘",
       "绘画感三维",
-      "真实素材",
+      "高清真实照片",
+      "现场实拍视频",
       "文献拼贴",
       "写实拆解"
     ],

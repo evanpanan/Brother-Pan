@@ -14,7 +14,7 @@
 
 资产登记和SHA-256见 `assets/registry.json`。复用库资产不意味着可把它冒充真实新闻现场。
 
-资金转移、账单到期、工厂传送带等原创对象见 [动作对象说明](docs/motion-objects.md)。真实照片由各期自行取得并署名，不随库分发。
+资金转移、账单到期、工厂传送带等原创对象见 [动作对象说明](docs/motion-objects.md)。[FieldVideo](library/FieldVideo.tsx) 是栏目原创的 SVG 实拍播放组件，依赖 React 与 Remotion，按全片帧段播放本地素材。使用方法和限制见[实拍指南](references/footage.md)。真实照片、现场视频与原声按期取得、核权与署名，不随库分发。
 
 - `assets/fonts/MaShanZheng-Regular.ttf`：Ma Shan Zheng原版完整毛笔字体，随附SIL OFL；来源与新对象说明见 [恢复路径对象](docs/recovery-objects.md)。
 

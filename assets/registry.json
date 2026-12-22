@@ -1600,6 +1600,20 @@
       "origin": "original-code",
       "description": "20 段可重排的单臂轨迹，含支撑和收势。配合 Duet 使用，手形时点和配对接触限制见 ASSETS.md。",
       "sha256": "6f8aa607c4e2fc5ff5826cc2e46a4051497fae3b6ed261147b40e83425769e0c"
+    },
+    {
+      "id": "focus-brackets",
+      "path": "library/motion/FocusBrackets.tsx",
+      "kind": "component",
+      "tags": [
+        "对焦",
+        "局部查验",
+        "取景框",
+        "档案"
+      ],
+      "origin": "original-code",
+      "description": "四角取景框，跟随被核对物的中心和范围，中央保持通透。边角自动适配小目标，无图片和时间线。",
+      "sha256": "03ae1d89bf4b98c918757e854094dfe5bdb2fb1b148dec175ab730b012216bb2"
     }
   ]
 }

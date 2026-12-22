@@ -60,3 +60,7 @@ const pan = <g transform="translate(461 48) scale(.74)">
 - 外侧手可选 brace、handToHeart、anchorLeft、relaxLeft 或 steady、cheer、anchorRight、relaxRight。带支撑的手也要跟着身体调整。
 - 双人接触示例适配 1920 × 1080。潘哥在 (461,48)，小辣在 (1459,48)，均缩放 .74。meetLeft 从第 123 格起，meetRight 从第 127 格起，153 至 155 格双掌相碰，身体朝内倾约 10 度。移位、改变比例或换时长后重新对掌。按压道具的位移应直接读取接触期腕点相对初触的变化量。
 - `armsFor(pose)` 按固定上臂 261、前臂 244 求肘点，约束弯曲方向。超出可达范围时改站位、道具或动作。逐帧检查肩肘腕、袖口、道具接触和转向，另看整段的节奏、轮廓及表情。仅通过长度测试不能证明动作自然。
+
+## 局部证据的取景框
+
+[FocusBrackets](library/motion/FocusBrackets.tsx) 是栏目原创的 SVG 元件，依赖 React 的 JSX 环境。将它与主体放在同一坐标系内，用目标中心 `x`、`y`、宽高 `width`、`height` 和 `color` 定位。在讲到证据时缩小框体，或用 `opacity` 从 0 过渡到 1。默认角长 `arm` 为 45，线宽 `stroke` 为 5，窄目标自动缩短。取景框没有填色。逐镜核对移动极值及右下方字幕，给轮廓线留出至少半个线宽的余量。该元件只作示意，不能把后加的标记当作原始文件或测量数据的一部分。

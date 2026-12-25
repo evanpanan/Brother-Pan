@@ -62,6 +62,7 @@ class Timing(unittest.TestCase):
                 self.assertEqual((fmt['orientation'],fmt['width'],fmt['height'],fmt['fps']),
                                  (orientation,w,h,30))
                 self.assertEqual(item['layout']['picture_height'], picture)
+                self.assertIs(item['editorial_media']['ai_production_badges'], False)
             for field in ('characters','voices','douyin_publish_covers','captions'):
                 self.assertEqual(tall[field], wide[field])
             with self.assertRaisesRegex(ValueError, 'orientation'):
@@ -348,6 +349,13 @@ class Episode(unittest.TestCase):
         log['video_sha256']=digest(video)
         for review in log['review'].values():
             review.update(status='partial',method='test',seconds=[0,8.8],note='fixture')
+        self.assertIsNone(log['presentation']['ai_production_badges'])
+        for value in (None, True, 'false', 0):
+            log['presentation']['ai_production_badges']=value
+            save(logpath,log)
+            self.assertTrue(any('ai_production_badges' in e for e in release(self.root,video)['errors']))
+        log['presentation']['ai_production_badges']=False
+        log['editorial'].update(ai_use=['配音'], native_labels=['内容由AI生成'])
         save(logpath,log)
         self.assertIn('motion-1',release(self.root,video)['errors'][0])
         log['candidates']['motion-1']=dict(decision='keep',reason='test')

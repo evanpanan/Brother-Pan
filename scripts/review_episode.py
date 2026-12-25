@@ -38,6 +38,8 @@ def scan(root, video, compare):
         raise ValueError('成片时点和方案不一致，先运行 plan 再重渲')
     brand=read(root/'brand.json')
     L,P,fmt=brand['layout'],brand['production'],brand['format']
+    if brand.get('editorial_media',{}).get('ai_production_badges') is False:
+        notes.append('复核首帧、正文角标、字幕、片尾和横竖封面，确认未自行叠加「AI 动画」「合成配音」等制作标签。投稿声明另填。')
     fps=data['fps']
     video_hash=digest(video)
     technical=verify(video, not data.get('audio') and bool(plan.get('silentReason')),
@@ -244,6 +246,10 @@ def release(root,video):
     limitations=list(log.get('unverified',[]))
     publication=None
     brand=read(root/'brand.json')
+    if brand.get('editorial_media',{}).get('ai_production_badges') is False:
+        presentation=log.get('presentation')
+        if not isinstance(presentation,dict) or presentation.get('ai_production_badges') is not False:
+            errors.append('复核画面和封面，清除自行叠加的 AI 制作标签后将 presentation.ai_production_badges 记为 false。投稿声明照实保留。')
     if data.get('audio'):
         if 'editorial_media' in brand:
             issues = check_media(root, data, brand, log)

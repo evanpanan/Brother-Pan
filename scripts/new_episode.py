@@ -83,7 +83,7 @@ def create(out, asset_ids=(), root=ROOT, *, topic=None, orientation=None):
         write('script.json', [])
         write('real-media.json', {'videoPlan': {'mode': '', 'reason': ''}, 'clips': []})
         review = json.loads((out/'visual-review.json').read_text())
-        review.update(media_review={}, presentation=dict(cover='', sequence='', risk=''))
+        review.update(media_review={}, presentation=dict(cover='', sequence='', risk='', ai_production_badges=None))
         write('visual-review.json', review)
         write('src/episode.json',dict(title=topic, finance=True, account=brand['account'], fps=brand['format']['fps'],
                                       sources=[], scenes=[]))

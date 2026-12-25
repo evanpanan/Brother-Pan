@@ -27,6 +27,7 @@
 - 在 `visual-review.json` 绑定 scan 的 video_sha256。review 每项填实际情况，例 `{"status":"partial","seconds":[0,3],"method":"首秒逐帧与后两秒抽帧","note":"核对标题与人物间距 尚未听音"}`。秒数最多到成片实际时长。状态可用 checked（仅指记录范围）、partial、unavailable、not_applicable。不可得或不适用必须给具体原因。另在 viewing_sessions 仅记录实际播放，如 `{"seconds":[0,3],"method":"人看原速","audio_heard":true}`。抽帧、转写、编译和完整解码都不构成播放或听音。不可用时不要编造。
 - 有声片在同一记录填写 [score 配乐选择与试听](sound-effects.md#配乐的取舍)。有配乐时核对原声与混音的同一段，并检查最后一句之后的余音。
 - 候选按当前 id 记入 candidates，例如 `{"motion-1":{"decision":"keep","reason":"原速复看两次的账户余额不同，核对片段与上一笔连续"}}`，用实际 id 和实际观察替换。待修记 open_issues，修后记 fixes，复看前后，重新导出与扫描。未验证项记 unverified。不同导出不能照搬旧结论。
+- 正片与预览核对首帧、正文各镜自绘角标、字幕、片尾及本次交付的横竖封面。确认没有自行叠加「AI 动画」「AI 辅助动画」「合成配音」等制作标签后，才把 `presentation.ai_production_badges` 从 `null` 改为 `false`。保留讲解相关技术时的正常台词和字幕、风险提示、示意说明与必要署名。制作方式和投稿声明另见下方投稿信息。
 - 正式片按[实拍与风险提示复核](footage.md)填 `media_review` 和 `presentation`。逐段确认观众能看到现场动作、关键瞬间和结果，核对具体事件、画质、原声、署名与实际剪接。对照分镜查看是否遗漏了应有的现场过程。缺实拍证据不可代签。
 - `npm run release -- --video outputs/video.mp4` 在本地核对版本和记录。revise 表示有缺项或待修，优先修复后重验。limited 必须列明限制，recorded 只表示记录齐备。没有能力完成某种验证时，交付已完成的部分、指出具体未验项，不要宣称全片通过。只有实际完整原速听看才可写“全片原速听看”。
 

@@ -3,7 +3,7 @@
   "account": "华尔街潘哥",
   "male_host": "潘哥",
   "female_host": "小辣",
-  "updated": "2026-12-23",
+  "updated": "2026-12-25",
   "format": {
     "width": 1920,
     "height": 1080,
@@ -17,6 +17,7 @@
     "orientation": "landscape"
   },
   "editorial_media": {
+    "ai_production_badges": false,
     "min_photos": 1,
     "prefer_live_action_for_process": true,
     "min_long_edge": 1920,
